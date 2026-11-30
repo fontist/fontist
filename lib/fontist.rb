@@ -28,6 +28,7 @@ module Fontist
   autoload :FontStyle, "#{__dir__}/fontist/font_style"
   autoload :Fontconfig, "#{__dir__}/fontist/fontconfig"
   autoload :FontOperations, "#{__dir__}/fontist/font_operations"
+  autoload :Weights, "#{__dir__}/fontist/weights"
   autoload :FormatSpec, "#{__dir__}/fontist/format_spec"
   autoload :Formula, "#{__dir__}/fontist/formula"
   autoload :FormulaCollection, "#{__dir__}/fontist/formula"

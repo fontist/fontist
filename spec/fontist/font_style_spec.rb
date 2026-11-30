@@ -23,3 +23,31 @@ RSpec.describe Fontist::FontStyle do
     end
   end
 end
+
+RSpec.describe Fontist::FontStyle do
+  describe "weight declaration" do
+    it "round-trips an exception weight" do
+      yaml = <<~YAML
+        ---
+        family_name: ITC Stone Sans
+        type: Medium
+        font: StoneSans-Medium.ttf
+        weight: 400
+      YAML
+
+      model = described_class.from_yaml(yaml)
+      expect(model.weight).to eq(400)
+      expect(model.to_yaml).to eq(yaml)
+    end
+
+    it "defaults weight to nil" do
+      model = described_class.new
+      expect(model.weight).to be_nil
+    end
+
+    it "omits weight from serialization when unset" do
+      model = described_class.new(family_name: "X", type: "Regular")
+      expect(model.to_yaml).not_to include("weight")
+    end
+  end
+end

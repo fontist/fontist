@@ -24,6 +24,13 @@ module Fontist
     attribute :variable_axes, :string, collection: true # ["wght", "wdth"]
     attribute :source_resource, :string
 
+    # Numeric weight declaration (fontist/fontist#575 Layer 2). Optional:
+    # present only on exception styles — file-metadata disagreements,
+    # nonstandard names, Regular-less families. When absent, the weight
+    # derives at lookup from OS/2.usWeightClass and the canonical CSS name
+    # mapping (Fontist::Weights).
+    attribute :weight, :integer
+
     key_value do
       map "family_name", to: :family_name
       map "type", to: :type
@@ -43,6 +50,7 @@ module Fontist
       map "variable_font", to: :variable_font
       map "variable_axes", to: :variable_axes
       map "source_resource", to: :source_resource
+      map "weight", to: :weight
     end
 
     # Helper to check if this is a variable font

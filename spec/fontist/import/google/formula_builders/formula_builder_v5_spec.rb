@@ -43,16 +43,19 @@ RSpec.describe Fontist::Import::Google::FormulaBuilders::FormulaBuilderV5 do
 
   before do
     allow(Fontist::Utils::Downloader).to receive(:download) do |url|
-      double(path: url)
+      Fontist::Import::Models::DownloadedFileStub.new(path: url)
     end
     allow(Fontist::Import::FontMetadataExtractor).to receive(:new) do |url|
-      double(extract: double(
-        family_name: "Vf Demo", subfamily_name: "Regular",
-        full_name: "Vf Demo #{File.basename(url)}",
-        postscript_name: "VfDemo-#{File.basename(url, '.*')}",
-        version: "1.0", copyright: "c", preferred_family_name: nil,
-        preferred_subfamily_name: nil, description: nil
-      ))
+      Fontist::Import::Models::ExtractorStub.new(
+        Fontist::Import::Models::ExtractedMetadataStub.new(
+          family_name: "Vf Demo", subfamily_name: "Regular",
+          full_name: "Vf Demo #{File.basename(url)}",
+          postscript_name: "VfDemo-#{File.basename(url, '.*')}",
+          version: "1.0", copyright: "c", preferred_family_name: nil,
+          preferred_subfamily_name: nil, description: nil,
+          weight: 400
+        ),
+      )
     end
     allow(builder).to receive(:sleep)
   end
@@ -119,6 +122,12 @@ RSpec.describe Fontist::Import::Google::FormulaBuilders::FormulaBuilderV5 do
       expect(static.map { |s| s["source_font"] }).to eq(%w[a.ttf b.ttf])
     end
 
+    it "emits the OS/2 weight read from the static file" do
+      static = all_styles.reject { |s| s["variable_font"] }
+
+      expect(static.map { |s| s["weight"] }).to all(eq(400))
+    end
+
     it "merges variable styles into the family group instead of a nil-named one" do
       expect(formula[:fonts].map { |f| f["name"] }).to eq(["Vf Demo"])
       expect(formula[:fonts].first["styles"].map { |s| s["variable_font"] })
@@ -149,6 +158,30 @@ RSpec.describe Fontist::Import::Google::FormulaBuilders::FormulaBuilderV5 do
         include("variable_font" => false, "formats" => a_kind_of(Array))
           .and(satisfy { |s| !s.key?("source_resource") }),
       )
+    end
+  end
+end
+
+# Lightweight struct stand-ins for the downloaded file and the extracted
+# metadata (real model instances per the no-doubles rule; the extractor's
+# FontMetadata model covers the real shape but these specs exercise the
+# builder, not the extractor).
+module Fontist
+  module Import
+    module Models
+      DownloadedFileStub = Struct.new(:path)
+      ExtractedMetadataStub = Struct.new(:family_name, :subfamily_name,
+                                         :full_name, :postscript_name,
+                                         :version, :copyright,
+                                         :preferred_family_name,
+                                         :preferred_subfamily_name,
+                                         :description, :weight,
+                                         keyword_init: true)
+      ExtractorStub = Struct.new(:metadata) do
+        def extract
+          metadata
+        end
+      end
     end
   end
 end

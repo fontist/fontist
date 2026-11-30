@@ -17,6 +17,7 @@ module Fontist
         attribute :license_url, :string
         attribute :font_format, :string
         attribute :is_variable, :boolean
+        attribute :weight, :integer
 
         json do
           map "family_name", to: :family_name
@@ -32,6 +33,7 @@ module Fontist
           map "license_url", to: :license_url
           map "font_format", to: :font_format
           map "is_variable", to: :is_variable
+          map "weight", to: :weight
         end
       end
     end
