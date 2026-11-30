@@ -31,6 +31,17 @@ module Fontist
       new(name: name).find
     end
 
+    # Numeric weight resolution for an installed family
+    # (fontist/fontist#575). Returns one entry per located style:
+    #   [{ family:, style:, path:, weight: }]
+    # where weight resolves as declared formula `weight:` (Layer 2),
+    # then the file's OS/2.usWeightClass (Tier 1), then the canonical CSS
+    # name mapping (Tier 2), then nil. Entries whose weight cannot be
+    # established are omitted.
+    def self.weights_for(family_name)
+      new(name: family_name).weights_for
+    end
+
     def self.install(name, options = {})
       new(options.merge(name: name)).install
     end
@@ -148,6 +159,27 @@ module Fontist
 
       located.any?(&:variable_font) &&
         located.none? { |style| !style.variable_font }
+    end
+
+    def weights_for
+      declared = declared_weights_by_type
+      Fontist::SystemFont.find_styles(name).to_a.filter_map do |entry|
+        weight = Weights.resolve(entry.type, declared[entry.type&.downcase],
+                                 entry.path)
+        next unless weight
+
+        { family: entry.family_name, style: entry.type,
+          path: entry.path, weight: weight }
+      end
+    end
+
+    def declared_weights_by_type
+      formula = Formula.find_by_key_or_name(name)
+      return {} unless formula
+
+      formula.all_fonts.flat_map(&:styles)
+        .select(&:weight)
+        .to_h { |s| [s.type&.downcase, s.weight] }
     end
 
     def print_paths(paths)

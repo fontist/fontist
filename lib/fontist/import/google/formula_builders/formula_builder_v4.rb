@@ -123,6 +123,9 @@ module Fontist
               style_data[:description] =
                 metadata.description
             end
+            if metadata.weight
+              style_data[:weight] = metadata.weight
+            end
 
             style_data
           end

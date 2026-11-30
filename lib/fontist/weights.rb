@@ -1,0 +1,90 @@
+require "fontisan"
+
+module Fontist
+  # Numeric font-weight resolution per fontist/fontist#575.
+  #
+  # Two layers, no corpus backfill:
+  # - Layer 2 — a formula style's `weight:` declaration. The override channel
+  #   for file-metadata disagreements, nonstandard style names ("Book",
+  #   "Text") and Regular-less families.
+  # - Layer 1 — derivation from the installed file: OS/2.usWeightClass
+  #   (Tier 1), cross-checked against the canonical CSS name mapping of the
+  #   style name (Tier 2). When the two agree the number is established;
+  #   a disagreement is Layer 2 territory, and without a declaration the
+  #   file's own value stands.
+  module Weights
+    # CSS font-weight keywords → numeric weights (CSS Fonts Level 3 absolute
+    # keyword mappings). Tokens are matched case-insensitively against the
+    # words of a style name; "italic"/"oblique" carry no weight and are
+    # skipped. Names outside this table ("Book", "Text", vendor inventions)
+    # have no canonical number by definition.
+    CANONICAL = {
+      "thin" => 100,
+      "hairline" => 100,
+      "extra light" => 200,
+      "extralight" => 200,
+      "ultra light" => 200,
+      "ultralight" => 200,
+      "light" => 300,
+      "regular" => 400,
+      "normal" => 400,
+      "medium" => 500,
+      "semi bold" => 600,
+      "semibold" => 600,
+      "demi bold" => 600,
+      "demibold" => 600,
+      "bold" => 700,
+      "extra bold" => 800,
+      "extrabold" => 800,
+      "ultra bold" => 800,
+      "ultrabold" => 800,
+      "black" => 900,
+      "heavy" => 900,
+    }.freeze
+
+    NON_WEIGHT_TOKENS = %w[italic oblique].freeze
+
+    # Canonical CSS number for a style name ("Bold Italic" → 700), or nil
+    # when the name carries no canonical weight keyword.
+    def canonical_for(style_name)
+      return nil if style_name.nil?
+
+      words = style_name.to_s.downcase.split
+      words.reject! { |w| NON_WEIGHT_TOKENS.include?(w) }
+      canonical = CANONICAL[words.join(" ")]
+      return canonical if canonical
+
+      words.each do |word|
+        return CANONICAL[word] if CANONICAL.key?(word)
+      end
+      nil
+    end
+    module_function :canonical_for
+
+    # OS/2.usWeightClass read from the font file at +path+ via fontisan's
+    # metadata mode, or nil when the file is unreadable or lacks OS/2.
+    def file_weight(font_path)
+      return nil unless font_path && File.exist?(font_path)
+
+      font = Fontisan::FontLoader.load(
+        font_path,
+        mode: Fontisan::LoadingModes::METADATA,
+      )
+      os2 = font.table(Fontisan::Constants::OS2_TAG)
+      w = os2&.us_weight_class
+      w&.to_i
+    rescue StandardError
+      nil
+    end
+    module_function :file_weight
+
+    # Resolution order: the formula declaration (Layer 2) wins; otherwise
+    # the file's own OS/2 value (Tier 1); otherwise the canonical name
+    # mapping (Tier 2); otherwise nil.
+    def resolve(style_name, declared_weight, font_path)
+      declared_weight || file_weight(font_path) ||
+        canonical_for(style_name)
+    end
+    module_function :resolve
+  end
+end
