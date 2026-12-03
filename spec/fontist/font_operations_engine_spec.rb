@@ -14,17 +14,15 @@ RSpec.describe Fontist::FontOperations, "engine routing" do
                      __dir__)
   end
   let(:out) { Dir.mktmpdir("fontist-engine-spec") }
-  # The tier each operation is expected to route through, per the engine's
-  # own resolution: an explicit FONTISAN_ENGINE selection takes the named
-  # tier (with fontisan's own fallback), and auto resolves through the
-  # engine's candidate order — which varies across fontisan versions
-  # (native-first in 0.4.48, gated ruby-only in 0.4.50+). The invariant
-  # under test is that served_by matches resolve: the engine's routing
-  # promise must match its actual dispatch.
+  # The tier each operation is expected to route through is the engine's own
+  # resolution for that call: the path AND the keyword options the wrapper
+  # hands to Fontisan::Reference, because a tier vets both. A forced
+  # FONTISAN_ENGINE selection resolves through the engine too: an operation
+  # the forced tier cannot serve goes back to Ruby, strict or not. The
+  # candidate order itself varies across fontisan versions (native-first in
+  # 0.4.48, gated in 0.4.50+). The invariant under test is that served_by
+  # matches resolve for the same call.
   def expected_tier(operation, path = nil, options = nil)
-    forced = ENV.fetch("FONTISAN_ENGINE", "")
-    return forced.to_sym unless ["", "auto"].include?(forced)
-
     Fontisan::Engine.resolve(operation, path, options)
   end
 
@@ -77,21 +75,26 @@ RSpec.describe Fontist::FontOperations, "engine routing" do
   end
 
   it "serves convert through the selected tier" do
-    described_class::Convert.call(lato, "woff", File.join(out, "a.woff"))
+    target = File.join(out, "a.woff")
+    described_class::Convert.call(lato, "woff", target)
 
-    expect(served(:convert)).to eq(expected_tier(:convert, lato))
+    expect(served(:convert)).to eq(expected_tier(:convert, lato,
+                                                 to: "woff", output: target))
   end
 
   it "serves extract through the selected tier" do
     described_class::Extract.call(ttc, index: 1, output_dir: out)
 
-    expect(served(:extract)).to eq(expected_tier(:extract, ttc))
+    expect(served(:extract)).to eq(expected_tier(:extract, ttc,
+                                                 index: 1, output_dir: out))
   end
 
   it "serves subset through the selected tier" do
     described_class::Subset.call(dejavu, File.join(out, "s.ttf"), text: "Hi")
 
-    expect(served(:subset)).to eq(expected_tier(:subset, dejavu))
+    expect(served(:subset)).to eq(expected_tier(:subset, dejavu,
+                                                unicodes: "Hi".codepoints,
+                                                profile: "web"))
   end
 
   it "serves instance through the selected tier" do
@@ -99,7 +102,8 @@ RSpec.describe Fontist::FontOperations, "engine routing" do
       variable, File.join(out, "i.ttf"), coordinates: "wght=400"
     )
 
-    expect(served(:instance)).to eq(expected_tier(:instance, variable))
+    expect(served(:instance)).to eq(expected_tier(:instance, variable,
+                                                  coords: { "wght" => 400.0 }))
   end
 
   it "keeps the exact subset error text through guard" do
@@ -231,12 +235,16 @@ RSpec.describe Fontist::FontOperations, "engine routing" do
       Fontisan::Engine.reset!
     end
 
-    it "serves convert through the native tier when selected and available" do
+    # WOFF 1.0 output is not served by the native tier (it goes back to
+    # Ruby); an OpenType target is, which is what this selection must show.
+    it "serves convert natively when the tier can take the call" do
       skip "fontisan native tier unavailable" unless Fontisan::Native.available?
 
-      described_class::Convert.call(lato, "woff", File.join(out, "a.woff"))
+      target = File.join(out, "a.otf")
+      described_class::Convert.call(lato, "otf", target)
 
-      expect(served(:convert)).to eq(:native)
+      expect(served(:convert)).to eq(expected_tier(:convert, lato,
+                                                   to: "otf", output: target))
     end
   end
 end
