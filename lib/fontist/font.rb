@@ -102,6 +102,19 @@ module Fontist
       font_list || raise_non_supported_font
     end
 
+    # Stays public: the class method above reaches it through an instance.
+    def weights_for
+      declared = declared_weights_by_type
+      Fontist::SystemFont.find_styles(name).to_a.filter_map do |entry|
+        weight = Weights.resolve(entry.type, declared[entry.type&.downcase],
+                                 entry.path)
+        next unless weight
+
+        { family: entry.family_name, style: entry.type,
+          path: entry.path, weight: weight }
+      end
+    end
+
     def all
       all_formulas.map(&:fonts).flatten
     end
@@ -159,18 +172,6 @@ module Fontist
 
       located.any?(&:variable_font) &&
         located.none? { |style| !style.variable_font }
-    end
-
-    def weights_for
-      declared = declared_weights_by_type
-      Fontist::SystemFont.find_styles(name).to_a.filter_map do |entry|
-        weight = Weights.resolve(entry.type, declared[entry.type&.downcase],
-                                 entry.path)
-        next unless weight
-
-        { family: entry.family_name, style: entry.type,
-          path: entry.path, weight: weight }
-      end
     end
 
     def declared_weights_by_type
