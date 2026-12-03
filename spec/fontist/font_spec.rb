@@ -11,6 +11,32 @@ RSpec.describe Fontist::Font do
     end
   end
 
+  describe ".weights_for" do
+    context "with an installed family" do
+      before do
+        example_formula("overpass.yml")
+        example_font("overpass-regular.otf")
+      end
+
+      it "resolves the weight of each installed style" do
+        weights = Fontist::Font.weights_for("Overpass")
+
+        expect(weights).to eq(
+          [{ family: "Overpass", style: "Regular",
+             path: Fontist.fonts_path.join("overpass",
+                                           "overpass-regular.otf").to_s,
+             weight: 400 }],
+        )
+      end
+    end
+
+    context "with a family that is not installed" do
+      it "returns an empty list" do
+        expect(Fontist::Font.weights_for("No Such Family")).to eq([])
+      end
+    end
+  end
+
   describe ".find" do
     let(:command) { Fontist::Font.find(font) }
     context "with valid font name" do
