@@ -43,10 +43,10 @@ module Fontist
     attribute :extract, Extract, collection: true, default: []
     attribute :command, :string
     attribute :import_source, ImportSource, polymorphic: [
-      "MacosImportSource",
-      "GoogleImportSource",
-      "SilImportSource",
-      "WindowsImportSource",
+      MacosImportSource,
+      GoogleImportSource,
+      SilImportSource,
+      WindowsImportSource,
     ]
     attribute :font_version, :string
 
