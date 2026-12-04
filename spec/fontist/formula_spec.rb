@@ -355,4 +355,24 @@ RSpec.describe Fontist::Formula do
       expect(dumped["type"]).to eq("google")
     end
   end
+
+  describe "restricts import_source to the import source classes" do
+    let(:formula) { described_class.new(name: "work_sans") }
+
+    it "validates an instance of a listed class" do
+      formula.import_source = Fontist::SilImportSource.new(type: "sil")
+
+      expect { formula.validate! }.not_to raise_error
+    end
+
+    it "rejects an instance the list does not name" do
+      formula.import_source = Fontist::ImportSource.new(type: "base")
+
+      expect do
+        formula.validate!
+      end.to raise_error(Lutaml::Model::ValidationError) do |error|
+        expect(error).to include(Lutaml::Model::PolymorphicError)
+      end
+    end
+  end
 end
