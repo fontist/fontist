@@ -1597,3 +1597,16 @@ RSpec.describe "Fontist formula size limit configuration" do
     expect(Fontist.formula_size_limit_in_megabytes).to eq(1000)
   end
 end
+
+RSpec.describe "installing a font whose formulas all fail to load" do
+  # fontist/fontist#584: Formula.from_file returns nil for a formula it cannot
+  # load. With every formula of the family unloaded, the index yields no
+  # formula at all, and the install must end in an error that names the font.
+  it "raises an unsupported-font error naming the font, not NoMethodError" do
+    allow(Fontist::SystemFont).to receive(:find).and_return(nil)
+    allow(Fontist::Formula).to receive(:find_many).and_return([])
+
+    expect { Fontist::Font.install("Broken", confirmation: "yes") }
+      .to raise_error(Fontist::Errors::UnsupportedFontError, /Broken/)
+  end
+end

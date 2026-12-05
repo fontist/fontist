@@ -9,8 +9,11 @@ module Fontist
         map "formula_path", to: :formula_path
       end
 
+      # Formula.from_file warns and returns nil for a formula it cannot load;
+      # the index must not hand that nil to callers that chain into the
+      # formula (fontist/fontist#584).
       def to_full
-        formula_path.map { |p| Formula.from_file(full_path(p)) }
+        formula_path.filter_map { |p| Formula.from_file(full_path(p)) }
       end
 
       def name
