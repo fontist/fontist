@@ -1125,6 +1125,25 @@ RSpec.describe Fontist::Font do
       end
     end
 
+    context "with a font installed under a sourced formula key" do
+      # fontist/fontist#585: a sourced formula's key carries its subtree
+      # (google/overpass), and its fonts land in fonts/google/overpass/. The
+      # uninstall must resolve that key from the path, not the first directory.
+      it "removes font" do
+        fresh_fonts_and_formulas do
+          example_formula("overpass.yml", "google/overpass.yml")
+          target_dir = Fontist.fonts_path.join("google", "overpass")
+          FileUtils.mkdir_p(target_dir)
+          example_font_to("overpass-regular.otf", target_dir)
+          Fontist::Indexes::FontistIndex.instance.rebuild
+
+          Fontist::Font.uninstall("overpass")
+
+          expect(font_file("overpass-regular.otf")).not_to exist
+        end
+      end
+    end
+
     context "with supported but half of name specified" do
       let(:font) { "segoe" }
 
