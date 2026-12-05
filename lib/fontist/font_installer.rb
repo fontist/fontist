@@ -86,7 +86,7 @@ module Fontist
       return if formula.key.to_s.empty?
       return unless installed_paths.any? { |path| !variable_file?(path) }
 
-      written = installed_paths.map { |path| File.expand_path(path) }
+      written = installed_paths.map { |path| File.expand_path(path.to_s) }
       prefix = @location.base_path.to_s + File::SEPARATOR
       Fontist::Indexes::FontistIndex.instance.fonts
         .select { |font| font.variable_font && font.path.to_s.start_with?(prefix) }
