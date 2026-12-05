@@ -80,8 +80,8 @@ module Fontist
     def install
       return install_formula if @by_formula
 
-      (find_installable_font unless @force) || download_font || manual_font ||
-        raise_non_supported_font
+      (find_installable_font unless @force || weight_missing_locally?) ||
+        download_font || manual_font || raise_non_supported_font
     end
 
     def uninstall
@@ -106,17 +106,27 @@ module Fontist
     #
     # A variable file is not a cut: it spans the weights, and reporting its
     # default instance as a 400 cut lets weight-based selection pick it
-    # (fontist/fontist#591). Only static files are reported.
+    # (fontist/fontist#591). Only static files are reported. A cut instanced
+    # at a weight is named by its own family ("Work Sans SemiBold") and is
+    # reached through its typographic family, with the weight its file
+    # carries — a formula's `weight:` describes the style it declares, not
+    # this cut.
     def weights_for
       declared = declared_weights_by_type
-      Fontist::SystemFont.find_styles(name).to_a.reject(&:variable_font).filter_map do |entry|
-        weight = Weights.resolve(entry.type, declared[entry.type&.downcase],
-                                 entry.path)
-        next unless weight
+      (Fontist::SystemFont.find_styles(name).to_a + typographic_family_cuts)
+        .uniq(&:path).reject(&:variable_font).filter_map do |entry|
+          weight = if weight_folded_into_family?(entry)
+                     Weights.file_weight(entry.path) ||
+                       Weights.canonical_for(style_label(entry))
+                   else
+                     Weights.resolve(entry.type, declared[entry.type&.downcase],
+                                     entry.path)
+                   end
+          next unless weight
 
-        { family: entry.family_name, style: entry.type,
-          path: entry.path, weight: weight }
-      end
+          { family: entry.family_name, style: style_label(entry),
+            path: entry.path, weight: weight }
+        end
     end
 
     def all
@@ -176,6 +186,39 @@ module Fontist
 
       located.any?(&:variable_font) &&
         located.none? { |style| !style.variable_font }
+    end
+
+    # Cuts whose typographic family (name ID 16) is the requested family.
+    def typographic_family_cuts
+      Fontist::Indexes::FontistIndex.instance.fonts
+        .select { |font| font.preferred_family_name&.casecmp?(name) }
+    rescue StandardError
+      []
+    end
+
+    # A weight the RIBBI scheme cannot name as a subfamily ("SemiBold") is
+    # folded into the family name ("Work Sans SemiBold" / "Regular").
+    def weight_folded_into_family?(entry)
+      entry.preferred_family_name &&
+        !entry.preferred_family_name.casecmp?(entry.family_name.to_s)
+    end
+
+    def style_label(entry)
+      if weight_folded_into_family?(entry) && entry.preferred_subfamily_name
+        entry.preferred_subfamily_name
+      else
+        entry.type
+      end
+    end
+
+    # A weights request is satisfied by cuts the formula may not ship: while
+    # one is still missing the install must reach the installer, which
+    # instances it, instead of returning the statics already on disk.
+    def weight_missing_locally?
+      requested = Array(@format_spec&.weights).map(&:to_i)
+      return false if requested.empty?
+
+      (requested - weights_for.map { |cut| cut[:weight] }).any?
     end
 
     def declared_weights_by_type

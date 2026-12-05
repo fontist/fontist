@@ -44,6 +44,10 @@ module Fontist
     # Static instance of a variable font: "wght=300,wdth=90"
     attribute :instance, :string
 
+    # Numeric weights the family must offer as static cuts, whatever its
+    # formula ships: each missing one is instanced from the variable file
+    attribute :weights, :integer, collection: true
+
     # Explicit opt-in: install the original format when conversion fails
     attribute :fallback_to_original, :boolean, default: false
 
@@ -61,6 +65,7 @@ module Fontist
         transcode_path: options[:transcode_path],
         keep_original: options.fetch(:keep_original, true),
         collection_index: options[:collection_index],
+        weights: options[:weights],
         **operation_options(options),
       )
     end

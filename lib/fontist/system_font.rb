@@ -81,6 +81,23 @@ module Fontist
       @find_styles_cache = nil
     end
 
+    # Cuts whose typographic family (name ID 16) is the requested family.
+    # The v5 Google formulas declare each named instance as its own family
+    # ("Source Sans 3 SemiBold"), which the default family bucket does not
+    # reach; a locate request for the family wants them (fontist/fontist#591).
+    def self.typographic_family_cuts(font, style = nil)
+      [Fontist::Indexes::FontistIndex.instance,
+       Fontist::Indexes::UserIndex.instance,
+       Fontist::Indexes::SystemIndex.instance].flat_map do |index|
+        index.fonts.select do |entry|
+          entry.preferred_family_name&.casecmp?(font.to_s) &&
+            (style.nil? || entry.type&.casecmp?(style.to_s))
+        end
+      end
+    rescue StandardError
+      []
+    end
+
     def self.find(font)
       styles = find_styles(font)
       return unless styles

@@ -27,6 +27,9 @@ module Fontist
     attribute :fallback_to_original, :boolean, default: false
     attribute :instance, :string
 
+    # Numeric weights the family must offer as static cuts (see FormatSpec)
+    attribute :weights, :integer, collection: true
+
     # Build FormatSpec from attributes
     def format_spec
       FormatSpec.new(
@@ -42,6 +45,7 @@ module Fontist
         subset_text: subset_text,
         fallback_to_original: fallback_to_original,
         instance: instance,
+        weights: weights,
       )
     end
 
@@ -55,38 +59,66 @@ module Fontist
     end
 
     def group_paths(locations: false)
-      style_paths(locations: locations).group_by(&:type)
+      style_paths(locations: locations)
+        .group_by { |entry| [style_label(entry), cut_weight(entry)] }
         .transform_values { |group| style(group) }
     end
 
     def style(styles_ary)
-      { "full_name" => styles_ary.first.full_name,
+      entry = styles_ary.first
+      { "full_name" => entry.full_name,
+        "weight" => cut_weight(entry),
         "paths" => styles_ary.filter_map(&:path) }
     end
 
     def find_font_with_name(font, style)
-      located = Fontist::SystemFont.find_styles(font, style)
-      return unless located
+      located = Array(Fontist::SystemFont.find_styles(font, style)) +
+        Fontist::SystemFont.typographic_family_cuts(font, style)
+      located = located.uniq(&:path)
+      return if located.empty?
 
       select_located(located)
     end
 
-    # One file per style for a renderer to use: the indexes are searched
-    # fontist, then user, then system, so the first entry of a style is the
-    # fontist-managed file when one exists. Per style, a variable file stands
-    # in only when the style has no static cut; a variable: request prefers
-    # the variable file; all_variants keeps every file (fontist/fontist#591).
+    # One file per style and weight for a renderer to use: the indexes are
+    # searched fontist, then user, then system, so the first entry of a cut
+    # is the fontist-managed file when one exists. A cut's label is its
+    # typographic subfamily where the RIBBI scheme folded the weight into
+    # the family name ("Source Sans 3 SemiBold" / "Regular" is SemiBold);
+    # a variable file stands in only when the cut has no static; a
+    # variable: request prefers the variable file; all_variants keeps every
+    # file (fontist/fontist#591).
     def select_located(located)
       return located if format_spec.all_variants
 
-      located.group_by { |entry| entry.type&.downcase }.map do |_type, cuts|
-        preferred = if format_spec.variable_requested?
-                      cuts.select(&:variable_font)
-                    else
-                      cuts.reject(&:variable_font)
-                    end
-        (preferred.empty? ? cuts : preferred).first
-      end
+      located.group_by { |entry| [style_label(entry), cut_weight(entry)] }
+        .map do |_cut, entries|
+          preferred = if format_spec.variable_requested?
+                        entries.select(&:variable_font)
+                      else
+                        entries.reject(&:variable_font)
+                      end
+          (preferred.empty? ? entries : preferred).first
+        end
+    end
+
+    # A weight the RIBBI scheme cannot name as a subfamily is folded into
+    # the family name; the typographic subfamily is the style's true label.
+    def style_label(entry)
+      folded = entry.preferred_family_name &&
+        !entry.preferred_family_name.casecmp?(entry.family_name.to_s)
+      folded && entry.preferred_subfamily_name ? entry.preferred_subfamily_name : entry.type
+    end
+
+    # The weight the installed file carries, by the same resolution
+    # weights_for reports; nil when the file does not say.
+    def cut_weight(entry)
+      @cut_weights ||= {}
+      return @cut_weights[entry.path] if @cut_weights.key?(entry.path)
+
+      @cut_weights[entry.path] =
+        Fontist::Weights.file_weight(entry.path) ||
+        Fontist::Weights.canonical_for(style_label(entry))
     end
 
     # True when every located file fails the font's static/variant spec —
@@ -144,10 +176,11 @@ module Fontist
 
       ManifestResponseFont.new(
         name: name,
-        styles: groups.map do |type, details|
+        styles: groups.map do |(label, weight), details|
           ManifestResponseFontStyle.new(
-            type: type,
+            type: label,
             full_name: details["full_name"],
+            weight: weight,
             paths: details["paths"],
           )
         end,
@@ -203,7 +236,7 @@ module Fontist
     FONT_OPTIONS = %w[format variable_axes prefer_variable variable
                       all_variants transcode_path
                       keep_original collection_index subset_unicodes
-                      subset_text fallback_to_original instance].freeze
+                      subset_text fallback_to_original instance weights].freeze
 
     def self.from_yaml(content, options = {})
       data = YAML.safe_load(content)
