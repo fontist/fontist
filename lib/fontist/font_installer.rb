@@ -69,7 +69,35 @@ module Fontist
 
     def install_font
       fonts_paths = do_install_font
+      remove_stale_variable_files(fonts_paths)
       fonts_paths.empty? ? nil : fonts_paths
+    end
+
+    # An install that yields static cuts migrates a stale variable install
+    # of the same formula (fontist/fontist#591): the static cuts are produced
+    # and the variable files an older fontist left in the formula's directory
+    # are removed, so no renderer scanning the directory meets a file the
+    # plain request never asked for. Files this install just wrote stay —
+    # a style whose only cut is variable keeps it. The fontist library only:
+    # user and system directories are not formula-keyed and are never swept.
+    def remove_stale_variable_files(installed_paths)
+      return if @format_spec&.variable_requested? || @format_spec&.all_variants
+      return unless @location.location_type == :fontist
+      return if formula.key.to_s.empty?
+      return unless installed_paths.any? { |path| !variable_file?(path) }
+
+      written = installed_paths.map { |path| File.expand_path(path) }
+      prefix = @location.base_path.to_s + File::SEPARATOR
+      Fontist::Indexes::FontistIndex.instance.fonts
+        .select { |font| font.variable_font && font.path.to_s.start_with?(prefix) }
+        .reject { |font| written.include?(File.expand_path(font.path.to_s)) }
+        .each { |font| @location.uninstall_font(File.basename(font.path)) }
+    end
+
+    def variable_file?(path)
+      FontFile.from_path(path).variable ? true : false
+    rescue StandardError
+      false
     end
 
     def do_install_font

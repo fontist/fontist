@@ -65,7 +65,28 @@ module Fontist
     end
 
     def find_font_with_name(font, style)
-      Fontist::SystemFont.find_styles(font, style)
+      located = Fontist::SystemFont.find_styles(font, style)
+      return unless located
+
+      select_located(located)
+    end
+
+    # One file per style for a renderer to use: the indexes are searched
+    # fontist, then user, then system, so the first entry of a style is the
+    # fontist-managed file when one exists. Per style, a variable file stands
+    # in only when the style has no static cut; a variable: request prefers
+    # the variable file; all_variants keeps every file (fontist/fontist#591).
+    def select_located(located)
+      return located if format_spec.all_variants
+
+      located.group_by { |entry| entry.type&.downcase }.map do |_type, cuts|
+        preferred = if format_spec.variable_requested?
+                      cuts.select(&:variable_font)
+                    else
+                      cuts.reject(&:variable_font)
+                    end
+        (preferred.empty? ? cuts : preferred).first
+      end
     end
 
     # True when every located file fails the font's static/variant spec —
