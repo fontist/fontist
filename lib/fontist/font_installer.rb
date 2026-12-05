@@ -89,7 +89,9 @@ module Fontist
       written = installed_paths.map { |path| File.expand_path(path.to_s) }
       prefix = @location.base_path.to_s + File::SEPARATOR
       Fontist::Indexes::FontistIndex.instance.fonts
-        .select { |font| font.variable_font && font.path.to_s.start_with?(prefix) }
+        .select do |font|
+          font.variable_font && font.path.to_s.start_with?(prefix)
+        end
         .reject { |font| written.include?(File.expand_path(font.path.to_s)) }
         .each { |font| @location.uninstall_font(File.basename(font.path)) }
     end
@@ -107,7 +109,80 @@ module Fontist
         style_resource_groups.each do |resource, styles|
           install_style_group(resource, styles, fonts_paths)
         end
+        instance_requested_weights(fonts_paths)
       end
+    end
+
+    # A weights request names cuts the formula may not ship. Every style that
+    # has a variable file is instanced, through the engine-routed instancer,
+    # at each requested weight the formula's directory does not hold yet, and
+    # the cut is installed beside the family's statics (fontist/fontist#591).
+    def instance_requested_weights(fonts_paths)
+      requested = Array(@format_spec&.weights).map(&:to_i)
+      return if requested.empty?
+
+      missing = requested - weights_in_formula_directory
+      return if missing.empty?
+
+      if variable_styles.empty?
+        Fontist.ui.warn(
+          "No variable file in formula #{@formula.key} to instance " \
+          "weight #{missing.join(', ')} from",
+        )
+        return
+      end
+
+      missing.each do |weight|
+        variable_styles.each do |style|
+          fonts_paths << instance_style_at_weight(style, weight)
+        end
+      end
+    end
+
+    def weights_in_formula_directory
+      prefix = @location.base_path.to_s + File::SEPARATOR
+      Fontist::Indexes::FontistIndex.instance.fonts
+        .reject(&:variable_font)
+        .select { |font| font.path.to_s.start_with?(prefix) }
+        .filter_map { |font| Weights.file_weight(font.path) }
+    rescue StandardError
+      []
+    end
+
+    def variable_styles
+      @formula.all_fonts.flat_map(&:styles).select(&:variable_font?)
+    end
+
+    # The resource yields its file inside a temporary directory that goes
+    # away with the block, so the cut is produced before it returns.
+    def instance_style_at_weight(style, weight)
+      installed = nil
+      name = style.source_font || style.font
+      resource_for(resource_for_style(style)).files([name]) do |source|
+        installed = install_instance(source, weight)
+      end
+      installed
+    end
+
+    # The cut takes its PostScript name before it is installed, so it goes
+    # through the same path as the formula's statics and is never mistaken
+    # for the variable file it was made from.
+    def install_instance(source, weight)
+      Dir.mktmpdir("fontist-weights") do |dir|
+        cut = File.join(dir, "instance#{File.extname(source)}")
+        FontOperations::Instance.call(source, cut, coordinates: { "wght" => weight })
+        named = File.join(dir, instance_filename(cut, source))
+        File.rename(cut, named)
+        install_font_file(named)
+      end
+    end
+
+    # Named after the cut's own PostScript name (WorkSans-SemiBold.ttf): the
+    # instancer names the instance, the file follows suit.
+    def instance_filename(cut, source)
+      name = Fontisan::FontLoader.load(cut).post_script_name.to_s
+      name = File.basename(source, ".*") if name.empty?
+      "#{name.gsub(/[^A-Za-z0-9._-]/, '_')}#{File.extname(source)}"
     end
 
     # Groups the selected styles by the resource each one's file lives in.

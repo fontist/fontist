@@ -761,3 +761,18 @@ RSpec.describe Fontist::Manifest do
     end
   end
 end
+
+RSpec.describe "a manifest entry naming weights" do
+  # fontist/fontist#591: the caller states the weights its stylesheets use.
+  it "carries them into the font's format spec" do
+    manifest = Fontist::Manifest.from_yaml(<<~YAML)
+      Work Sans:
+        weights: [600, 800]
+    YAML
+
+    font = manifest.fonts.first
+    expect(font.styles).to be_nil
+    expect(font.weights).to eq([600, 800])
+    expect(font.format_spec.weights).to eq([600, 800])
+  end
+end

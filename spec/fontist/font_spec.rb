@@ -1665,6 +1665,42 @@ RSpec.describe "Fontist::Font static default on warm caches" do
       expect(stale_variable).to exist
     end
   end
+
+  describe "a weights request" do
+    # fontist/fontist#591: the request names weights the formula's statics do
+    # not carry; each missing one is instanced from the family's variable
+    # file and indexed as a cut of the family.
+    let(:cut) { Fontist.fonts_path.join("work_sans", "WorkSans-SemiBold.ttf") }
+
+    before do
+      formula.path = Fontist.formulas_path.join("work_sans.yml").to_s
+      allow(Fontist::Formula).to receive(:find_many).and_return([formula])
+      allow(Fontist::Utils::Downloader).to receive(:download) do |url, *|
+        name = File.basename(url.to_s)
+        fixture = name.include?("[") ? "WorkSans-VF.ttf" : "overpass-regular.otf"
+        path = File.join(Dir.mktmpdir, name)
+        FileUtils.cp(File.join("spec", "examples", "fonts", fixture), path)
+        Struct.new(:path).new(path)
+      end
+    end
+
+    it "instances the family at the requested weight and reports the cut" do
+      Fontist::Font.install("Work Sans", confirmation: "yes", weights: [600])
+
+      expect(cut).to exist
+      cuts = Fontist::Font.weights_for("Work Sans")
+      expect(cuts.map { |c| [c[:style], c[:weight]] }).to include(["SemiBold", 600])
+    end
+
+    it "leaves the cut alone once the directory holds the weight" do
+      Fontist::Font.install("Work Sans", confirmation: "yes", weights: [600])
+      stamped = File.mtime(cut)
+
+      Fontist::Font.install("Work Sans", confirmation: "yes", weights: [600])
+
+      expect(File.mtime(cut)).to eq(stamped)
+    end
+  end
 end
 
 RSpec.describe "Fontist formula size limit configuration" do

@@ -27,6 +27,9 @@ module Fontist
     attribute :fallback_to_original, :boolean, default: false
     attribute :instance, :string
 
+    # Numeric weights the family must offer as static cuts (see FormatSpec)
+    attribute :weights, :integer, collection: true
+
     # Build FormatSpec from attributes
     def format_spec
       FormatSpec.new(
@@ -42,6 +45,7 @@ module Fontist
         subset_text: subset_text,
         fallback_to_original: fallback_to_original,
         instance: instance,
+        weights: weights,
       )
     end
 
@@ -203,7 +207,7 @@ module Fontist
     FONT_OPTIONS = %w[format variable_axes prefer_variable variable
                       all_variants transcode_path
                       keep_original collection_index subset_unicodes
-                      subset_text fallback_to_original instance].freeze
+                      subset_text fallback_to_original instance weights].freeze
 
     def self.from_yaml(content, options = {})
       data = YAML.safe_load(content)
