@@ -28,24 +28,13 @@ module Fontist
         end
       end
 
+      # A style's source_font may carry the URL's full basename or the
+      # 255-byte cut of it that the cache writes; both name the same file.
       def font_urls(source_names)
+        wanted = source_names.map { |name| Utils::SafeFilename.truncate(name) }
         @resource.files.select do |url|
-          source_names.include?(path_to_source_file(url))
+          wanted.include?(Utils::SafeFilename.truncate(File.basename(url)))
         end
-      end
-
-      def path_to_source_file(path)
-        format_filename(File.basename(path))
-      end
-
-      # TODO: remove duplication, another in Cache
-      def format_filename(filename)
-        return filename unless filename.length > 255
-
-        ext = File.extname(filename)
-        target_size = 255 - ext.length
-        cut_filename = filename.slice(0, target_size)
-        "#{cut_filename}#{ext}"
       end
 
       def download(url)

@@ -109,12 +109,14 @@ module Fontist
       end
     end
 
+    # The downloaded file carries the 255-byte cut of the style's source
+    # name (Utils::SafeFilename), so both sides of the match are cut.
     def install_style_group(resource, styles, fonts_paths)
-      expected = styles.map { |s| s.source_font || s.font }
+      expected = styles.map { |s| source_name(s) }
       seen = []
 
       resource_for(resource).files(expected) do |path|
-        basename = File.basename(path)
+        basename = Utils::SafeFilename.truncate(File.basename(path))
         seen << basename
         next unless expected.include?(basename) && font_directory?(path)
 
@@ -134,9 +136,10 @@ module Fontist
         @formula.resources.find { |r| r.name == style.source_resource }
       return named if named
 
-      source_name = style.source_font || style.font
       by_file = @formula.resources.find do |r|
-        Array(r.files).any? { |f| File.basename(f) == source_name }
+        Array(r.files).any? do |f|
+          Utils::SafeFilename.truncate(File.basename(f)) == source_name(style)
+        end
       end
       return by_file if by_file
 
@@ -350,11 +353,15 @@ module Fontist
     def target_filenames
       @target_filenames ||= @formula.all_fonts.flat_map do |font|
         font.styles.map do |style|
-          source = style.source_font || style.font
-          target = style.font
-          [source, target]
+          [source_name(style), style.font]
         end
       end.to_h
+    end
+
+    # The name the style's source file is written under: the 255-byte cut
+    # of source_font (or font), which is what the download cache produces.
+    def source_name(style)
+      Utils::SafeFilename.truncate(style.source_font || style.font)
     end
   end
 end
