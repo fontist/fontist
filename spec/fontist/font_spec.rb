@@ -35,6 +35,31 @@ RSpec.describe Fontist::Font do
         expect(Fontist::Font.weights_for("No Such Family")).to eq([])
       end
     end
+
+    context "with a stale variable file beside the static cut" do
+      # fontist/fontist#591: a variable file spans the weights; its default
+      # instance is not a 400 cut.
+      before do
+        allow(Fontist::SystemFont).to receive(:find_styles).and_return([
+          Fontist::SystemIndexFont.new(
+            path: Fontist.fonts_path.join("overpass", "overpass-regular.otf").to_s,
+            full_name: "Overpass Regular", family_name: "Overpass",
+            subfamily: "Regular", format: "otf", variable_font: false,
+          ),
+          Fontist::SystemIndexFont.new(
+            path: "/fonts/Overpass[wght].ttf",
+            full_name: "Overpass Regular", family_name: "Overpass",
+            subfamily: "Regular", format: "ttf", variable_font: true,
+          ),
+        ])
+      end
+
+      it "reports only the static cut" do
+        paths = Fontist::Font.weights_for("Overpass").map { |cut| cut[:path] }
+
+        expect(paths).to eq([Fontist.fonts_path.join("overpass", "overpass-regular.otf").to_s])
+      end
+    end
   end
 
   describe ".find" do
@@ -1590,6 +1615,55 @@ RSpec.describe "Fontist::Font static default on warm caches" do
     paths = Fontist::Font.install("Work Sans Black", confirmation: "yes")
 
     expect(paths.map { |p| File.basename(p) }).to eq(%w[WorkSans[wght].ttf])
+  end
+
+  describe "a stale variable file in the formula's directory" do
+    # fontist/fontist#591: the static default installs the static cuts but
+    # left the variable files an older fontist had written beside them.
+    let(:stale_variable) { Fontist.fonts_path.join("work_sans", "WorkSans[wght].ttf") }
+    let(:static_cut) { Fontist.fonts_path.join("work_sans", "WorkSans-Black.ttf") }
+
+    def write_font(path, fixture)
+      FileUtils.mkdir_p(File.dirname(path))
+      FileUtils.cp(File.join("spec", "examples", "fonts", fixture), path)
+    end
+
+    before do
+      formula.path = Fontist.formulas_path.join("work_sans.yml").to_s
+      allow(Fontist::Formula).to receive(:find_many).and_return([formula])
+      allow(Fontist::Utils::Downloader).to receive(:download) do |url, *|
+        name = File.basename(url.to_s)
+        fixture = name.include?("[") ? "WorkSans-VF.ttf" : "overpass-regular.otf"
+        path = File.join(Dir.mktmpdir, name)
+        FileUtils.cp(File.join("spec", "examples", "fonts", fixture), path)
+        Struct.new(:path).new(path)
+      end
+    end
+
+    it "is removed by the install that produces the static cuts" do
+      write_font(stale_variable, "WorkSans-VF.ttf")
+      Fontist::Indexes::FontistIndex.instance.rebuild
+
+      Fontist::Font.install("Work Sans Black", confirmation: "yes")
+
+      expect(static_cut).to exist
+      expect(stale_variable).not_to exist
+    end
+
+    it "stays when the request is for the variable file" do
+      write_font(stale_variable, "WorkSans-VF.ttf")
+      Fontist::Indexes::FontistIndex.instance.rebuild
+
+      Fontist::Font.install("Work Sans Black", confirmation: "yes", variable: true)
+
+      expect(stale_variable).to exist
+    end
+
+    it "keeps the variable file that is a style's only cut" do
+      Fontist::Font.install("Work Sans", confirmation: "yes")
+
+      expect(stale_variable).to exist
+    end
   end
 end
 

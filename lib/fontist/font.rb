@@ -103,9 +103,13 @@ module Fontist
     end
 
     # Stays public: the class method above reaches it through an instance.
+    #
+    # A variable file is not a cut: it spans the weights, and reporting its
+    # default instance as a 400 cut lets weight-based selection pick it
+    # (fontist/fontist#591). Only static files are reported.
     def weights_for
       declared = declared_weights_by_type
-      Fontist::SystemFont.find_styles(name).to_a.filter_map do |entry|
+      Fontist::SystemFont.find_styles(name).to_a.reject(&:variable_font).filter_map do |entry|
         weight = Weights.resolve(entry.type, declared[entry.type&.downcase],
                                  entry.path)
         next unless weight
