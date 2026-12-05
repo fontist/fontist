@@ -456,13 +456,18 @@ module Fontist
       nil
     end
 
+    # Fonts install under fonts/{formula-key}/, and a sourced formula's key
+    # carries its subtree (fonts/google/fira_code/ for google/fira_code). The
+    # key is therefore the longest directory prefix of the path that resolves
+    # to a formula — not the first directory (fontist/fontist#585).
     def formula_from_path(path)
-      # Extract formula key from path: ~/.fontist/fonts/{formula-key}/...
-      relative_path = Pathname.new(path).relative_path_from(Fontist.fonts_path)
-      formula_key = relative_path.to_s.split(File::SEPARATOR).first
-
-      # Find formula by key
-      Formula.find_by_key(formula_key)
+      relative = Pathname.new(path).relative_path_from(Fontist.fonts_path).to_s
+      parts = relative.split(File::SEPARATOR)
+      (parts.size - 1).downto(1) do |depth|
+        formula = Formula.find_by_key(parts[0, depth].join(File::SEPARATOR))
+        return formula if formula
+      end
+      nil
     rescue StandardError
       nil
     end
