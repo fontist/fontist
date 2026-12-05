@@ -1701,6 +1701,71 @@ RSpec.describe "Fontist::Font static default on warm caches" do
       expect(File.mtime(cut)).to eq(stamped)
     end
   end
+
+  describe "a weights request the named-instance families satisfy" do
+    # fontist/fontist#591: the v5 Google formulas declare each named instance
+    # as its own family with a weight; a requested weight those families carry
+    # is installed from their own static files, no instance is made.
+    let(:named_formula) do
+      Fontist::Formula.from_yaml(<<~YAML)
+        name: source_sans_3
+        schema_version: 5
+        resources:
+          ttf_static:
+            source: google
+            family: Source Sans 3
+            files:
+            - https://fonts.gstatic.com/s/sourcesans3/v1/regular.ttf
+            - https://fonts.gstatic.com/s/sourcesans3/v1/semibold.ttf
+            format: ttf
+        fonts:
+        - name: Source Sans 3
+          styles:
+          - family_name: Source Sans 3
+            type: Regular
+            font: SourceSans3-Regular.ttf
+            source_font: regular.ttf
+            formats: [ttf]
+            weight: 400
+            source_resource: ttf_static
+        - name: Source Sans 3 SemiBold
+          styles:
+          - family_name: Source Sans 3 SemiBold
+            type: Regular
+            font: SourceSans3-SemiBold.ttf
+            source_font: semibold.ttf
+            formats: [ttf]
+            weight: 600
+            source_resource: ttf_static
+      YAML
+    end
+
+    before do
+      named_formula.path = Fontist.formulas_path.join("source_sans_3.yml").to_s
+      allow(Fontist::Formula).to receive(:find_many).and_return([named_formula])
+      allow(Fontist::Utils::Downloader).to receive(:download) do |url, *|
+        path = File.join(Dir.mktmpdir, File.basename(url.to_s))
+        FileUtils.cp(File.join("spec", "examples", "fonts", "overpass-regular.otf"), path)
+        Struct.new(:path).new(path)
+      end
+    end
+
+    it "installs the named-instance family's static cut for the requested weight" do
+      Fontist::Font.install("Source Sans 3", confirmation: "yes", weights: [400, 600])
+
+      expect(Fontist.fonts_path.join("source_sans_3", "SourceSans3-Regular.ttf")).to exist
+      expect(Fontist.fonts_path.join("source_sans_3", "SourceSans3-SemiBold.ttf")).to exist
+    end
+
+    it "warns instead of raising for a weight the family cannot reach" do
+      allow(Fontist.ui).to receive(:warn).and_call_original
+      expect(Fontist.ui).to receive(:warn).with(/cannot reach weight 650/).and_call_original
+
+      paths = Fontist::Font.install("Source Sans 3", confirmation: "yes", weights: [650])
+
+      expect(Array(paths)).not_to be_empty
+    end
+  end
 end
 
 RSpec.describe "Fontist formula size limit configuration" do

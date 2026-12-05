@@ -109,7 +109,7 @@ module Fontist
         style_resource_groups.each do |resource, styles|
           install_style_group(resource, styles, fonts_paths)
         end
-        instance_requested_weights(fonts_paths)
+        satisfy_requested_weights(fonts_paths)
       end
     end
 
@@ -117,26 +117,71 @@ module Fontist
     # has a variable file is instanced, through the engine-routed instancer,
     # at each requested weight the formula's directory does not hold yet, and
     # the cut is installed beside the family's statics (fontist/fontist#591).
-    def instance_requested_weights(fonts_paths)
+    def satisfy_requested_weights(fonts_paths)
       requested = Array(@format_spec&.weights).map(&:to_i)
       return if requested.empty?
 
       missing = requested - weights_in_formula_directory
+      missing = install_named_instance_weights(missing, fonts_paths)
+      missing = instance_missing_weights(missing, fonts_paths)
       return if missing.empty?
 
-      if variable_styles.empty?
-        Fontist.ui.warn(
-          "No variable file in formula #{@formula.key} to instance " \
-          "weight #{missing.join(', ')} from",
-        )
-        return
-      end
+      Fontist.ui.warn(
+        "Formula #{@formula.key} cannot reach weight #{missing.join(', ')} " \
+        "for #{@font_name || @formula.name}; installed what it has",
+      )
+    end
 
-      missing.each do |weight|
-        variable_styles.each do |style|
-          fonts_paths << instance_style_at_weight(style, weight)
+    # The v5 Google formulas declare each named instance as its own family
+    # with a weight ("Source Sans 3 SemiBold", 600), so a requested weight
+    # those families carry is installed from their own static files — no
+    # instance is made (fontist/fontist#591).
+    def install_named_instance_weights(missing, fonts_paths)
+      return missing if missing.empty?
+
+      styles = named_instance_styles(missing)
+      unless styles.empty?
+        styles.group_by { |style| resource_for_style(style) }.each do |res, group|
+          install_style_group(res, group, fonts_paths)
         end
       end
+      # The styles declare their weights; a weight they name is satisfied by
+      # their own static files, so it is not instanced afterwards.
+      declared = styles.filter_map { |style| style.weight.to_i }
+      (missing - declared).map(&:to_i)
+    end
+
+    # A sibling family is a named instance of the requested family when its
+    # name extends it ("Source Sans 3" -> "Source Sans 3 SemiBold").
+    def named_instance_styles(weights)
+      base = (@font_name || @formula.name).to_s.downcase
+      @formula.all_fonts.flat_map(&:styles).select do |style|
+        style.weight && weights.include?(style.weight.to_i) &&
+          !style.variable_font? &&
+          (style.family_name.to_s.downcase == base ||
+           style.family_name.to_s.downcase.start_with?("#{base} "))
+      end
+    end
+
+    # A weight no named instance carries is instanced from the family's
+    # variable file; a weight the file cannot reach is reported, not raised.
+    def instance_missing_weights(missing, fonts_paths)
+      return missing if missing.empty? || variable_styles.empty?
+
+      still = missing.dup
+      missing.each do |weight|
+        variable_styles.each do |style|
+          cut = instance_style_at_weight(style, weight)
+          fonts_paths << cut if cut
+          still.delete(weight)
+        rescue StandardError => e
+          Fontist.ui.warn(
+            "Could not instance #{style.family_name} at weight #{weight}: " \
+            "#{e.message}",
+          )
+        end
+      end
+      still
     end
 
     def weights_in_formula_directory

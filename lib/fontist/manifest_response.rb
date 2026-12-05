@@ -4,11 +4,13 @@ module Fontist
   class ManifestResponseFontStyle < Lutaml::Model::Serializable
     attribute :type, :string
     attribute :full_name, :string
+    attribute :weight, :integer
     attribute :paths, :string, collection: true
 
     key_value do
       map "type", to: :type
       map "full_name", to: :full_name
+      map "weight", to: :weight, render_nil: false
       map "paths", to: :paths
     end
   end
@@ -22,6 +24,7 @@ module Fontist
       map "styles", to: :styles, child_mappings: {
         type: :key,
         full_name: :full_name,
+        weight: :weight,
         paths: :paths,
       }
     end
