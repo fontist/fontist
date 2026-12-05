@@ -133,7 +133,9 @@ module Fontist
                 filename = url.split("/").last
 
                 style_data = build_style_data(metadata, filename)
-                style_data[:source_font] = filename
+                # The installed file is written under the 255-byte cut of
+                # the name (fontist/fontist#586); the formula says so too.
+                style_data[:source_font] = Fontist::Utils::SafeFilename.truncate(filename)
                 style_data[:font] = static_install_name(metadata, filename)
 
                 # Add v5-specific attributes

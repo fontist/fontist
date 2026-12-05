@@ -52,8 +52,6 @@ module Fontist
     end
 
     class Cache
-      MAX_FILENAME_SIZE = 255
-
       include Locking
 
       attr_reader :cache_path
@@ -182,8 +180,7 @@ module Fontist
       end
 
       def filename(source)
-        filename = response_to_filename(source)
-        format_filename(filename)
+        SafeFilename.truncate(response_to_filename(source))
       end
 
       def response_to_filename(source)
@@ -208,15 +205,6 @@ module Fontist
           # Fallback: extract from MIME type subtype
           content_type.split("/").last.gsub(/[^a-z0-9]/, "")
         end
-      end
-
-      def format_filename(filename)
-        return filename unless filename.length > MAX_FILENAME_SIZE
-
-        ext = File.extname(filename)
-        target_size = MAX_FILENAME_SIZE - ext.length
-        cut_filename = filename.slice(0, target_size)
-        "#{cut_filename}#{ext}"
       end
 
       def move(source_file, target_path)
