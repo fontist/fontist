@@ -823,6 +823,7 @@ RSpec.describe Fontist::CLI do
       let(:result) do
         { "Noto Sans Oriya" =>
           { "Regular" => { "full_name" => "Noto Sans Oriya",
+                           "weight" => 400,
                            "paths" => [include("NotoSansOriya.ttc")] } } }
       end
 
@@ -1045,9 +1046,11 @@ RSpec.describe Fontist::CLI do
         expected_yaml = {
           test_font =>
           { "Regular" => { "full_name" => test_font_full,
+                           "weight" => 400,
                            "paths" => include(/#{test_font_file}/i) } },
           test_font2 =>
           { style => { "full_name" => test_font_full2,
+                       "weight" => style == "Bold" ? 700 : 400,
                        "paths" => include(/#{test_font_file2}/i) } },
         }
         yaml_message = messages.find do |msg|
