@@ -27,8 +27,8 @@ jobs:
     uses: fontist/support/.github/workflows/release.yml@main
     with:
       next_version: ${{ github.event.inputs.next_version }}
-    secrets:
-      rubygems-api-key: ${{ secrets.FONTIST_CI_RUBYGEMS_API_KEY }}
+    # No rubygems-api-key secret: the shared wrapper falls back to Trusted
+    # Publishing (OIDC) when it is absent (metanorma/ci#416).
 
   # Self-contained executables and .deb/.rpm packages for the new version,
   # attached to its GitHub Release (fontist/fontist#463).
