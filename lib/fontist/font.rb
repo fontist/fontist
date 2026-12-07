@@ -112,14 +112,15 @@ module Fontist
     # carries — a formula's `weight:` describes the style it declares, not
     # this cut.
     def weights_for
-      declared = declared_weights_by_type
+      declared = declared_weights_by_family_and_type
       (Fontist::SystemFont.find_styles(name).to_a + typographic_family_cuts)
         .uniq(&:path).reject(&:variable_font).filter_map do |entry|
           weight = if weight_folded_into_family?(entry)
                      Weights.file_weight(entry.path) ||
                        Weights.canonical_for(style_label(entry))
                    else
-                     Weights.resolve(entry.type, declared[entry.type&.downcase],
+                     Weights.resolve(entry.type,
+                                     declared[declaration_key(entry)],
                                      entry.path)
                    end
           next unless weight
@@ -221,13 +222,21 @@ module Fontist
       (requested - weights_for.map { |cut| cut[:weight] }).any?
     end
 
-    def declared_weights_by_type
+    # A declaration belongs to the style that made it. The families of one
+    # formula share style types ("Regular", "Italic"), so a type alone would
+    # let a named-instance family's weight answer for the base family
+    # (fontist/formulas#327).
+    def declared_weights_by_family_and_type
       formula = Formula.find_by_key_or_name(name)
       return {} unless formula
 
       formula.all_fonts.flat_map(&:styles)
         .select(&:weight)
-        .to_h { |s| [s.type&.downcase, s.weight] }
+        .to_h { |s| [declaration_key(s), s.weight] }
+    end
+
+    def declaration_key(style)
+      [style.family_name.to_s.downcase, style.type&.downcase]
     end
 
     def print_paths(paths)

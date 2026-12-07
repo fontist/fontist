@@ -36,6 +36,67 @@ RSpec.describe Fontist::Font do
       end
     end
 
+    context "with named-instance families declaring their own weights" do
+      # fontist/formulas#327: the families of one formula share style types
+      # ("Regular", "Italic"), so the base family's declaration must not be
+      # answered by a named instance's.
+      let(:formula) do
+        Fontist::Formula.from_yaml(<<~YAML)
+          name: nacelle
+          schema_version: 5
+          resources:
+            nacelle:
+              urls: [https://example.invalid/nacelle.zip]
+              sha256: #{'0' * 64}
+              format: otf
+          fonts:
+          - name: Nacelle
+            styles:
+            - family_name: Nacelle
+              type: Regular
+              font: Nacelle-Regular.otf
+              formats: [otf]
+              weight: 400
+          - name: Nacelle SemiBold
+            styles:
+            - family_name: Nacelle SemiBold
+              type: Regular
+              font: Nacelle-SemiBold.otf
+              formats: [otf]
+              weight: 600
+        YAML
+      end
+
+      before do
+        allow(Fontist::Formula).to receive(:find_by_key_or_name)
+          .and_return(formula)
+        allow(Fontist::SystemFont).to receive(:find_styles).and_return([
+          Fontist::SystemIndexFont.new(
+            path: "/installed/nacelle/Nacelle-Regular.otf",
+            full_name: "Nacelle Regular", family_name: "Nacelle",
+            subfamily: "Regular", format: "otf", variable_font: false,
+          ),
+          Fontist::SystemIndexFont.new(
+            path: "/installed/nacelle/Nacelle-SemiBold.otf",
+            full_name: "Nacelle SemiBold", family_name: "Nacelle SemiBold",
+            preferred_family_name: "Nacelle",
+            preferred_subfamily_name: "SemiBold",
+            subfamily: "Regular", format: "otf", variable_font: false,
+          ),
+        ])
+      end
+
+      it "keeps each family's own declared weight" do
+        cuts = Fontist::Font.weights_for("Nacelle")
+          .map { |cut| [cut[:family], cut[:style], cut[:weight]] }
+
+        expect(cuts).to eq([
+          ["Nacelle", "Regular", 400],
+          ["Nacelle SemiBold", "SemiBold", 600],
+        ])
+      end
+    end
+
     context "with a stale variable file beside the static cut" do
       # fontist/fontist#591: a variable file spans the weights; its default
       # instance is not a 400 cut.
