@@ -78,6 +78,42 @@ RSpec.describe Fontist::ManifestFont do
     expect(cut(font, "Heavy", 800)["paths"]).to eq([heavy_cut])
   end
 
+  # A variable file's own weight is one point on its axis range, not the
+  # weight of the cut it sits beside: a user-installed variable font whose
+  # OS/2 says 100 must not answer for the static Regular 400
+  # (fontist/fontist#601).
+  context "when the variable font reports a different weight than the static" do
+    before do
+      allow(Fontist::Weights).to receive(:file_weight).and_call_original
+      allow(Fontist::Weights).to receive(:file_weight).with(vf_regular)
+        .and_return(100)
+      allow(Fontist::Weights).to receive(:file_weight).with(vf_italic)
+        .and_return(100)
+    end
+
+    it "keeps the fontist static cut and drops the variable file covering it" do
+      font = described_class.new(name: "Inter")
+
+      expect(cut(font, "Regular", 400)["paths"]).to eq([fontist_regular])
+      expect(font.group_paths(locations: true).keys)
+        .not_to include(["Regular", 100])
+    end
+
+    it "reports the style from the static file" do
+      response = described_class.new(name: "Inter").to_response(locations: true)
+      regular = response.to_hash["styles"]["Regular"]
+
+      expect(regular["paths"]).to eq([fontist_regular])
+      expect(regular["weight"]).to eq(400)
+    end
+
+    it "still serves a label that has no static from the variable file" do
+      font = described_class.new(name: "Inter")
+
+      expect(cut(font, "Italic", 100)["paths"]).to eq([vf_italic])
+    end
+  end
+
   it "carries each cut's weight into the response" do
     response = described_class.new(name: "Inter").to_response(locations: true)
     regular = response.styles.find { |style| style.type == "Regular" }

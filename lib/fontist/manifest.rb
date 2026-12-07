@@ -84,22 +84,36 @@ module Fontist
     # searched fontist, then user, then system, so the first entry of a cut
     # is the fontist-managed file when one exists. A cut's label is its
     # typographic subfamily where the RIBBI scheme folded the weight into
-    # the family name ("Source Sans 3 SemiBold" / "Regular" is SemiBold);
-    # a variable file stands in only when the cut has no static; a
-    # variable: request prefers the variable file; all_variants keeps every
-    # file (fontist/fontist#591).
+    # the family name ("Source Sans 3 SemiBold" / "Regular" is SemiBold).
+    # A variable file stands in only when the label has no static: the
+    # variable's own weight is one point on a range and need not equal the
+    # static cut's, so the static/variable decision is made per label
+    # before cuts are grouped (fontist/fontist#601). A variable: request
+    # prefers the variable file; all_variants keeps every file
+    # (fontist/fontist#591).
     def select_located(located)
       return located if format_spec.all_variants
 
-      located.group_by { |entry| [style_label(entry), cut_weight(entry)] }
-        .map do |_cut, entries|
-          preferred = if format_spec.variable_requested?
-                        entries.select(&:variable_font)
-                      else
-                        entries.reject(&:variable_font)
-                      end
-          (preferred.empty? ? entries : preferred).first
+      if format_spec.variable_requested?
+        select_per_cut(located) do |entries|
+          entries.find(&:variable_font) || entries.first
         end
+      else
+        select_per_cut(select_static_default_cuts(located), &:first)
+      end
+    end
+
+    def select_static_default_cuts(located)
+      static_labels = located.reject(&:variable_font)
+        .map { |entry| style_label(entry) }
+      located.reject do |entry|
+        entry.variable_font && static_labels.include?(style_label(entry))
+      end
+    end
+
+    def select_per_cut(located)
+      located.group_by { |entry| [style_label(entry), cut_weight(entry)] }
+        .map { |_cut, entries| yield entries }
     end
 
     # A weight the RIBBI scheme cannot name as a subfamily is folded into
