@@ -281,6 +281,19 @@ module Fontist
       !resources.nil? && !resources.empty?
     end
 
+    # The polymorphic list admits an instance of the declared base class
+    # itself (lutaml-model#1308); a formula's import source is only ever one
+    # of the import source classes, so the restriction is made here.
+    def validate(register: Lutaml::Model::Config.default_register)
+      errors = super
+      attribute = self.class.attributes[:import_source]
+      listed = attribute.options[:polymorphic]
+      return errors if import_source.nil? ||
+        listed.any? { |klass| klass.is_a?(Class) && import_source.is_a?(klass) }
+
+      errors << Lutaml::Model::PolymorphicError.new(import_source, attribute.options, ImportSource)
+    end
+
     def macos_import?
       import_source.is_a?(MacosImportSource)
     end
