@@ -1,0 +1,41 @@
+name: declared-weights-canary
+
+# Every public family the metanorma corpus declares by weight must have
+# each declared weight covered by Fontist::Font.weights_for against the
+# live formulas tree. A formulas change that moves a declaration under a
+# family (a key changing hands, a stale sibling, an unreachable cut)
+# turns this red the night it lands, instead of surfacing as a renderer
+# substitution days later (Lato 2026-12-08, Nacelle 2026-12-07).
+
+on:
+  schedule:
+    - cron: "0 16 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - script/declared_weights_canary.rb
+      - .github/workflows/declared-weights-canary.yml
+
+permissions:
+  contents: read
+
+jobs:
+  canary:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: 'ruby'
+          bundler-cache: true
+
+      - name: Fetch the live formulas tree
+        run: bundle exec fontist update
+
+      - name: Declared-weights canary
+        env:
+          FONTIST_PATH: ${{ runner.temp }}/fontist-canary
+        run: |
+          mkdir -p "$FONTIST_PATH"
+          bundle exec ruby script/declared_weights_canary.rb
