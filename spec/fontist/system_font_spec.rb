@@ -81,4 +81,55 @@ RSpec.describe Fontist::SystemFont do
       end
     end
   end
+
+  describe ".sibling_family_cuts" do
+    # fontist/fontist#607: a width-combined family's weight instances join
+    # the width family through their own RIBBI families; a suffix that
+    # names more than a weight never joins the plain one.
+    def entry(family, type, preferred: nil, preferred_subfamily: nil)
+      Fontist::SystemIndexFont.new(
+        path: "/fonts/#{family}-#{type}.ttf",
+        full_name: "#{family} #{type}", family_name: family,
+        preferred_family_name: preferred,
+        preferred_subfamily_name: preferred_subfamily,
+        subfamily: type, format: "ttf", variable_font: false,
+      )
+    end
+
+    let(:plain_light) do
+      entry("Noto Sans Light", "Regular",
+            preferred: "Noto Sans", preferred_subfamily: "Light")
+    end
+    let(:condensed_light) do
+      entry("Noto Sans Condensed Light", "Regular",
+            preferred: "Noto Sans", preferred_subfamily: "Condensed Light")
+    end
+
+    before do
+      allow(Fontist::Indexes::FontistIndex.instance).to receive(:fonts)
+        .and_return([plain_light, condensed_light])
+      allow(Fontist::Indexes::UserIndex.instance).to receive(:fonts)
+        .and_return([])
+      allow(Fontist::Indexes::SystemIndex.instance).to receive(:fonts)
+        .and_return([])
+    end
+
+    it "joins the width family's weight instances through their own families" do
+      cuts = described_class.sibling_family_cuts("Noto Sans Condensed")
+
+      expect(cuts).to contain_exactly(condensed_light)
+    end
+
+    it "keeps the plain family free of width-combining cuts" do
+      cuts = described_class.sibling_family_cuts("Noto Sans")
+
+      expect(cuts).to contain_exactly(plain_light)
+    end
+
+    it "honors a named style" do
+      cuts = described_class.sibling_family_cuts("Noto Sans", "Italic")
+
+      expect(cuts).to be_empty
+    end
+  end
 end

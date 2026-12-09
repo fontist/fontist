@@ -112,22 +112,39 @@ module Fontist
     # carries — a formula's `weight:` describes the style it declares, not
     # this cut.
     def weights_for
-      declared = declared_weights_by_family_and_type
-      (Fontist::SystemFont.find_styles(name).to_a + typographic_family_cuts)
-        .uniq(&:path).reject(&:variable_font).filter_map do |entry|
-          weight = if weight_folded_into_family?(entry)
-                     Weights.file_weight(entry.path) ||
-                       Weights.canonical_for(style_label(entry))
-                   else
-                     Weights.resolve(entry.type,
-                                     declared[declaration_key(entry)],
-                                     entry.path)
-                   end
-          next unless weight
+      weights_entries.uniq(&:path).reject(&:variable_font).filter_map do |entry|
+        weight = entry_weight(entry)
+        next unless weight
 
-          { family: entry.family_name, style: style_label(entry),
-            path: entry.path, weight: weight }
-        end
+        { family: entry.family_name, style: style_label(entry),
+          path: entry.path, weight: weight }
+      end
+    end
+
+    # A family's cuts come from three lookups: the family's own index
+    # entries, the cuts whose typographic family is the requested one, and
+    # the weight instances a width-combined family carries under its own
+    # RIBBI families (fontist/fontist#607).
+    def weights_entries
+      Fontist::SystemFont.find_styles(name).to_a +
+        Fontist::SystemFont.typographic_family_cuts(name) +
+        Fontist::SystemFont.sibling_family_cuts(name)
+    end
+
+    # A folded cut reports the weight its file carries; a plain style
+    # resolves through the declaration layer first (fontist/fontist#575).
+    def entry_weight(entry)
+      if weight_folded_into_family?(entry)
+        Weights.file_weight(entry.path) ||
+          Weights.canonical_for(style_label(entry))
+      else
+        Weights.resolve(entry.type, declared[declaration_key(entry)],
+                        entry.path)
+      end
+    end
+
+    def declared
+      @declared ||= declared_weights_by_family_and_type
     end
 
     def all
@@ -187,14 +204,6 @@ module Fontist
 
       located.any?(&:variable_font) &&
         located.none? { |style| !style.variable_font }
-    end
-
-    # Cuts whose typographic family (name ID 16) is the requested family.
-    def typographic_family_cuts
-      Fontist::Indexes::FontistIndex.instance.fonts
-        .select { |font| font.preferred_family_name&.casecmp?(name) }
-    rescue StandardError
-      []
     end
 
     # A weight the RIBBI scheme cannot name as a subfamily ("SemiBold") is

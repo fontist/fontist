@@ -79,4 +79,26 @@ RSpec.describe Fontist::Weights do
         .to be_nil
     end
   end
+
+  describe ".pure_weight_name?" do
+    # fontist/fontist#607: only a pure weight suffix lets a sibling family
+    # join a requested family; a width token beside the weight token names
+    # a different family's cut.
+    it "accepts a weight, with or without an italic token" do
+      expect(described_class.pure_weight_name?("Light")).to be true
+      expect(described_class.pure_weight_name?("SemiBold")).to be true
+      expect(described_class.pure_weight_name?("Extra Light")).to be true
+      expect(described_class.pure_weight_name?("SemiBold Italic")).to be true
+    end
+
+    it "rejects a suffix that names more than a weight" do
+      expect(described_class.pure_weight_name?("Condensed Light")).to be false
+      expect(described_class.pure_weight_name?("SemiCondensed ExtraLight")).to be false
+      expect(described_class.pure_weight_name?("Display")).to be false
+    end
+
+    it "rejects a nil suffix" do
+      expect(described_class.pure_weight_name?(nil)).to be false
+    end
+  end
 end

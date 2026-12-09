@@ -135,20 +135,29 @@ module Fontist
     # The v5 Google formulas declare each named instance as its own family
     # with a weight ("Source Sans 3 SemiBold", 600), so a requested weight
     # those families carry is installed from their own static files — no
-    # instance is made (fontist/fontist#591).
+    # instance is made (fontist/fontist#591). A width-combined family's
+    # weight instances declare no weight (their preferred_type names width
+    # and weight, which the weight-sync declines to pin); their family
+    # suffix over the requested base names the weight canonically
+    # ("Noto Sans Condensed Light" -> 300) and satisfies it the same way
+    # (fontist/fontist#607).
     def install_named_instance_weights(missing, fonts_paths)
       return missing if missing.empty?
 
       styles = named_instance_styles(missing)
-      unless styles.empty?
-        styles.group_by { |style| resource_for_style(style) }.each do |res, group|
-          install_style_group(res, group, fonts_paths)
-        end
+      siblings = sibling_instance_styles(missing)
+      unless (styles + siblings).empty?
+        (styles + siblings).group_by { |style| resource_for_style(style) }
+          .each do |res, group|
+            install_style_group(res, group, fonts_paths)
+          end
       end
       # The styles declare their weights; a weight they name is satisfied by
-      # their own static files, so it is not instanced afterwards.
-      declared = styles.filter_map { |style| style.weight.to_i }
-      (missing - declared).map(&:to_i)
+      # their own static files, so it is not instanced afterwards. A sibling
+      # satisfies the weight its suffix names.
+      satisfied = styles.filter_map { |style| style.weight.to_i } +
+        siblings.filter_map { |style| Weights.canonical_for(instance_suffix(style)) }
+      (missing - satisfied).map(&:to_i)
     end
 
     # A sibling family is a named instance of the requested family when its
@@ -161,6 +170,26 @@ module Fontist
           (style.family_name.to_s.downcase == base ||
            style.family_name.to_s.downcase.start_with?("#{base} "))
       end
+    end
+
+    # A sibling family whose name extends the requested one by a pure
+    # weight and declares no weight of its own — the width-combined
+    # families' weight instances. A suffix naming more than a weight
+    # ("Condensed Light") belongs to another family's tree and never
+    # satisfies a plain family's request (fontist/fontist#607).
+    def sibling_instance_styles(weights)
+      prefix = "#{(@font_name || @formula.name).to_s.downcase} "
+      @formula.all_fonts.flat_map(&:styles).select do |style|
+        suffix = instance_suffix(style)
+        style.weight.nil? && !style.variable_font? &&
+          Fontist::Weights.pure_weight_name?(suffix) &&
+          weights.include?(Weights.canonical_for(suffix).to_i)
+      end
+    end
+
+    def instance_suffix(style)
+      base = "#{(@font_name || @formula.name).to_s.downcase} "
+      style.family_name.to_s.downcase.delete_prefix(base)
     end
 
     # A weight no named instance carries is instanced from the family's

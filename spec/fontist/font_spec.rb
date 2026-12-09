@@ -97,6 +97,40 @@ RSpec.describe Fontist::Font do
       end
     end
 
+    context "with a width-combined family's weight instances" do
+      # fontist/fontist#607: the condensed Light cut's file carries the
+      # width-less typographic family ("Noto Sans"), so a "Noto Sans
+      # Condensed" weights request reaches it through its own family.
+      before do
+        allow(Fontist::SystemFont).to receive(:find_styles).and_return([])
+        allow(Fontist::SystemFont).to receive(:typographic_family_cuts)
+          .and_return([])
+        allow(Fontist::SystemFont).to receive(:sibling_family_cuts)
+          .and_return([
+            Fontist::SystemIndexFont.new(
+              path: "/installed/noto/NotoSansCondensed-Light.ttf",
+              full_name: "Noto Sans Condensed Light",
+              family_name: "Noto Sans Condensed Light",
+              preferred_family_name: "Noto Sans",
+              preferred_subfamily_name: "Condensed Light",
+              subfamily: "Regular", format: "ttf", variable_font: false,
+            ),
+          ])
+        allow(Fontist::Weights).to receive(:file_weight).and_call_original
+        allow(Fontist::Weights).to receive(:file_weight)
+          .with("/installed/noto/NotoSansCondensed-Light.ttf").and_return(300)
+      end
+
+      it "reports the cut at its file weight under its own label" do
+        cuts = Fontist::Font.weights_for("Noto Sans Condensed")
+
+        expect(cuts).to contain_exactly(
+          hash_including(family: "Noto Sans Condensed Light",
+                         style: "Condensed Light", weight: 300),
+        )
+      end
+    end
+
     context "with a stale variable file beside the static cut" do
       # fontist/fontist#591: a variable file spans the weights; its default
       # instance is not a 400 cut.
@@ -1825,6 +1859,64 @@ RSpec.describe "Fontist::Font static default on warm caches" do
       paths = Fontist::Font.install("Source Sans 3", confirmation: "yes", weights: [650])
 
       expect(Array(paths)).not_to be_empty
+    end
+  end
+
+  describe "a weights request the width-combined families satisfy" do
+    # fontist/fontist#607: the width families' weight instances declare no
+    # weight (their preferred_type names width and weight, which the
+    # weight-sync declines to pin); their family suffix over the requested
+    # base names the weight canonically.
+    let(:formula) do
+      Fontist::Formula.from_yaml(<<~YAML)
+        name: noto_sans_ext
+        schema_version: 5
+        resources:
+          noto:
+            source: google
+            family: Noto Sans Condensed
+            files:
+            - https://example.invalid/condensed.ttf
+            - https://example.invalid/condensed-light.ttf
+            urls:
+            - https://example.invalid/condensed.ttf
+            - https://example.invalid/condensed-light.ttf
+            format: ttf
+        fonts:
+        - name: Noto Sans Condensed
+          styles:
+          - family_name: Noto Sans Condensed
+            type: Regular
+            font: NotoSans-Condensed.ttf
+            source_font: condensed.ttf
+            formats: [ttf]
+            source_resource: noto
+        - name: Noto Sans Condensed Light
+          styles:
+          - family_name: Noto Sans Condensed Light
+            type: Regular
+            font: NotoSans-CondensedLight.ttf
+            source_font: condensed-light.ttf
+            formats: [ttf]
+            source_resource: noto
+      YAML
+    end
+
+    before do
+      formula.path = Fontist.formulas_path.join("noto_sans_ext.yml").to_s
+      allow(Fontist::Formula).to receive(:find_many).and_return([formula])
+      allow(Fontist::Utils::Downloader).to receive(:download) do |url, *|
+        path = File.join(Dir.mktmpdir, File.basename(url.to_s))
+        FileUtils.cp(File.join("spec", "examples", "fonts", "overpass-regular.otf"), path)
+        Struct.new(:path).new(path)
+      end
+    end
+
+    it "installs the sibling family's static cut for the requested weight" do
+      Fontist::Font.install("Noto Sans Condensed", confirmation: "yes", weights: [300])
+
+      expect(Fontist.fonts_path.join("noto_sans_ext", "NotoSans-CondensedLight.ttf"))
+        .to exist
     end
   end
 end

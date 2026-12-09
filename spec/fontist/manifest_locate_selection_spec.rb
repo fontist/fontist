@@ -59,6 +59,7 @@ RSpec.describe Fontist::ManifestFont do
     allow(Fontist::SystemFont).to receive(:typographic_family_cuts) do |_font, style|
       style.nil? || style == "Regular" ? heavy_cuts : []
     end
+    allow(Fontist::SystemFont).to receive(:sibling_family_cuts).and_return([])
   end
 
   def cut(font, label, weight)
