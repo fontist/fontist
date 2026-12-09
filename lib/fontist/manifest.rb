@@ -73,7 +73,8 @@ module Fontist
 
     def find_font_with_name(font, style)
       located = Array(Fontist::SystemFont.find_styles(font, style)) +
-        Fontist::SystemFont.typographic_family_cuts(font, style)
+        Fontist::SystemFont.typographic_family_cuts(font, style) +
+        Fontist::SystemFont.sibling_family_cuts(font, style)
       located = located.uniq(&:path)
       return if located.empty?
 

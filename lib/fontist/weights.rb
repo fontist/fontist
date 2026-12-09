@@ -44,6 +44,21 @@ module Fontist
 
     NON_WEIGHT_TOKENS = %w[italic oblique].freeze
 
+    # Whether a family-name suffix names a weight and nothing else
+    # ("Light", "SemiBold Italic" → true; "Condensed Light" → false). The
+    # compound must be a canonical key outright, without the per-word
+    # fallback `canonical_for` allows: a width token beside a weight token
+    # names a different family's cut, and only a pure weight suffix lets a
+    # sibling family join a requested one (fontist/fontist#607).
+    def pure_weight_name?(suffix)
+      return false if suffix.nil?
+
+      words = suffix.downcase.split
+      words.reject! { |w| NON_WEIGHT_TOKENS.include?(w) }
+      CANONICAL.key?(words.join(" "))
+    end
+    module_function :pure_weight_name?
+
     # Canonical CSS number for a style name ("Bold Italic" → 700), or nil
     # when the name carries no canonical weight keyword.
     def canonical_for(style_name)

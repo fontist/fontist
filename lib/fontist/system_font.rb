@@ -98,6 +98,31 @@ module Fontist
       []
     end
 
+    # Cuts whose RIBBI family extends the requested one by a pure weight
+    # name: a width-combined family's weight instances carry the width-less
+    # typographic family ("Noto Sans"), so a "Noto Sans Condensed" lookup
+    # reaches its Light cut only through the cut's own family ("Noto Sans
+    # Condensed Light") — the same shape the installer's named-instance
+    # selection matches (fontist/fontist#607). A suffix that names more
+    # than a weight ("Condensed Light") belongs to another family's tree
+    # and does not join the plain one: the distinct style labels are what
+    # keep manifests unambiguous.
+    def self.sibling_family_cuts(font, style = nil)
+      prefix = "#{font} ".downcase
+      [Fontist::Indexes::FontistIndex.instance,
+       Fontist::Indexes::UserIndex.instance,
+       Fontist::Indexes::SystemIndex.instance].flat_map do |index|
+        index.fonts.select do |entry|
+          down = entry.family_name.to_s.downcase
+          suffix = down.start_with?(prefix) ? down[prefix.length..] : nil
+          Fontist::Weights.pure_weight_name?(suffix) &&
+            (style.nil? || entry.type&.casecmp?(style.to_s))
+        end
+      end
+    rescue StandardError
+      []
+    end
+
     def self.find(font)
       styles = find_styles(font)
       return unless styles
