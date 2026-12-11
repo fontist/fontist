@@ -133,10 +133,17 @@ module Fontist
                 filename = url.split("/").last
 
                 style_data = build_style_data(metadata, filename)
+                identity = StaticIdentity.overrides(
+                  api_family: family.family, variant: variant,
+                  metadata: metadata,
+                )
+                style_data.merge!(identity) if identity
                 # The installed file is written under the 255-byte cut of
                 # the name (fontist/fontist#586); the formula says so too.
-                style_data[:source_font] = Fontist::Utils::SafeFilename.truncate(filename)
-                style_data[:font] = static_install_name(metadata, filename)
+                style_data[:source_font] =
+                  Fontist::Utils::SafeFilename.truncate(filename)
+                style_data[:font] =
+                  static_install_name(style_data[:post_script_name], filename)
 
                 # Add v5-specific attributes
                 add_v5_style_attributes(style_data, metadata, variant)
@@ -154,10 +161,10 @@ module Fontist
           end
 
           # Install name for a static instance: PostScript name + the URL's
-          # extension. Falls back to the URL basename when the font's name
-          # table lacks a PostScript name.
-          def static_install_name(metadata, filename)
-            ps_name = metadata.postscript_name.to_s.strip
+          # extension. Falls back to the URL basename when the style
+          # carries no PostScript name.
+          def static_install_name(ps_name, filename)
+            ps_name = ps_name.to_s.strip
             return filename if ps_name.empty?
 
             "#{ps_name}#{File.extname(filename)}"
