@@ -1,3 +1,3 @@
 module Fontist
-  VERSION = "3.0.50".freeze
+  VERSION = "3.0.51".freeze
 end
