@@ -1,0 +1,3 @@
+[workspace]
+members = ["ext/fontist_native"]
+resolver = "2"

@@ -1,5 +1,7 @@
 require "fontisan"
 
+require_relative "native"
+
 module Fontist
   # Numeric font-weight resolution per fontist/fontist#575.
   #
@@ -52,6 +54,7 @@ module Fontist
     # sibling family join a requested one (fontist/fontist#607).
     def pure_weight_name?(suffix)
       return false if suffix.nil?
+      return Fontist::Native.pure_weight_name(suffix) if Fontist::Native.available?
 
       words = suffix.downcase.split
       words.reject! { |w| NON_WEIGHT_TOKENS.include?(w) }
@@ -63,6 +66,7 @@ module Fontist
     # when the name carries no canonical weight keyword.
     def canonical_for(style_name)
       return nil if style_name.nil?
+      return Fontist::Native.canonical_for(style_name) if Fontist::Native.available?
 
       words = style_name.to_s.downcase.split
       words.reject! { |w| NON_WEIGHT_TOKENS.include?(w) }

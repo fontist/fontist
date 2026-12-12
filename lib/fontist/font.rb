@@ -238,6 +238,9 @@ module Fontist
     def declared_weights_by_family_and_type
       formula = Formula.find_by_key_or_name(name)
       return {} unless formula
+      if Fontist::Native.available?
+        return Fontist::Native.declared_weights_from_yaml(formula.source.to_s)
+      end
 
       formula.all_fonts.flat_map(&:styles)
         .select(&:weight)

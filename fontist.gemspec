@@ -25,6 +25,7 @@ Gem::Specification.new do |spec|
   spec.metadata["rubygems_mfa_required"] = "true"
 
   spec.require_paths = ["lib"]
+  spec.extensions = ["ext/fontist_native/extconf.rb"]
   spec.files         = `git ls-files -z`.split("\x0").reject do |f|
     f.match(%r{^(bin|test|spec|features)/})
   end
@@ -39,6 +40,8 @@ Gem::Specification.new do |spec|
   spec.add_dependency "lutaml", "~> 0.12.0"
   spec.add_dependency "marcel", "~> 2.1.0"
   spec.add_dependency "moxml", "~> 0.6"
+  # rb_sys/mkmf at source-gem install time (see ext/fontist_native).
+  spec.add_dependency "rb_sys", "~> 0.9.130"
   spec.add_dependency "octokit", "~> 10.0"
   spec.add_dependency "paint", "~> 2.3"
   spec.add_dependency "parallel", "~> 1.24"

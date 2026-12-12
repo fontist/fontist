@@ -8,6 +8,17 @@ require "fileutils"
 # Load custom tasks from lib/tasks
 Dir.glob("lib/tasks/*.rake").each { |r| load r }
 
+begin
+  require "rb_sys/extensiontask"
+  gemspec = Gem::Specification.load("fontist.gemspec")
+  RbSys::ExtensionTask.new("fontist_native", gemspec) do |ext|
+    ext.lib_dir = "lib/fontist"
+  end
+rescue LoadError
+  # rb_sys absent (plain `rake` without the bundle): the extension task
+  # is unavailable; everything else works on the pure-Ruby tier.
+end
+
 RSpec::Core::RakeTask.new(:spec)
 RuboCop::RakeTask.new
 
