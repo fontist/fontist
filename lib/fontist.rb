@@ -2,7 +2,12 @@ require "down"
 require "digest"
 require "singleton"
 require "pathname"
-require "lutaml/model"
+# The umbrella gem ships Lutaml::Model and is required by name so the
+# activation is deterministic: lutaml-model (pulled transitively, e.g. by
+# fontisan) also provides lutaml/model paths, and the umbrella's entry
+# loads its own engine through relative requires before either could win
+# a bare require. Later `require "lutaml/model"` calls become no-ops.
+require "lutaml"
 
 require_relative "fontist/errors"
 require_relative "fontist/version"
