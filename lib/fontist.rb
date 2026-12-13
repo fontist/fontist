@@ -108,6 +108,10 @@ module Fontist
   autoload :InstallLocations, "#{__dir__}/fontist/install_locations"
   autoload :Resources, "#{__dir__}/fontist/resources"
   autoload :Macos, "#{__dir__}/fontist/macos"
+  # The Rust tier probe (ext/fontist_native): loaded eagerly (it is
+  # tiny) so Fontist::Native.available? exists before any consumer
+  # touches it, whatever order the extension loads in.
+  require_relative "fontist/native"
 
   def self.ui
     Fontist::Utils::UI

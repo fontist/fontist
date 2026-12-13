@@ -1,0 +1,87 @@
+//! Magnus binding: fontist-rs's declared-weight parsing and canonical
+//! weight lookup as `Fontist::Native`. The Ruby implementations in
+//! lib/fontist/weights.rb and lib/fontist/font.rb remain the reference
+//! and the fallback; the Rust is ported from them (fontist-rs
+//! crates/fontist) and must produce identical results.
+#![forbid(unsafe_code)]
+
+use fontist::weights::canonical_for as rust_canonical_for;
+use fontist::formulas::Formula;
+use magnus::{function, prelude::*, Error, RString, Ruby};
+
+/// Canonical CSS number for a style name, or nil.
+fn canonical_for(style_name: RString) -> Option<i32> {
+    let name = String::from_utf8_lossy(style_name.to_bytes().as_ref()).into_owned();
+    rust_canonical_for(&name)
+}
+
+/// Whether a family-name suffix names a weight and nothing else
+/// ("Light" -> true, "Condensed Light" -> false). Mirrors
+/// Weights.pure_weight_name? in Ruby.
+fn pure_weight_name(suffix: RString) -> bool {
+    const NON_WEIGHT_TOKENS: [&str; 2] = ["italic", "oblique"];
+    let lowered = String::from_utf8_lossy(suffix.to_bytes().as_ref()).into_owned();
+    let lowered = lowered.to_lowercase();
+    let words: Vec<&str> = lowered
+        .split_whitespace()
+        .filter(|w| !NON_WEIGHT_TOKENS.contains(w))
+        .collect();
+    let joined = words.join(" ");
+    canonical_table_key(&joined)
+}
+
+fn canonical_table_key(name: &str) -> bool {
+    // The CANONICAL table's keys, exactly as in lib/fontist/weights.rb.
+    matches!(
+        name,
+        "thin" | "hairline"
+            | "extra light"
+            | "extralight"
+            | "ultra light"
+            | "ultralight"
+            | "light"
+            | "regular"
+            | "normal"
+            | "medium"
+            | "semi bold"
+            | "semibold"
+            | "demi bold"
+            | "demibold"
+            | "bold"
+            | "extra bold"
+            | "extrabold"
+            | "ultra bold"
+            | "ultrabold"
+            | "black"
+            | "heavy"
+    )
+}
+
+/// Declared weight per `[family, style-type]` (both lowercased) from one
+/// formula YAML document — the hot path Font#declared_weights_by_family_and_type
+/// serves by walking Fontist::Formula objects.
+fn declared_weights_from_yaml(ruby: &Ruby, yaml: RString) -> Result<magnus::RHash, Error> {
+    let yaml = String::from_utf8_lossy(yaml.to_bytes().as_ref()).into_owned();
+    let formula = Formula::from_yaml_str(&yaml)
+        .map_err(|e| Error::new(ruby.exception_runtime_error(), format!("invalid formula: {e}")))?;
+    let hash = ruby.hash_new();
+    for ((family, style_type), weight) in formula.declared_weights() {
+        let key = ruby.ary_new();
+        key.push(family)?;
+        key.push(style_type)?;
+        let value: i64 = i64::from(weight);
+        hash.aset(key, value)?;
+    }
+    Ok(hash)
+}
+
+#[magnus::init]
+fn init(ruby: &Ruby) -> Result<(), Error> {
+    let module = ruby.define_module("Fontist")?;
+    let native = module.define_module("Native")?;
+    native.define_module_function("canonical_for", function!(canonical_for, 1))?;
+    native.define_module_function("pure_weight_name", function!(pure_weight_name, 1))?;
+    native
+        .define_module_function("declared_weights_from_yaml", function!(declared_weights_from_yaml, 1))?;
+    Ok(())
+}

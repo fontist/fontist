@@ -1,0 +1,14 @@
+[package]
+name = "fontist_native"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+license = "BSD-3-Clause"
+description = "Rust extension for the fontist gem: declared-weight parsing + canonical weight lookup (magnus over fontist-rs)"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+magnus = { version = "0.9", features = ["bytes"] }
+fontist = { git = "https://github.com/fontist/fontist-rs", rev = "9c4f171bb231837874f181d371696f56cbda21ea" }

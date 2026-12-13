@@ -39,3 +39,15 @@ CLAUDE.md
 CLAUDE.md
 /cache/
 .lycheecache
+
+# Native extension build artifacts (rb-sys / rake-compiler)
+/target/
+/ext/*/target/
+/ext/*/Makefile
+/ext/*/mkmf.log
+/ext/*/fontist_native.bundle
+/ext/*/fontist_native.bundle.dSYM
+/lib/fontist/*.bundle
+/lib/fontist/*.so
+# Per-ABI staging dirs the cross gems carry (lib/fontist/3.4/…)
+/lib/fontist/[0-9]*/
