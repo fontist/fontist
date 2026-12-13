@@ -8,6 +8,10 @@ gem "openssl", "~> 3.0"
 gem "ostruct"
 gem "pry"
 gem "rake"
+# The cross-gem dock loads the Rakefile, whose extension task is
+# rake-compiler's; without it the dock finds no native:<platform> tasks
+# and every platform build dies ("Don't know how to build task").
+gem "rake-compiler"
 gem "rspec"
 gem "rspec-benchmark"
 gem "rubocop"
