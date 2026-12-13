@@ -9,14 +9,21 @@ require "fileutils"
 Dir.glob("lib/tasks/*.rake").each { |r| load r }
 
 begin
+  # rb_sys/extensiontask subclasses rake-compiler's task and prints "Please
+  # install rake-compiler" (then raises) when that gem is absent, so the
+  # plain require of rb_sys is not enough of a guard: require rake-compiler's
+  # own entry point first — a LoadError there leaves the compile task out
+  # and everything else on the pure-Ruby tier.
+  require "rake/extensiontask"
   require "rb_sys/extensiontask"
   gemspec = Gem::Specification.load("fontist.gemspec")
   RbSys::ExtensionTask.new("fontist_native", gemspec) do |ext|
     ext.lib_dir = "lib/fontist"
   end
 rescue LoadError
-  # rb_sys absent (plain `rake` without the bundle): the extension task
-  # is unavailable; everything else works on the pure-Ruby tier.
+  # rake-compiler or rb_sys absent (a bundle without the toolchain gems):
+  # the compile task is unavailable; everything else works on the
+  # pure-Ruby tier.
 end
 
 RSpec::Core::RakeTask.new(:spec)
