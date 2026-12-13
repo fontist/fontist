@@ -24,6 +24,11 @@ rescue LoadError
   # rake-compiler or rb_sys absent (a bundle without the toolchain gems):
   # the compile task is unavailable; everything else works on the
   # pure-Ruby tier.
+rescue RbSys::CargoMetadataError
+  # No cargo on this machine (the Arch Linux test container): the task
+  # class shells out to `cargo metadata` at load time. Plain rake must
+  # still work on the pure-Ruby tier.
+  raise if ENV["FONTIST_NATIVE"] == "1"
 end
 
 desc "Build the source gem for the RUBY platform"
