@@ -26,6 +26,9 @@ rescue LoadError
   # pure-Ruby tier.
 end
 
+desc "Build the source gem for the RUBY platform"
+task "gem:native:any" => %w[build]
+
 RSpec::Core::RakeTask.new(:spec)
 RuboCop::RakeTask.new
 
