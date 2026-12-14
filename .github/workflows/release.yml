@@ -355,9 +355,37 @@ jobs:
           gem install pkg/fontist-*.gem --verbose
           ruby .github/scripts/test_installed_gem.rb
 
+  # The lib-only x64-mingw32 stub: the newest x64-mingw32 Ruby is 3.0,
+  # outside the cross-gem ABI set (3.2+), so the platform matrix stays
+  # resolver-complete with a pure-Ruby gem (no extension).
+  stub-x64-mingw32:
+    name: Build stub gem (x64-mingw32)
+    needs: [prepare-version]
+    if: needs.prepare-version.outputs.release == 'true'
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare-version.outputs.sha }}
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+
+      - name: Build lib-only platform stub
+        run: |
+          ruby build_mingw32_stub.rb
+          ls -l *-x64-mingw32.gem
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cross-gem-x64-mingw32
+          path: fontist-*-x64-mingw32.gem
+          if-no-files-found: error
+
   release:
     name: Release
-    needs: [prepare-version, build, smoke-linux, smoke-linux-arm, smoke-macos-arm, smoke-macos-intel, smoke-windows, smoke-windows-arm]
+    needs: [prepare-version, build, stub-x64-mingw32, smoke-linux, smoke-linux-arm, smoke-macos-arm, smoke-macos-intel, smoke-windows, smoke-windows-arm]
     if: needs.prepare-version.outputs.release == 'true'
     runs-on: ubuntu-22.04
     steps:
