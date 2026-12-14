@@ -191,7 +191,7 @@ jobs:
         uses: oxidize-rb/actions/fetch-ci-data@v1
         with:
           supported-ruby-platforms: |
-            exclude: [x64-mingw32, arm-linux, aarch64-linux-musl, arm-linux-musl, x86_64-linux-musl]
+            exclude: [x64-mingw32]
           stable-ruby-versions: |
             exclude: [head]
 
@@ -215,6 +215,11 @@ jobs:
 
       - uses: oxidize-rb/actions/cross-gem@v1.5.0
         id: cross-gem
+        env:
+          # The musl dock links a static crt by default, which the Ruby
+          # toolchains for the musl platforms are not built against; the
+          # full-matrix release (fontisan) disables it for those platforms.
+          RUSTFLAGS: ${{ contains(matrix.ruby-platform, 'musl') && '-C target-feature=-crt-static' || '' }}
         with:
           platform: ${{ matrix.ruby-platform }}
           ruby-versions: "3.2,3.3,3.4,4.0"
