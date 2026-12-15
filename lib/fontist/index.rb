@@ -38,6 +38,8 @@ module Fontist
     end
 
     def self.rebuild
+      return rebuild_native if Fontist::Native.available?
+
       # Load formulas once and share across all indexes
       formulas = Formula.all
 
@@ -48,6 +50,35 @@ module Fontist
       # DO NOT call reset_cache here - it deletes the index files we just created!
       # reset_cache is called in test cleanup hooks (fresh_home, empty_home, etc.)
       # to delete old index files between tests
+    end
+
+    # The native rebuild: the collection scan and the key normalization run
+    # in the extension (Fontist::Native.build_indexes) over the raw YAML
+    # documents — the Lutaml model construction, which dominates the
+    # rebuild, never happens. The returned hashes feed the same index
+    # classes, so the written files are byte-identical to the Ruby
+    # rebuild's (the corpus parity spec pins it).
+    def self.rebuild_native
+      prefix = File.join(Fontist.formulas_path.to_s, "")
+      paths = Dir[Fontist.formulas_path.join("**/*.yml").to_s]
+      files = {}
+      paths.each do |path|
+        files[path.delete_prefix(prefix)] = File.read(path)
+      end
+
+      result = Fontist::Native.build_indexes(files, prefix)
+      Array(result["unreadable"]).each do |(path, message)|
+        Fontist.ui.debug("Index: skipped #{path} (#{message})")
+      end
+
+      { Fontist::Indexes::DefaultFamilyFontIndex => "default_family",
+        Fontist::Indexes::PreferredFamilyFontIndex => "preferred_family",
+        Fontist::Indexes::FilenameIndex => "filename" }.each do |index, name|
+        # The index files are a plain key -> paths map (FormulaKeyToPath's
+        # key_value schema), so the returned hash serializes into exactly
+        # the Ruby rebuild's shape.
+        index.from_yaml((result[name] || {}).to_yaml).to_file
+      end
     end
 
     def self.reset_cache
