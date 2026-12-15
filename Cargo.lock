@@ -82,7 +82,7 @@ checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
 [[package]]
 name = "fontist"
 version = "0.1.0"
-source = "git+https://github.com/fontist/fontist-rs?rev=257eb8d5c5d916f3dddbce8e209d323697677cd5#257eb8d5c5d916f3dddbce8e209d323697677cd5"
+source = "git+https://github.com/fontist/fontist-rs?rev=25352bb73dd261f6674385a218f2df1abb90610a#25352bb73dd261f6674385a218f2df1abb90610a"
 dependencies = [
  "serde",
  "serde_json",

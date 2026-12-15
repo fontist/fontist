@@ -6,10 +6,11 @@
 #![forbid(unsafe_code)]
 
 use fontist::index::build_indexes as rust_build_indexes;
+use fontist::styles::faces as rust_css_faces;
 use fontist::weights::canonical_for as rust_canonical_for;
 use fontist::formulas::Formula;
 use magnus::r_hash::ForEach;
-use magnus::{function, prelude::*, Error, RString, Ruby};
+use magnus::{function, prelude::*, Error, RArray, RString, Ruby};
 
 /// Canonical CSS number for a style name, or nil.
 fn canonical_for(style_name: RString) -> Option<i32> {
@@ -127,6 +128,28 @@ fn build_indexes(ruby: &Ruby, files: magnus::RHash, formulas_dir: RString) -> Re
     Ok(out)
 }
 
+/// Style matching: `Fontist::Css::Styles.faces` over style names
+/// (`preferred_type || type`, in `Formula#all_fonts` order). Returns
+/// `[[weight, italic, style_index], ...]`: the first style of each
+/// (italic, weight) tuple, upright first by weight.
+fn css_faces(ruby: &Ruby, names: RArray) -> Result<RArray, Error> {
+    let mut style_names: Vec<String> = Vec::with_capacity(names.len());
+    for index in 0..names.len() {
+        let name: RString = names.entry(index as isize)?;
+        style_names.push(String::from_utf8_lossy(name.to_bytes().as_ref()).into_owned());
+    }
+    let faces = rust_css_faces(&style_names);
+    let out = ruby.ary_new_capa(faces.len());
+    for face in faces {
+        let entry = ruby.ary_new_capa(3);
+        entry.push(i64::from(face.weight))?;
+        entry.push(face.italic)?;
+        entry.push(face.style_index as i64)?;
+        out.push(entry)?;
+    }
+    Ok(out)
+}
+
 #[magnus::init]
 fn init(ruby: &Ruby) -> Result<(), Error> {
     let module = ruby.define_module("Fontist")?;
@@ -136,5 +159,6 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     native
         .define_module_function("declared_weights_from_yaml", function!(declared_weights_from_yaml, 1))?;
     native.define_module_function("build_indexes", function!(build_indexes, 2))?;
+    native.define_module_function("css_faces", function!(css_faces, 1))?;
     Ok(())
 }

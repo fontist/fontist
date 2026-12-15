@@ -40,8 +40,15 @@ module Fontist
 
         # Faces a formula lists, sorted upright first, by weight.
         def faces(formula)
-          formula.all_fonts.flat_map(&:styles).filter_map { |s| face_for(s) }
-            .uniq(&:tuple).sort_by(&:tuple)
+          styles = formula.all_fonts.flat_map(&:styles)
+          if native_faces?
+            names = styles.map { |s| (s.preferred_type || s.type).to_s }
+            return Fontist::Native.css_faces(names).map do |weight, italic, index|
+              Face.new(weight: weight, italic: italic, style: styles[index])
+            end
+          end
+
+          styles.filter_map { |s| face_for(s) }.uniq(&:tuple).sort_by(&:tuple)
         end
 
         # Face for one formula style; nil when its name is not in the table.
@@ -66,6 +73,10 @@ module Fontist
         end
 
         private
+
+        def native_faces?
+          Fontist::Native.available? && Fontist::Native.respond_to?(:css_faces)
+        end
 
         def parse_token(token)
           match = /\A([1-9]00)(i?)\z/.match(token)
