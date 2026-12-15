@@ -78,8 +78,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.FONTIST_CI_PAT_TOKEN }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.name "omnizip-ci"
+          git config user.email "omnizip@ribose.com"
 
           if [ -z "${{ inputs.bump_type }}" ] || [ "${{ inputs.bump_type }}" = "skip" ]; then
             echo "release=true" >> $GITHUB_OUTPUT

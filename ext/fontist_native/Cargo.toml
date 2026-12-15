@@ -11,4 +11,4 @@ crate-type = ["cdylib"]
 
 [dependencies]
 magnus = { version = "0.9", features = ["bytes"] }
-fontist = { git = "https://github.com/fontist/fontist-rs", rev = "9c4f171bb231837874f181d371696f56cbda21ea" }
+fontist = { git = "https://github.com/fontist/fontist-rs", rev = "257eb8d5c5d916f3dddbce8e209d323697677cd5" }

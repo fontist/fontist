@@ -5,8 +5,10 @@
 //! crates/fontist) and must produce identical results.
 #![forbid(unsafe_code)]
 
+use fontist::index::build_indexes as rust_build_indexes;
 use fontist::weights::canonical_for as rust_canonical_for;
 use fontist::formulas::Formula;
+use magnus::r_hash::ForEach;
 use magnus::{function, prelude::*, Error, RString, Ruby};
 
 /// Canonical CSS number for a style name, or nil.
@@ -75,6 +77,56 @@ fn declared_weights_from_yaml(ruby: &Ruby, yaml: RString) -> Result<magnus::RHas
     Ok(hash)
 }
 
+/// The three formula indexes built from `(relative path, YAML)` pairs.
+/// `formulas_dir` is the prefix stripped from each relative path (the
+/// gem's Fontist.formulas_path). Returns
+/// `{default_family: {...}, preferred_family: {...}, filename: {...},
+///   unreadable: [[path, message], ...]}` — the same key/first-seen
+/// order/de-dup semantics as the Ruby index build.
+fn build_indexes(ruby: &Ruby, files: magnus::RHash, formulas_dir: RString) -> Result<magnus::RHash, Error> {
+    let formulas_dir = String::from_utf8_lossy(formulas_dir.to_bytes().as_ref()).into_owned();
+    let mut vec: Vec<(String, String)> = Vec::with_capacity(files.len() as usize);
+    files
+        .foreach(|path: RString, yaml: RString| {
+            vec.push((
+                String::from_utf8_lossy(path.to_bytes().as_ref()).into_owned(),
+                String::from_utf8_lossy(yaml.to_bytes().as_ref()).into_owned(),
+            ));
+            Ok(ForEach::Continue)
+        })
+        .map_err(|e| Error::new(ruby.exception_runtime_error(), format!("files hash: {e}")))?;
+
+    let (indexes, unreadable) = rust_build_indexes(&vec, &formulas_dir);
+
+    let out = ruby.hash_new();
+    for (name, entries) in [
+        ("default_family", &indexes.default_family),
+        ("preferred_family", &indexes.preferred_family),
+        ("filename", &indexes.filename),
+    ] {
+        let inner = ruby.hash_new();
+        for (key, paths) in entries {
+            let arr = ruby.ary_new();
+            for path in paths {
+                arr.push(ruby.str_new(path))?;
+            }
+            inner.aset(ruby.str_new(key), arr)?;
+        }
+        out.aset(ruby.str_new(name), inner)?;
+    }
+
+    let unreadable_arr = ruby.ary_new();
+    for entry in &unreadable {
+        let pair = ruby.ary_new();
+        pair.push(ruby.str_new(&entry.path))?;
+        pair.push(ruby.str_new(&entry.message))?;
+        unreadable_arr.push(pair)?;
+    }
+    out.aset(ruby.str_new("unreadable"), unreadable_arr)?;
+
+    Ok(out)
+}
+
 #[magnus::init]
 fn init(ruby: &Ruby) -> Result<(), Error> {
     let module = ruby.define_module("Fontist")?;
@@ -83,5 +135,6 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     native.define_module_function("pure_weight_name", function!(pure_weight_name, 1))?;
     native
         .define_module_function("declared_weights_from_yaml", function!(declared_weights_from_yaml, 1))?;
+    native.define_module_function("build_indexes", function!(build_indexes, 2))?;
     Ok(())
 }
