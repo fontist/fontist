@@ -114,6 +114,12 @@ module Fontist
     attribute :preferred_subfamily_name, :string
     attribute :subfamily, :string
 
+    # Face position inside a font collection (.ttc/.otc): nil for a
+    # single-face file. One path holds several faces, each with its own
+    # OS/2 weight, so the face weight cannot be read from the path alone
+    # (metanorma/metanorma-pdfa#134).
+    attribute :collection_index, :integer
+
     # File metadata for smart caching
     attribute :file_size, :integer
     attribute :file_mtime, :integer
@@ -130,6 +136,7 @@ module Fontist
       map "full_name", to: :full_name
       map "family_name", to: :family_name
       map "type", to: :subfamily
+      map "collection_index", to: :collection_index
       map "preferred_family_name", to: :preferred_family_name
       map "preferred_subfamily_name", to: :preferred_subfamily_name
       map "file_size", to: :file_size
@@ -212,10 +219,12 @@ module Fontist
     # Index entry shape generation. v2 stored one entry per named instance
     # of variable fonts but left the `variable_font`/`format` metadata
     # unset; v3 persists both, so static-default resolution can tell
-    # variable files from static ones. Bump when the entry shape changes
-    # again: persisted indexes carrying an older generation cannot answer
-    # the current lookups and force a rebuild.
-    INDEX_FORMAT_VERSION = 3
+    # variable files from static ones; v4 persists `collection_index`, so a
+    # collection face's OS/2 weight can be read without falling back to the
+    # collection's first face (metanorma/metanorma-pdfa#134). Bump when the
+    # entry shape changes again: persisted indexes carrying an older
+    # generation cannot answer the current lookups and force a rebuild.
+    INDEX_FORMAT_VERSION = 4
 
     def metadata_path
       "#{@path}.metadata.yml"
@@ -747,9 +756,12 @@ verbose:, stats:)
     def build_entries_from_rows(path, rows)
       if rows.first["is_collection"]
         ScanRowFonts.warn_collection_extension(path)
-        rows.map { |row| parse_font(ScanRowFonts.collection_face(row), path,
-                       format: ScanRowFonts.format_for(path),
-                       variable_font: false) }
+        rows.map do |row|
+          parse_font(ScanRowFonts.collection_face(row), path,
+                     format: ScanRowFonts.format_for(path),
+                     variable_font: false,
+                     collection_index: row["collection_index"])
+        end
       else
         ScanRowFonts.warn_file_extension(path, rows.first)
         font_file = ScanRowFonts.file_font(rows.first, path)
@@ -904,13 +916,15 @@ spinner_index = nil)
     def detect_collection_fonts(path)
       format = Fontisan::FontLoader.detect_format(path)&.to_s
       CollectionFile.from_path(path) do |collection|
-        collection.map do |font_file|
-          parse_font(font_file, path, format: format, variable_font: false)
+        collection.map.with_index do |font_file, index|
+          parse_font(font_file, path, format: format, variable_font: false,
+                                     collection_index: index)
         end
       end
     end
 
-    def parse_font(font_file, path, format:, variable_font:)
+    def parse_font(font_file, path, format:, variable_font:,
+                   collection_index: nil)
       # Skip fonts with incomplete metadata
       unless font_file.full_name && font_file.family
         warn_incomplete_metadata(path)
@@ -934,6 +948,7 @@ spinner_index = nil)
         full_name: font_file.full_name,
         family_name: font_file.family,
         subfamily: font_file.subfamily,
+        collection_index: collection_index,
         preferred_family_name: font_file.preferred_family_name,
         preferred_subfamily_name: font_file.preferred_subfamily_name,
         file_size: file_size,

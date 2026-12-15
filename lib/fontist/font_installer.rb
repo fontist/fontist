@@ -218,7 +218,9 @@ module Fontist
       Fontist::Indexes::FontistIndex.instance.fonts
         .reject(&:variable_font)
         .select { |font| font.path.to_s.start_with?(prefix) }
-        .filter_map { |font| Weights.file_weight(font.path) }
+        .filter_map do |font|
+          Weights.file_weight(font.path, font_index: font.collection_index)
+        end
     rescue StandardError
       []
     end

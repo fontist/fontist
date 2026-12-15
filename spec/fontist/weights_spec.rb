@@ -48,6 +48,13 @@ RSpec.describe Fontist::Weights do
       expect(described_class.file_weight(nil)).to be_nil
       expect(described_class.file_weight("/nonexistent.ttf")).to be_nil
     end
+
+    it "reads the weight of the requested face in a font collection" do
+      collection = examples_font_path("NotoSansOriya.ttc")
+
+      expect(described_class.file_weight(collection)).to eq(400)
+      expect(described_class.file_weight(collection, font_index: 1)).to eq(700)
+    end
   end
 
   describe ".resolve" do
@@ -72,6 +79,13 @@ RSpec.describe Fontist::Weights do
     it "falls back to the canonical name mapping when no file (Tier 2)" do
       expect(described_class.resolve("SemiBold", nil, "/nonexistent.ttf"))
         .to eq(600)
+    end
+
+    it "reads the file weight from the requested face in a font collection" do
+      collection = examples_font_path("NotoSansOriya.ttc")
+
+      expect(described_class.resolve("Bold", nil, collection, font_index: 1))
+        .to eq(700)
     end
 
     it "returns nil when nothing can establish a weight" do

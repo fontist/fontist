@@ -82,11 +82,15 @@ module Fontist
 
     # OS/2.usWeightClass read from the font file at +path+ via fontisan's
     # metadata mode, or nil when the file is unreadable or lacks OS/2.
-    def file_weight(font_path)
+    # +font_index+ selects the face inside a font collection (.ttc/.otc):
+    # without it the load reads the collection's first face, whose weight
+    # describes only that face (metanorma/metanorma-pdfa#134).
+    def file_weight(font_path, font_index: nil)
       return nil unless font_path && File.exist?(font_path)
 
       font = Fontisan::FontLoader.load(
         font_path,
+        font_index: font_index || 0,
         mode: Fontisan::LoadingModes::METADATA,
       )
       os2 = font.table(Fontisan::Constants::OS2_TAG)
@@ -100,8 +104,8 @@ module Fontist
     # Resolution order: the formula declaration (Layer 2) wins; otherwise
     # the file's own OS/2 value (Tier 1); otherwise the canonical name
     # mapping (Tier 2); otherwise nil.
-    def resolve(style_name, declared_weight, font_path)
-      declared_weight || file_weight(font_path) ||
+    def resolve(style_name, declared_weight, font_path, font_index: nil)
+      declared_weight || file_weight(font_path, font_index: font_index) ||
         canonical_for(style_name)
     end
     module_function :resolve

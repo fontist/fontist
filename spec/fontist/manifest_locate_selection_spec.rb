@@ -86,10 +86,10 @@ RSpec.describe Fontist::ManifestFont do
   context "when the variable font reports a different weight than the static" do
     before do
       allow(Fontist::Weights).to receive(:file_weight).and_call_original
-      allow(Fontist::Weights).to receive(:file_weight).with(vf_regular)
-        .and_return(100)
-      allow(Fontist::Weights).to receive(:file_weight).with(vf_italic)
-        .and_return(100)
+      allow(Fontist::Weights).to receive(:file_weight)
+        .with(vf_regular, font_index: nil).and_return(100)
+      allow(Fontist::Weights).to receive(:file_weight)
+        .with(vf_italic, font_index: nil).and_return(100)
     end
 
     it "keeps the fontist static cut and drops the variable file covering it" do
@@ -143,5 +143,64 @@ RSpec.describe Fontist::ManifestFont do
 
     expect(paths).to include(fontist_regular, heavy_cut)
     expect(paths).not_to include(vf_italic)
+  end
+
+  # metanorma/metanorma-pdfa#134: faces of one font collection share the
+  # file path but carry their own OS/2 weight; each face must report its own
+  # weight and every face must survive the lookup.
+  context "when faces share a font collection file" do
+    let(:collection) do
+      font_copy("noto/NotoSansOriya.ttc", "NotoSansOriya.ttc")
+    end
+
+    def collection_face(index, style)
+      Fontist::SystemIndexFont.new(
+        path: collection,
+        full_name: "Noto Sans Oriya #{style}",
+        family_name: "Noto Sans Oriya",
+        subfamily: style,
+        format: "ttc",
+        variable_font: false,
+        collection_index: index,
+      )
+    end
+
+    let(:collection_cuts) do
+      [collection_face(0, "Regular"), collection_face(1, "Bold")]
+    end
+
+    before do
+      allow(Fontist::SystemFont).to receive(:find_styles) do |_font, style|
+        case style
+        when nil then collection_cuts
+        else collection_cuts.select { |cut| cut.type == style }
+        end
+      end
+      allow(Fontist::SystemFont).to receive(:typographic_family_cuts)
+        .and_return([])
+    end
+
+    it "weights each collection face by its own face data" do
+      font = described_class.new(name: "Noto Sans Oriya")
+      groups = font.group_paths(locations: true)
+
+      expect(groups.fetch(["Regular", 400])["paths"]).to eq([collection])
+      expect(groups.fetch(["Bold", 700])["paths"]).to eq([collection])
+    end
+
+    it "keeps every face of the collection when no style is named" do
+      font = described_class.new(name: "Noto Sans Oriya")
+
+      expect(font.group_paths(locations: true).keys)
+        .to contain_exactly(["Regular", 400], ["Bold", 700])
+    end
+
+    it "answers a named style from the matching collection face" do
+      font = described_class.new(name: "Noto Sans Oriya", styles: ["Bold"])
+      bold = font.to_response(locations: true).styles.first
+
+      expect(bold.type).to eq("Bold")
+      expect(bold.weight).to eq(700)
+    end
   end
 end
