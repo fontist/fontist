@@ -118,7 +118,8 @@ RSpec.describe Fontist::Font do
           ])
         allow(Fontist::Weights).to receive(:file_weight).and_call_original
         allow(Fontist::Weights).to receive(:file_weight)
-          .with("/installed/noto/NotoSansCondensed-Light.ttf").and_return(300)
+          .with("/installed/noto/NotoSansCondensed-Light.ttf", font_index: nil)
+          .and_return(300)
       end
 
       it "reports the cut at its file weight under its own label" do

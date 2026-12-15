@@ -73,6 +73,23 @@ RSpec.describe "Batch font scan for the indexes" do
       expect(fallbacks.sort).to eq ["broken.ttf"]
     end
 
+    it "records the face index of each collection font and persists it" do
+      scanned = collection.send(:detect_paths, paths)
+      faces = scanned.select do |f|
+        File.basename(f.path) == "NotoSansOriya.ttc"
+      end
+
+      expect(faces.map(&:collection_index).sort).to eq([0, 1])
+      restored = faces.map do |face|
+        Fontist::SystemIndexFont.from_yaml(face.to_yaml)
+      end
+      expect(restored.map(&:collection_index).sort).to eq([0, 1])
+      expect(scanned.select { |f| File.basename(f.path) == "DejaVuSerif.ttf" }
+        .map(&:collection_index)).to eq([nil])
+      expect(scanned.select { |f| File.basename(f.path) == "times.ttf" }
+        .map(&:collection_index).sort).to eq([0, 1, 2, 3])
+    end
+
     it "does not scan files whose cached entry is unchanged" do
       first = collection.send(:detect_paths, paths)
       cached = collection.tap { |c| c.fonts = first }

@@ -112,13 +112,15 @@ module Fontist
     # carries — a formula's `weight:` describes the style it declares, not
     # this cut.
     def weights_for
-      weights_entries.uniq(&:path).reject(&:variable_font).filter_map do |entry|
-        weight = entry_weight(entry)
-        next unless weight
+      weights_entries
+        .uniq { |entry| [entry.path, entry.collection_index] }
+        .reject(&:variable_font).filter_map do |entry|
+          weight = entry_weight(entry)
+          next unless weight
 
-        { family: entry.family_name, style: style_label(entry),
-          path: entry.path, weight: weight }
-      end
+          { family: entry.family_name, style: style_label(entry),
+            path: entry.path, weight: weight }
+        end
     end
 
     # A family's cuts come from three lookups: the family's own index
@@ -135,11 +137,12 @@ module Fontist
     # resolves through the declaration layer first (fontist/fontist#575).
     def entry_weight(entry)
       if weight_folded_into_family?(entry)
-        Weights.file_weight(entry.path) ||
+        Weights.file_weight(entry.path,
+                            font_index: entry.collection_index) ||
           Weights.canonical_for(style_label(entry))
       else
         Weights.resolve(entry.type, declared[declaration_key(entry)],
-                        entry.path)
+                        entry.path, font_index: entry.collection_index)
       end
     end
 

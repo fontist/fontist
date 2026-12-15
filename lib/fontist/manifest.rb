@@ -75,7 +75,7 @@ module Fontist
       located = Array(Fontist::SystemFont.find_styles(font, style)) +
         Fontist::SystemFont.typographic_family_cuts(font, style) +
         Fontist::SystemFont.sibling_family_cuts(font, style)
-      located = located.uniq(&:path)
+      located = located.uniq { |entry| [entry.path, entry.collection_index] }
       return if located.empty?
 
       select_located(located)
@@ -126,13 +126,18 @@ module Fontist
     end
 
     # The weight the installed file carries, by the same resolution
-    # weights_for reports; nil when the file does not say.
+    # weights_for reports; nil when the file does not say. Keyed by the
+    # face (path + collection_index): every face of a font collection
+    # shares the path but carries its own weight
+    # (metanorma/metanorma-pdfa#134).
     def cut_weight(entry)
       @cut_weights ||= {}
-      return @cut_weights[entry.path] if @cut_weights.key?(entry.path)
+      key = [entry.path, entry.collection_index]
+      return @cut_weights[key] if @cut_weights.key?(key)
 
-      @cut_weights[entry.path] =
-        Fontist::Weights.file_weight(entry.path) ||
+      @cut_weights[key] =
+        Fontist::Weights.file_weight(entry.path,
+                                     font_index: entry.collection_index) ||
         Fontist::Weights.canonical_for(style_label(entry))
     end
 

@@ -157,7 +157,7 @@ module Fontist
       # Remove duplicates by path and return
       return nil if results.empty?
 
-      results = results.uniq(&:path)
+      results = results.uniq { |entry| [entry.path, entry.collection_index] }
 
       # Cache the result if caching is enabled
       if @find_styles_cache_enabled
