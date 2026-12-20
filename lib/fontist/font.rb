@@ -141,7 +141,7 @@ module Fontist
                             font_index: entry.collection_index) ||
           Weights.canonical_for(style_label(entry))
       else
-        Weights.resolve(entry.type, declared[declaration_key(entry)],
+        Weights.resolve(entry.type, declared.for(entry.family_name, entry.type),
                         entry.path, font_index: entry.collection_index)
       end
     end
@@ -240,18 +240,15 @@ module Fontist
     # (fontist/formulas#327).
     def declared_weights_by_family_and_type
       formula = Formula.find_by_key_or_name(name)
-      return {} unless formula
+      return DeclaredWeights.new unless formula
       if Fontist::Native.available?
         return Fontist::Native.declared_weights_from_yaml(formula.source.to_s)
       end
 
-      formula.all_fonts.flat_map(&:styles)
-        .select(&:weight)
-        .to_h { |s| [declaration_key(s), s.weight] }
-    end
-
-    def declaration_key(style)
-      [style.family_name.to_s.downcase, style.type&.downcase]
+      DeclaredWeights.new(
+        formula.all_fonts.flat_map(&:styles).select(&:weight)
+          .map { |style| [style.family_name, style.type, style.weight] },
+      )
     end
 
     def print_paths(paths)

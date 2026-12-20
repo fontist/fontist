@@ -5,12 +5,12 @@
 //! crates/fontist) and must produce identical results.
 #![forbid(unsafe_code)]
 
+use fontist::formulas::Formula;
 use fontist::index::build_indexes as rust_build_indexes;
 use fontist::styles::faces as rust_css_faces;
 use fontist::weights::canonical_for as rust_canonical_for;
-use fontist::formulas::Formula;
 use magnus::r_hash::ForEach;
-use magnus::{function, prelude::*, Error, RArray, RString, Ruby};
+use magnus::{function, kwargs, prelude::*, Error, RArray, RClass, RModule, RString, Ruby, Value};
 
 /// Canonical CSS number for a style name, or nil.
 fn canonical_for(style_name: RString) -> Option<i32> {
@@ -37,7 +37,8 @@ fn canonical_table_key(name: &str) -> bool {
     // The CANONICAL table's keys, exactly as in lib/fontist/weights.rb.
     matches!(
         name,
-        "thin" | "hairline"
+        "thin"
+            | "hairline"
             | "extra light"
             | "extralight"
             | "ultra light"
@@ -62,29 +63,50 @@ fn canonical_table_key(name: &str) -> bool {
 
 /// Declared weight per `[family, style-type]` (both lowercased) from one
 /// formula YAML document — the hot path Font#declared_weights_by_family_and_type
-/// serves by walking Fontist::Formula objects.
-fn declared_weights_from_yaml(ruby: &Ruby, yaml: RString) -> Result<magnus::RHash, Error> {
+/// serves by walking Fontist::Formula objects. Returns a
+/// `Fontist::DeclaredWeights`.
+fn declared_weights_from_yaml(ruby: &Ruby, yaml: RString) -> Result<Value, Error> {
     let yaml = String::from_utf8_lossy(yaml.to_bytes().as_ref()).into_owned();
-    let formula = Formula::from_yaml_str(&yaml)
-        .map_err(|e| Error::new(ruby.exception_runtime_error(), format!("invalid formula: {e}")))?;
-    let hash = ruby.hash_new();
+    let formula = Formula::from_yaml_str(&yaml).map_err(|e| {
+        Error::new(
+            ruby.exception_runtime_error(),
+            format!("invalid formula: {e}"),
+        )
+    })?;
+    let rows = ruby.ary_new();
     for ((family, style_type), weight) in formula.declared_weights() {
-        let key = ruby.ary_new();
-        key.push(family)?;
-        key.push(style_type)?;
-        let value: i64 = i64::from(weight);
-        hash.aset(key, value)?;
+        let row = ruby.ary_new_capa(3);
+        row.push(ruby.str_new(&family))?;
+        row.push(ruby.str_new(&style_type))?;
+        row.push(i64::from(weight))?;
+        rows.push(row)?;
     }
-    Ok(hash)
+    let fontist = ruby.define_module("Fontist")?;
+    let klass: RClass = fontist.const_get("DeclaredWeights")?;
+    klass.funcall("new", (rows,))
+}
+
+/// A Ruby Hash of key => [path, ...]: the index files' serialized shape.
+fn index_map(ruby: &Ruby, entries: &fontist::index::IndexEntries) -> Result<magnus::RHash, Error> {
+    let map = ruby.hash_new();
+    for (key, paths) in entries {
+        let arr = ruby.ary_new();
+        for path in paths {
+            arr.push(ruby.str_new(path))?;
+        }
+        map.aset(ruby.str_new(key), arr)?;
+    }
+    Ok(map)
 }
 
 /// The three formula indexes built from `(relative path, YAML)` pairs.
 /// `formulas_dir` is the prefix stripped from each relative path (the
-/// gem's Fontist.formulas_path). Returns
-/// `{default_family: {...}, preferred_family: {...}, filename: {...},
-///   unreadable: [[path, message], ...]}` — the same key/first-seen
-/// order/de-dup semantics as the Ruby index build.
-fn build_indexes(ruby: &Ruby, files: magnus::RHash, formulas_dir: RString) -> Result<magnus::RHash, Error> {
+/// gem's Fontist.formulas_path). Returns a
+/// `Fontist::Indexes::BuildResult`: the `default_family`,
+/// `preferred_family` and `filename` maps plus the `unreadable` entries
+/// — the same key/first-seen order/de-dup semantics as the Ruby index
+/// build.
+fn build_indexes(ruby: &Ruby, files: magnus::RHash, formulas_dir: RString) -> Result<Value, Error> {
     let formulas_dir = String::from_utf8_lossy(formulas_dir.to_bytes().as_ref()).into_owned();
     let mut vec: Vec<(String, String)> = Vec::with_capacity(files.len() as usize);
     files
@@ -99,33 +121,30 @@ fn build_indexes(ruby: &Ruby, files: magnus::RHash, formulas_dir: RString) -> Re
 
     let (indexes, unreadable) = rust_build_indexes(&vec, &formulas_dir);
 
-    let out = ruby.hash_new();
-    for (name, entries) in [
-        ("default_family", &indexes.default_family),
-        ("preferred_family", &indexes.preferred_family),
-        ("filename", &indexes.filename),
-    ] {
-        let inner = ruby.hash_new();
-        for (key, paths) in entries {
-            let arr = ruby.ary_new();
-            for path in paths {
-                arr.push(ruby.str_new(path))?;
-            }
-            inner.aset(ruby.str_new(key), arr)?;
-        }
-        out.aset(ruby.str_new(name), inner)?;
-    }
+    let default_family = index_map(ruby, &indexes.default_family)?;
+    let preferred_family = index_map(ruby, &indexes.preferred_family)?;
+    let filename = index_map(ruby, &indexes.filename)?;
 
     let unreadable_arr = ruby.ary_new();
     for entry in &unreadable {
-        let pair = ruby.ary_new();
+        let pair = ruby.ary_new_capa(2);
         pair.push(ruby.str_new(&entry.path))?;
         pair.push(ruby.str_new(&entry.message))?;
         unreadable_arr.push(pair)?;
     }
-    out.aset(ruby.str_new("unreadable"), unreadable_arr)?;
 
-    Ok(out)
+    let fontist = ruby.define_module("Fontist")?;
+    let indexes_module: RModule = fontist.const_get("Indexes")?;
+    let klass: RClass = indexes_module.const_get("BuildResult")?;
+    klass.funcall(
+        "new",
+        (kwargs!(
+            "default_family" => default_family,
+            "preferred_family" => preferred_family,
+            "filename" => filename,
+            "unreadable" => unreadable_arr
+        ),),
+    )
 }
 
 /// Style matching: `Fontist::Css::Styles.faces` over style names
@@ -156,8 +175,10 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     let native = module.define_module("Native")?;
     native.define_module_function("canonical_for", function!(canonical_for, 1))?;
     native.define_module_function("pure_weight_name", function!(pure_weight_name, 1))?;
-    native
-        .define_module_function("declared_weights_from_yaml", function!(declared_weights_from_yaml, 1))?;
+    native.define_module_function(
+        "declared_weights_from_yaml",
+        function!(declared_weights_from_yaml, 1),
+    )?;
     native.define_module_function("build_indexes", function!(build_indexes, 2))?;
     native.define_module_function("css_faces", function!(css_faces, 1))?;
     Ok(())
