@@ -1,3 +1,5 @@
+require "omnizip"
+
 module Fontist
   module Resources
     class AppleCDNResource
