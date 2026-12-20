@@ -1,4 +1,4 @@
-require "excavate"
+require "omnizip"
 require_relative "format_matcher"
 
 module Fontist

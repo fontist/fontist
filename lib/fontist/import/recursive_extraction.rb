@@ -1,4 +1,4 @@
-require "excavate"
+require "omnizip"
 
 module Fontist
   module Import
