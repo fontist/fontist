@@ -67,17 +67,17 @@ module Fontist
       end
 
       result = Fontist::Native.build_indexes(files, prefix)
-      Array(result["unreadable"]).each do |(path, message)|
-        Fontist.ui.debug("Index: skipped #{path} (#{message})")
+      result.unreadable.each do |entry|
+        Fontist.ui.debug("Index: skipped #{entry.path} (#{entry.message})")
       end
 
-      { Fontist::Indexes::DefaultFamilyFontIndex => "default_family",
-        Fontist::Indexes::PreferredFamilyFontIndex => "preferred_family",
-        Fontist::Indexes::FilenameIndex => "filename" }.each do |index, name|
+      { Fontist::Indexes::DefaultFamilyFontIndex => :default_family,
+        Fontist::Indexes::PreferredFamilyFontIndex => :preferred_family,
+        Fontist::Indexes::FilenameIndex => :filename }.each do |index, name|
         # The index files are a plain key -> paths map (FormulaKeyToPath's
         # key_value schema), so the returned hash serializes into exactly
         # the Ruby rebuild's shape.
-        index.from_yaml((result[name] || {}).to_yaml).to_file
+        index.from_yaml(result.public_send(name).to_yaml).to_file
       end
     end
 

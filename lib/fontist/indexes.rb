@@ -2,6 +2,7 @@ module Fontist
   module Indexes
     autoload :BaseFontCollectionIndex,
              "#{__dir__}/indexes/base_font_collection_index"
+    autoload :BuildResult, "#{__dir__}/indexes/build_result"
     autoload :DefaultFamilyFontIndex,
              "#{__dir__}/indexes/default_family_font_index"
     autoload :DirectoryChange, "#{__dir__}/indexes/directory_change"
@@ -17,6 +18,7 @@ module Fontist
     autoload :PreferredFamilyFontIndex,
              "#{__dir__}/indexes/preferred_family_font_index"
     autoload :SystemIndex, "#{__dir__}/indexes/system_index"
+    autoload :UnreadableEntry, "#{__dir__}/indexes/build_result"
     autoload :UserIndex, "#{__dir__}/indexes/user_index"
   end
 end
