@@ -70,7 +70,8 @@ verbose: false)
 
       def extract_data(archive)
         extraction_dir_shown = false
-        Excavate::Archive.new(path(archive)).files(recursive_packages: true) do |path|
+        Utils::Omnizip.archive_class.new(path(archive))
+          .files(recursive_packages: true) do |path|
           # Show extraction directory once in verbose mode
           if @verbose && !extraction_dir_shown && File.file?(path)
             extraction_dir = File.dirname(path)

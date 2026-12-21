@@ -8,6 +8,7 @@ module Fontist
     autoload :GitHubClient, "#{__dir__}/utils/github_client"
     autoload :GitHubUrl, "#{__dir__}/utils/github_url"
     autoload :Locking, "#{__dir__}/utils/locking"
+    autoload :Omnizip, "#{__dir__}/utils/omnizip"
     autoload :SafeFilename, "#{__dir__}/utils/safe_filename"
     autoload :System, "#{__dir__}/utils/system"
     autoload :UI, "#{__dir__}/utils/ui"

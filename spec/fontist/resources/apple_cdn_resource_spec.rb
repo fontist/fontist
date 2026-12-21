@@ -37,7 +37,7 @@ RSpec.describe Fontist::Resources::AppleCDNResource do
       allow(File).to receive(:exist?).with(mock_cache_path).and_return(false)
       allow(Fontist::Utils::Downloader).to receive(:download).and_return(mock_cache_path)
       allow(Dir).to receive(:mktmpdir).and_yield(mock_extracted_dir)
-      allow(Excavate::Archive).to receive(:new).and_return(mock_archive)
+      allow(Fontist::Utils::Omnizip.archive_class).to receive(:new).and_return(mock_archive)
       allow(mock_archive).to receive(:files).and_yield("/tmp/extracted/AlBayan.ttc")
       allow(Dir).to receive(:glob).and_return(["/tmp/extracted/AlBayan.ttc"])
     end
@@ -62,7 +62,7 @@ RSpec.describe Fontist::Resources::AppleCDNResource do
     end
 
     it "extracts archive" do
-      expect(Excavate::Archive).to receive(:new).with(mock_cache_path)
+      expect(Fontist::Utils::Omnizip.archive_class).to receive(:new).with(mock_cache_path)
         .and_return(mock_archive)
       expect(mock_archive).to receive(:files)
 

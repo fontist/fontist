@@ -15,7 +15,7 @@ module Fontist
       private
 
       def excavate
-        Excavate::Archive.new(archive.path)
+        Utils::Omnizip.archive_class.new(archive.path)
       end
 
       def archive
