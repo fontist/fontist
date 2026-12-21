@@ -36,7 +36,8 @@ module Fontist
       def extract_archive(archive_path)
         Dir.mktmpdir do |_temp_dir|
           Fontist.ui.say("Extracting fonts...")
-          Excavate::Archive.new(archive_path).files(recursive_packages: true) do |path|
+          Utils::Omnizip.archive_class.new(archive_path)
+            .files(recursive_packages: true) do |path|
             yield File.dirname(path)
             break
           end
