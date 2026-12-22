@@ -29,7 +29,12 @@ module Fontist
       end
 
       def to_file(path)
-        File.write(path, to_yaml)
+        # Serialize from a fresh model: a parsed instance keeps serving the
+        # original parsed document after an in-place items mutation, so
+        # deletions and renames would never reach the file.
+        snapshot = self.class.new
+        snapshot.items = Array(items)
+        File.write(path, snapshot.to_yaml)
       end
 
       def [](key)
@@ -47,7 +52,11 @@ module Fontist
 
       def delete(key)
         item = Array(items).find { |i| i.url == key }
-        items.delete(item) if item
+        return unless item
+
+        value = item.name
+        items.delete(item)
+        value
       end
     end
 

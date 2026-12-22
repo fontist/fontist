@@ -213,6 +213,14 @@ jobs:
         with:
           ruby-version: "4.1"
 
+      # Ruby 4.1 platform gems: rb_sys 0.9.130 pins rake-compiler-dock 1.12.0,
+      # whose cross-rubies map and image have no Ruby 4.1; 1.13.0.rc2 adds
+      # 4.1.0 and the 1.13.0.rc2-mri-* image. Install the rc gem (it sorts
+      # above 1.12.0, so rb-sys-dock activates it) and point cross-gem at
+      # the matching image tag. Drop both when a stable rb_sys allows it.
+      - name: Cross-build Ruby 4.1 support (rake-compiler-dock 1.13.0.rc2)
+        run: gem install rake-compiler-dock -v 1.13.0.rc2 --no-document
+
       - uses: oxidize-rb/actions/cross-gem@v1.5.0
         id: cross-gem
         env:
@@ -222,6 +230,7 @@ jobs:
           RUSTFLAGS: ${{ contains(matrix.ruby-platform, 'musl') && '-C target-feature=-crt-static' || '' }}
         with:
           platform: ${{ matrix.ruby-platform }}
+          tag: "1.13.0.rc2"
           ruby-versions: "3.2,3.3,3.4,4.0,4.1"
       - uses: actions/upload-artifact@v4
         with:
