@@ -425,6 +425,14 @@ RSpec.describe Fontist::Font do
 
       before { example_formula(test_formula) }
 
+      before do
+        body = File.binread("spec/examples/archives/andale32.exe")
+        stub_request(:get, url).to_return(
+          status: 200, body: body,
+          headers: { "Content-Length" => body.bytesize.to_s }
+        )
+      end
+
       around { |example| avoid_cache(url) { example.run } }
 
       it "prints descriptive messages of what's going on" do
