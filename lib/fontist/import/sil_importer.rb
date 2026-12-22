@@ -277,10 +277,19 @@ module Fontist
 
       def font_links
         html = URI.parse(ROOT).open("User-Agent" => Fontist::Utils::UserAgent.random_user_agent).read
-        document = Moxml.new.parse(html)
+        document = parse_html(html)
         links = document.css(CARD_LINK_SELECTOR)
         links = document.css(LEGACY_LINK_SELECTOR) if links.empty?
         links
+      end
+
+      # Parse HTML with the default moxml adapter, falling back to rexml
+      # when it cannot load (e.g. nokogiri is absent and the platform has
+      # no precompiled leptris gem).
+      def parse_html(html)
+        Moxml.new.parse(html)
+      rescue Moxml::AdapterError
+        Moxml.new(:rexml).parse(html)
       end
 
       # Font name of a product link. Cards on the current site also carry a
@@ -409,7 +418,7 @@ module Fontist
         response = uri.open("User-Agent" => Fontist::Utils::UserAgent.random_user_agent)
         current_url = response.base_uri
         html = response.read
-        document = Moxml.new.parse(html)
+        document = parse_html(html)
 
         if @verbose
           # Debug: Show what selectors find using standardized method
