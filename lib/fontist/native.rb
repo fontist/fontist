@@ -9,22 +9,30 @@ module Fontist
   # runtime).
   module Native
     class << self
-      # Probed once. The extension file absent (a source install without
-      # cargo) or a load failure leaves every call on the Ruby tier.
+      # Probed once per Ractor (context information). The extension file
+      # absent (a source install without cargo) or a load failure leaves
+      # every call on the Ruby tier.
       def available?
         return false if ENV["FONTIST_PURE_RUBY"] == "1"
         return false if ENV["FONTIST_NATIVE"] == "0"
-        return @available if instance_variable_defined?(:@available)
 
-        @available = begin
-          abi = RUBY_VERSION.split(".")[0, 2].join(".")
+        # A worker Ractor never calls the extension: Ruby 4's Ractor guards
+        # flag extension methods as ractor-unsafe (Ractor::UnsafeError), so
+        # workers always run the Ruby tier (fontist/fontist#643).
+        return false if RactorSupport.non_main_ractor?
+
+        Fontist.context.local_fetch(:native_available) { extension_loaded? }
+      end
+
+      private
+
+      # Whether the Rust extension for this Ruby loads and answers.
+      def extension_loaded?
+        abi = RUBY_VERSION.split(".")[0, 2].join(".")
+        begin
           require "fontist/#{abi}/fontist_native"
         rescue LoadError
-          begin
-            require "fontist/fontist_native"
-          rescue LoadError
-            return false
-          end
+          require "fontist/fontist_native"
         end
         respond_to?(:canonical_for) && true
       rescue StandardError, ScriptError

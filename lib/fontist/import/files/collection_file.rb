@@ -1,5 +1,9 @@
 require "fontisan"
 
+# The BinData Ractor shims must be in place before a worker Ractor
+# parses a font (fontist/fontist#643).
+Fontist::RactorSupport.apply_third_party_shims! if defined?(Fontist::RactorSupport)
+
 module Fontist
   module Import
     module Files

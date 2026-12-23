@@ -1277,6 +1277,39 @@ Fontist::Fontconfig.remove              # disable detection
 Fontist::Fontconfig.remove(force: true) # do not fail if no config exists
 ----
 
+=== Ractors: global content and context
+
+Fontist works inside non-main Ractors through an explicit boot/worker split
+(see fontist/fontist#643). Two kinds of state are kept apart:
+
+* **Global read-only content** (`Fontist::Global`) — the installed-font
+  indexes, the system and fontist font paths, and the module settings. The
+  boot phase (`Fontist.publish_ractor_state!`, main Ractor only) captures it
+  once as a deeply frozen, shareable value every Ractor may read
+  (`Fontist.global`).
+* **Context information** (`Fontist::Context`) — the per-Ractor memos
+  (scans, parsed documents, caches): they stay with the Ractor that derived
+  them and are shared only when a value is explicitly made shareable.
+
+Call `Fontist.publish_ractor_state!` in the main Ractor after any font
+installation and before worker Ractors spawn (it accepts an optional
+manifest, which it installs first). A worker then answers compile-time
+lookups from the published global content:
+
+[source,ruby]
+----
+Fontist.publish_ractor_state!({ "Arial" => nil })
+
+Ractor.new do
+  Fontist::Manifest.from_hash({ "Arial" => nil }, locations: true).to_hash
+end.value
+----
+
+A lookup in a worker without a published state raises
+`Fontist::Context::NotPublishedError` — the boot phase was skipped, never
+silently an empty index. Workers always run the Ruby tier: the Rust
+extension cannot be called from a non-main Ractor.
+
 
 == Web fonts
 

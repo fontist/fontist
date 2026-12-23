@@ -158,8 +158,8 @@ RSpec.describe Fontist::Cache::Manager do
       # Store in one "instance" (simulate by direct cache access)
       described_class.set("persistent", "value")
 
-      # Simulate new process by clearing instance cache
-      described_class.send(:instance_variable_set, :@stores, nil)
+      # Simulate new process by dropping the per-Ractor store cache
+      Fontist::RactorSupport.local_delete(:cache_manager_stores)
 
       # Should still be retrievable
       expect(described_class.get("persistent")).to eq "value"

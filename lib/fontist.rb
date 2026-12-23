@@ -11,6 +11,9 @@ require "lutaml"
 
 require_relative "fontist/errors"
 require_relative "fontist/version"
+require_relative "fontist/ractor_support"
+require_relative "fontist/context"
+require_relative "fontist/global"
 require_relative "fontist/cache"
 require_relative "fontist/from_file_cache"
 require_relative "fontist/memoizable"
@@ -118,6 +121,19 @@ module Fontist
     Fontist::Utils::UI
   end
 
+  # The context of the current Ractor (fontist/fontist#643): the global
+  # read-only content published by the boot phase (Fontist::Global), plus the
+  # per-Ractor context information.
+  def self.context
+    Fontist::Context.current
+  end
+
+  # The global read-only content published by the boot phase
+  # (Fontist::Global), or nil before it ran.
+  def self.global
+    Fontist::Global.published
+  end
+
   def self.lib_path
     Fontist.root_path.join("lib")
   end
@@ -155,11 +171,15 @@ module Fontist
   end
 
   def self.formulas_path
-    @formulas_path || Fontist.formulas_repo_path.join("Formulas")
+    path = Context.current.setting(:formulas_path)
+    return path if path.is_a?(Pathname)
+    return Pathname.new(path) if path
+
+    Fontist.formulas_repo_path.join("Formulas")
   end
 
   def self.formulas_path=(path)
-    @formulas_path = path
+    Context.current.set_setting(:formulas_path, path && Pathname.new(path))
   end
 
   def self.private_formulas_path
@@ -171,13 +191,16 @@ module Fontist
   end
 
   def self.import_cache_path=(path)
-    @import_cache_path = Pathname.new(path) if path
+    Context.current.set_setting(:import_cache_path, Pathname.new(path)) if path
   end
 
   def self.import_cache_path
-    @import_cache_path ||
-      (ENV["FONTIST_IMPORT_CACHE"] ? Pathname.new(ENV["FONTIST_IMPORT_CACHE"]) : nil) ||
-      Fontist.fontist_path.join("import_cache")
+    path = Context.current.setting(:import_cache_path)
+    path = Pathname.new(path) if path.is_a?(String)
+    return path if path
+
+    env = ENV.fetch("FONTIST_IMPORT_CACHE", nil)
+    env ? Pathname.new(env) : Fontist.fontist_path.join("import_cache")
   end
 
   def self.system_file_path
@@ -233,11 +256,11 @@ module Fontist
   end
 
   def self.preferred_family?
-    !!@preferred_family
+    !!Context.current.setting(:preferred_family, false)
   end
 
   def self.preferred_family=(bool)
-    @preferred_family = bool
+    Context.current.set_setting(:preferred_family, bool)
   end
 
   def self.open_timeout
@@ -257,11 +280,11 @@ module Fontist
   end
 
   def self.use_cache?
-    instance_variable_defined?(:@use_cache) ? @use_cache : true
+    Context.current.setting(:use_cache, true)
   end
 
   def self.use_cache=(bool)
-    @use_cache = bool
+    Context.current.set_setting(:use_cache, bool)
   end
 
   def self.log_level=(level)
@@ -269,21 +292,19 @@ module Fontist
   end
 
   def self.interactive?
-    @interactive || false
+    !!Context.current.setting(:interactive, false)
   end
 
   def self.interactive=(bool)
-    @interactive = bool
+    Context.current.set_setting(:interactive, bool)
   end
 
   def self.auto_overwrite
-    return @auto_overwrite if defined?(@auto_overwrite)
-
-    nil
+    Context.current.setting(:auto_overwrite)
   end
 
   def self.auto_overwrite=(value)
-    @auto_overwrite = value
+    Context.current.set_setting(:auto_overwrite, value)
   end
 
   def self.google_fonts_key
@@ -293,6 +314,10 @@ module Fontist
   def self.formulas_repo_path_exists!
     return true if Dir.exist?(Fontist.formulas_repo_path.join("Formulas"))
 
+    # A worker Ractor never updates the formulas repo (a git clone is a
+    # process-wide side effect); the boot phase owns it.
+    return false if RactorSupport.non_main_ractor?
+
     # Auto-update formulas repo if it doesn't exist (lazy initialization).
     # This ensures formulas are always discoverable without requiring
     # explicit `fontist update`.
@@ -300,6 +325,130 @@ module Fontist
 
     true
   end
+
+  # Boot phase of the Ractor split (fontist/fontist#643). Main Ractor only.
+  #
+  # Optionally installs +manifest+ first (a Hash or the path to a YAML
+  # manifest), then publishes the global read-only content compile-time
+  # lookups need — the installed-font indexes, the system and fontist font
+  # paths, and the module settings — as a frozen, shareable {Global}. Worker
+  # Ractors read that content and never touch main-Ractor state. Idempotent:
+  # every call replaces the content with one built from the current state.
+  #
+  # @param manifest [Hash, String, nil] a manifest to install before publishing
+  # @param options [Hash] options forwarded to Manifest#install
+  # @return [Global] the published global read-only content
+  # @raise [Errors::GeneralError] when called outside the main Ractor
+  #
+  # @example Install, then let worker Ractors resolve fonts
+  #   Fontist.publish_ractor_state!({ "Arial" => nil })
+  #   Ractor.new do
+  #     Fontist::Manifest.from_hash({ "Arial" => nil }, locations: true).to_hash
+  #   end.value
+  def self.publish_ractor_state!(manifest = nil, **options)
+    install_ractor_state_manifest!(manifest, options) if manifest
+
+    # Everything a worker needs must exist in the main Ractor first: the
+    # worker-path classes, the third-party shims, the Lutaml mapping
+    # snapshots and the formula lookup sidecars a worker only reads.
+    load_ractor_worker_path!
+    RactorSupport.apply_third_party_shims!
+    RactorSupport.publish_lutaml_mappings!
+    RactorSupport.prepare_formula_lookups!
+    RactorSupport.prepare_lutaml_state_defaults!
+
+    Global.publish!(ractor_state)
+  end
+
+  # Load every class a worker Ractor's compile-time lookup path autoloads, so
+  # their Lutaml mapping snapshots publish from the main Ractor (a class
+  # first loaded inside a worker cannot publish one). Resolved here, not in
+  # a constant, so the autoloads stay lazy at boot.
+  def self.load_ractor_worker_path!
+    (worker_path_indexes + worker_path_models).each(&:name)
+  end
+
+  def self.worker_path_indexes
+    [Config, SystemFont, SystemIndex, Indexes::FontistIndex, Indexes::UserIndex,
+     Indexes::SystemIndex, Indexes::SnapshotCollection, Global]
+  end
+  private_class_method :worker_path_indexes
+
+  def self.worker_path_models
+    [Manifest, ManifestRequest, ManifestResponse, Formula, Font, Weights,
+     DeclaredWeights, FormatSpec, FormatMatcher]
+  end
+  private_class_method :worker_path_models
+  private_class_method :load_ractor_worker_path!
+
+  # rubocop:disable-next Metrics/MethodLength
+  def self.install_ractor_state_manifest!(manifest, options)
+    model = if manifest.is_a?(String)
+              Manifest.model_from_file(manifest)
+            else
+              Manifest.from_hash(manifest)
+            end
+    model.install(**options)
+
+    # The installs changed the font directories: drop the main-Ractor scans
+    # so the state is built from what is on disk now.
+    SystemFont.reset_font_paths_cache
+    Indexes::FontistIndex.reset_cache
+    Indexes::UserIndex.reset_cache
+    Indexes::SystemIndex.reset_cache
+  end
+  private_class_method :install_ractor_state_manifest!
+
+  # The global read-only content of the boot phase (Fontist::Global).
+  #
+  # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
+  # (a data declaration: every member is one line by design)
+  def self.ractor_state
+    indexes = {
+      fontist: Indexes::FontistIndex.instance,
+      user: Indexes::UserIndex.instance,
+      system: Indexes::SystemIndex.instance,
+    }
+
+    Global.new(
+      settings: {
+        formulas_path: formulas_path.to_s,
+        import_cache_path: import_cache_path.to_s,
+        preferred_family: preferred_family?,
+        use_cache: use_cache?,
+        interactive: interactive?,
+        auto_overwrite: auto_overwrite,
+        ui_level: ui.level,
+        user_os: Utils::System.user_os.to_s,
+      },
+      system_font_paths: SystemFont.system_font_paths,
+      fontist_font_paths: SystemFont.fontist_font_paths,
+      indexes: indexes.transform_values do |index|
+        index.fonts.map { |font| ractor_index_entry(font) }
+      end,
+    )
+  end
+  # rubocop:enable Metrics/AbcSize, Metrics/MethodLength
+  private_class_method :ractor_state
+
+  # One index entry as plain data — strings, integers, booleans and arrays
+  # only — so the state can be made shareable.
+  # rubocop:disable-next Metrics/MethodLength
+  def self.ractor_index_entry(font)
+    {
+      path: font.path,
+      full_name: font.full_name,
+      family_name: font.family_name,
+      type: font.type,
+      preferred_family_name: font.preferred_family_name,
+      preferred_subfamily_name: font.preferred_subfamily_name,
+      collection_index: font.collection_index,
+      variable_font: !!font.variable_font,
+      variable_axes: Array(font.variable_axes),
+      format: font.format,
+    }
+  end
+  private_class_method :ractor_index_entry
 end
 
 Fontist::YamlBackend.activate!

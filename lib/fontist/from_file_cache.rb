@@ -15,10 +15,14 @@ module Fontist
     DEFAULT_MAX_ENTRIES = 64
 
     class << self
-      attr_writer :max_entries
+      def max_entries=(value)
+        Fontist.context.local_set(:from_file_cache_max_entries, value)
+      end
 
       def max_entries
-        @max_entries ||= DEFAULT_MAX_ENTRIES
+        Fontist.context.local_fetch(:from_file_cache_max_entries) do
+          DEFAULT_MAX_ENTRIES
+        end
       end
 
       def memoize(path)
@@ -47,14 +51,14 @@ module Fontist
 
       private
 
-      attr_reader :mutex
-
+      # One mutex and one LRU per Ractor: the main Ractor's threads share
+      # them, a worker Ractor gets its own (fontist/fontist#643).
       def mutex
-        @mutex ||= Mutex.new
+        Fontist.context.local_fetch(:from_file_cache_mutex) { Mutex.new }
       end
 
       def cache
-        @cache ||= {}
+        Fontist.context.local_fetch(:from_file_cache_cache) { {} }
       end
 
       def lookup(path, mtime)

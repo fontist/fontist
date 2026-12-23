@@ -1,5 +1,3 @@
-require "singleton"
-
 module Fontist
   module Indexes
     # Base class for font collection indexes
@@ -11,18 +9,29 @@ module Fontist
     # - index_path: Returns the path where the index file should be stored
     # - font_paths: Returns an array of font file paths to index
     #
-    # ## Singleton Pattern
+    # ## One instance per Ractor
     #
-    # All index classes use Singleton to ensure consistent state across
-    # the application and enable caching.
+    # The index instance is stored per Ractor (fontist/fontist#643): Ruby's
+    # Singleton keeps its instance in a class instance variable, which a
+    # worker Ractor may not write. A worker's collection is the read-only
+    # SnapshotCollection built from the state Fontist.publish_ractor_state!
+    # published; the main Ractor's is the SystemIndexFontCollection on disk.
     class BaseFontCollectionIndex
-      include Singleton
+      def self.instance
+        Fontist.context.local_fetch([:font_collection_index, self]) { new }
+      end
 
       # Class method to reset the singleton instance cache
       #
       # @return [void]
       def self.reset_cache
         instance.reset_cache
+      end
+
+      # The published snapshot's index name (:fontist, :user or :system) a
+      # worker Ractor reads; nil means the subclass has no snapshot lane.
+      def self.snapshot_key
+        nil
       end
 
       def initialize
@@ -48,14 +57,11 @@ module Fontist
       # read-only mode trust the cached `fonts` without re-running `build` on
       # every lookup.
       #
-      # @return [SystemIndexFontCollection] The collection object
+      # A worker Ractor never builds: it reads the published snapshot.
+      #
+      # @return [SystemIndexFontCollection, SnapshotCollection] The collection
       def collection
-        @collection ||= SystemIndexFontCollection.from_file(
-          path: index_path,
-          paths_loader: -> { font_paths },
-        ).tap do |coll|
-          coll.build unless File.exist?(index_path)
-        end
+        @collection ||= build_collection
       end
 
       # Enable read-only mode for operations that don't need index rebuilding
@@ -151,6 +157,23 @@ module Fontist
       end
 
       private
+
+      # The collection behind this index: the published snapshot in a worker
+      # Ractor, the index file (built once on a cold start) in the main
+      # Ractor.
+      def build_collection
+        key = self.class.snapshot_key
+        if key && RactorSupport.non_main_ractor?
+          return SnapshotCollection.new(Fontist.context.index_entries(key))
+        end
+
+        SystemIndexFontCollection.from_file(
+          path: index_path,
+          paths_loader: -> { font_paths },
+        ).tap do |coll|
+          coll.build unless File.exist?(index_path)
+        end
+      end
 
       # Invalidates any memoized font_paths scan, called when fonts are
       # written to or removed from directories covered by this index.

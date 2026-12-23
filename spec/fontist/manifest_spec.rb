@@ -318,25 +318,25 @@ RSpec.describe Fontist::Manifest do
 
       it "enables caching for find_styles lookups" do
         # Verify caching is disabled initially
-        expect(Fontist::SystemFont.instance_variable_get(:@find_styles_cache_enabled))
+        expect(Fontist::SystemFont.find_styles_cache_enabled?)
           .to be false
 
         # Run the optimization block
         described_class.with_performance_optimizations do
           # Verify caching is enabled during execution
-          expect(Fontist::SystemFont.instance_variable_get(:@find_styles_cache_enabled))
+          expect(Fontist::SystemFont.find_styles_cache_enabled?)
             .to be true
         end
 
         # Verify caching is disabled after execution
-        expect(Fontist::SystemFont.instance_variable_get(:@find_styles_cache_enabled))
+        expect(Fontist::SystemFont.find_styles_cache_enabled?)
           .to be false
       end
 
       it "disables caching after execution even if error occurs" do
         # Enable caching before the test to simulate a pre-enabled state
         Fontist::SystemFont.enable_find_styles_cache
-        expect(Fontist::SystemFont.instance_variable_get(:@find_styles_cache_enabled))
+        expect(Fontist::SystemFont.find_styles_cache_enabled?)
           .to be true
 
         error_raised = false
@@ -352,7 +352,7 @@ RSpec.describe Fontist::Manifest do
         expect(error_raised).to be true
 
         # Verify caching was disabled despite the error
-        expect(Fontist::SystemFont.instance_variable_get(:@find_styles_cache_enabled))
+        expect(Fontist::SystemFont.find_styles_cache_enabled?)
           .to be false
       end
     end

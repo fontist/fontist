@@ -66,6 +66,13 @@ RSpec.configure do |config|
 
   # Reset all Fontist state before each test to ensure clean state for stubs
   config.before(:each) do
+    # Reset the Ractor context: the published state and every per-Ractor
+    # context memo (fontist/fontist#643)
+    if defined?(Fontist::Context)
+      Fontist::Global.reset!
+      Fontist::Context.forget!
+    end
+
     # CRITICAL: Reset System cache FIRST, before any stubs, to prevent
     # caching of the real OS value from interfering with platform-specific stubs
     Fontist::Utils::System.reset_cache

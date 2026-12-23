@@ -23,6 +23,10 @@ module Fontist
     #   index.add_font("/path/to/font.ttf")
     #   index.rebuild(verbose: true)
     class FontistIndex < BaseFontCollectionIndex
+      def self.snapshot_key
+        :fontist
+      end
+
       private
 
       # Returns the path to the fontist index file

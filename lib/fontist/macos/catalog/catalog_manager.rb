@@ -25,8 +25,10 @@ module Fontist
 
           # Get path to catalog cache directory
           def catalog_cache_path
-            @catalog_cache_path ||= Fontist.fontist_version_path.join("macos_catalogs").tap do |path|
-              FileUtils.mkdir_p(path) unless path.exist?
+            Fontist.context.local_fetch(:macos_catalog_cache_path) do
+              Fontist.fontist_version_path.join("macos_catalogs").tap do |path|
+                FileUtils.mkdir_p(path) unless path.exist?
+              end
             end
           end
 
