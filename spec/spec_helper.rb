@@ -69,7 +69,7 @@ RSpec.configure do |config|
     # Reset the Ractor context: the published state and every per-Ractor
     # context memo (fontist/fontist#643)
     if defined?(Fontist::Context)
-      Fontist::Context.reset!
+      Fontist::Global.reset!
       Fontist::Context.forget!
     end
 

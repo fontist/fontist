@@ -13,6 +13,7 @@ require_relative "fontist/errors"
 require_relative "fontist/version"
 require_relative "fontist/ractor_support"
 require_relative "fontist/context"
+require_relative "fontist/global"
 require_relative "fontist/cache"
 require_relative "fontist/from_file_cache"
 require_relative "fontist/memoizable"
@@ -121,10 +122,16 @@ module Fontist
   end
 
   # The context of the current Ractor (fontist/fontist#643): the global
-  # read-only content published by the boot phase, plus the per-Ractor
-  # context information.
+  # read-only content published by the boot phase (Fontist::Global), plus the
+  # per-Ractor context information.
   def self.context
     Fontist::Context.current
+  end
+
+  # The global read-only content published by the boot phase
+  # (Fontist::Global), or nil before it ran.
+  def self.global
+    Fontist::Global.published
   end
 
   def self.lib_path
@@ -322,15 +329,15 @@ module Fontist
   # Boot phase of the Ractor split (fontist/fontist#643). Main Ractor only.
   #
   # Optionally installs +manifest+ first (a Hash or the path to a YAML
-  # manifest), then publishes a frozen, shareable snapshot of the state
-  # compile-time lookups need: the installed-font indexes, the system and
-  # fontist font paths, and the module settings. Worker Ractors read that
-  # snapshot and never touch main-Ractor state. Idempotent: every call
-  # replaces the snapshot with one built from the current state.
+  # manifest), then publishes the global read-only content compile-time
+  # lookups need — the installed-font indexes, the system and fontist font
+  # paths, and the module settings — as a frozen, shareable {Global}. Worker
+  # Ractors read that content and never touch main-Ractor state. Idempotent:
+  # every call replaces the content with one built from the current state.
   #
   # @param manifest [Hash, String, nil] a manifest to install before publishing
   # @param options [Hash] options forwarded to Manifest#install
-  # @return [Hash] the published snapshot
+  # @return [Global] the published global read-only content
   # @raise [Errors::GeneralError] when called outside the main Ractor
   #
   # @example Install, then let worker Ractors resolve fonts
@@ -341,13 +348,15 @@ module Fontist
   def self.publish_ractor_state!(manifest = nil, **options)
     install_ractor_state_manifest!(manifest, options) if manifest
 
-    # The third-party shims and the Lutaml mapping snapshots must be in place
-    # in the main Ractor before a worker parses anything.
+    # Everything a worker needs must exist in the main Ractor first: the
+    # worker-path classes, the third-party shims, the Lutaml mapping
+    # snapshots and the formula lookup sidecars a worker only reads.
     load_ractor_worker_path!
     RactorSupport.apply_third_party_shims!
     RactorSupport.publish_lutaml_mappings!
+    RactorSupport.prepare_formula_lookups!
 
-    Context.publish!(ractor_state)
+    Global.publish!(ractor_state)
   end
 
   # Load every class a worker Ractor's compile-time lookup path autoloads, so
@@ -360,7 +369,7 @@ module Fontist
 
   def self.worker_path_indexes
     [Config, SystemFont, SystemIndex, Indexes::FontistIndex, Indexes::UserIndex,
-     Indexes::SystemIndex, Indexes::SnapshotCollection]
+     Indexes::SystemIndex, Indexes::SnapshotCollection, Global]
   end
   private_class_method :worker_path_indexes
 
@@ -389,7 +398,7 @@ module Fontist
   end
   private_class_method :install_ractor_state_manifest!
 
-  # The shareable global read-only content of the boot phase.
+  # The global read-only content of the boot phase (Fontist::Global).
   #
   # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
   # (a data declaration: every member is one line by design)
@@ -400,7 +409,7 @@ module Fontist
       system: Indexes::SystemIndex.instance,
     }
 
-    Context::State.new(
+    Global.new(
       settings: {
         formulas_path: formulas_path.to_s,
         import_cache_path: import_cache_path.to_s,

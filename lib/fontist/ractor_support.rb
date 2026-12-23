@@ -121,18 +121,33 @@ module Fontist
       end
 
       # Install the third-party shims. The Lutaml ones live in this file
-      # (Lutaml is loaded with fontist); the BinData ones are required on
-      # demand, once fontisan (the gem that loads BinData) is available.
-      # Main Ractor only: a worker takes the classes the boot phase prepared.
+      # (Lutaml is loaded with fontist); the BinData ones need fontisan, the
+      # gem that loads BinData, so it is loaded here (idempotent) in the main
+      # Ractor: a worker must find the classes already prepared, never load
+      # and shim them itself.
       def apply_third_party_shims!
         return unless main_ractor?
         return if @third_party_shims_applied
 
+        require "fontisan"
         require "fontist/bindata_ractor_shims" if defined?(BinData)
 
         @third_party_shims_applied = true
       rescue StandardError => e
         Fontist.ui.debug("Ractor shims not applied: #{e.message}")
+      end
+
+      # Build the formula lookup sidecars (the JSON beside each formula index
+      # file) in the main Ractor, so a worker's formula lookups only read:
+      # a worker never writes a sidecar.
+      def prepare_formula_lookups!
+        return unless main_ractor?
+
+        [Fontist::Indexes::DefaultFamilyFontIndex,
+         Fontist::Indexes::PreferredFamilyFontIndex,
+         Fontist::Indexes::FilenameIndex].each(&:lookup_index)
+      rescue StandardError => e
+        Fontist.ui.debug("Ractor formula lookups not prepared: #{e.message}")
       end
 
       # Publish a shareable mapping snapshot for every Lutaml model class the
@@ -568,6 +583,60 @@ if defined?(Lutaml::Model::RactorSupport)
             end
             __fontist_original_shareable_copy(value)
           end
+        end
+      end
+    end
+  end
+end
+
+# Lutaml's yeptris adapter availability probe memoizes into a class ivar;
+# a non-main Ractor probes locally instead (fontist/fontist#643).
+begin
+  require "lutaml/json/adapter/yeptris_adapter"
+  require "lutaml/yaml/adapter/yeptris_adapter"
+rescue LoadError
+  nil
+end
+module Lutaml
+  module Json
+    module Adapter
+      class YeptrisAdapter
+        class << self
+          alias __fontist_original_native_ready? native_ready?
+
+          def native_ready?
+            return __fontist_original_native_ready? unless Fontist::RactorSupport.non_main_ractor?
+
+            begin
+              ::Yeptris::JSON.load('{"native_probe": 1}')
+              true
+            rescue StandardError
+              false
+            end
+          end
+          private :native_ready?
+        end
+      end
+    end
+  end
+
+  module Yaml
+    module Adapter
+      class YeptrisAdapter
+        class << self
+          alias __fontist_original_native_ready? native_ready?
+
+          def native_ready?
+            return __fontist_original_native_ready? unless Fontist::RactorSupport.non_main_ractor?
+
+            begin
+              ::Yeptris::YAML.load("native_probe: 1")
+              true
+            rescue StandardError
+              false
+            end
+          end
+          private :native_ready?
         end
       end
     end

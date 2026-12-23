@@ -39,7 +39,7 @@ RSpec.describe "Ractor state" do
                                 "formulas", "Formulas"))
 
     Fontist.ui.level = :fatal
-    Fontist::Context.reset!
+    Fontist::Global.reset!
     Fontist::Context.forget!
   end
 
@@ -48,7 +48,7 @@ RSpec.describe "Ractor state" do
     Fontist::Indexes::FontistIndex.reset_cache
     Fontist::Indexes::UserIndex.reset_cache
     Fontist::Indexes::SystemIndex.reset_cache
-    Fontist::Context.reset!
+    Fontist::Global.reset!
     Fontist::Context.forget!
   end
 
@@ -63,17 +63,19 @@ RSpec.describe "Ractor state" do
     raise cause.class, cause.message
   end
 
-  it "publishes shareable global read-only content" do
-    state = Fontist.publish_ractor_state!
+  it "publishes shareable global read-only content (Fontist::Global)" do
+    global = Fontist.publish_ractor_state!
 
-    expect(Ractor.shareable?(state)).to be true
-    expect(state.indexes.keys).to contain_exactly(:fontist, :user, :system)
-    expect(state.indexes[:fontist].map { |entry| entry[:path] })
+    expect(global).to be_a(Fontist::Global)
+    expect(Ractor.shareable?(global)).to be true
+    expect(global.indexes.keys).to contain_exactly(:fontist, :user, :system)
+    expect(global.indexes[:fontist].map { |entry| entry[:path] })
       .to include(a_string_ending_with("/fonts/arial/Arial.ttf"))
-    expect(state.system_font_paths).to be_an(Array)
+    expect(global.system_font_paths).to be_an(Array)
+    expect(Fontist.global).to equal(global)
   end
 
-  it "is idempotent: publishing again replaces the state" do
+  it "is idempotent: publishing again replaces the global content" do
     first = Fontist.publish_ractor_state!
     second = Fontist.publish_ractor_state!
 
@@ -105,6 +107,22 @@ RSpec.describe "Ractor state" do
     expect(got.map { |entry| entry[:weight] }).to include(400, 700)
   end
 
+  it "answers the formula lookup in a worker from the published sidecars" do
+    Fontist.publish_ractor_state!
+
+    main = Fontist::Formula.find_many("arial").map(&:path)
+    got = worker { Fontist::Formula.find_many("arial").map(&:path) }
+
+    expect(got).to eq(main)
+  end
+
+  it "reads the published UI level in a non-main Ractor" do
+    Fontist.ui.level = :warn
+    Fontist.publish_ractor_state!
+
+    expect(worker { Fontist.ui.level }).to eq(:warn)
+  end
+
   it "refuses a lookup when the boot phase was skipped" do
     expect do
       worker { Fontist::SystemFont.find_styles("Arial") }
@@ -115,9 +133,9 @@ RSpec.describe "Ractor state" do
   it "refuses to publish outside the main Ractor" do
     expect do
       worker do
-        Fontist::Context.publish!(
-          Fontist::Context::State.new(settings: nil, system_font_paths: nil,
-                                      fontist_font_paths: nil, indexes: nil),
+        Fontist::Global.publish!(
+          Fontist::Global.new(settings: nil, system_font_paths: nil,
+                              fontist_font_paths: nil, indexes: nil),
         )
       end
     end.to raise_error(Fontist::Errors::GeneralError, /main Ractor/)

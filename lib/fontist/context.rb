@@ -3,16 +3,18 @@
 module Fontist
   # The state a Ractor runs with (fontist/fontist#643).
   #
-  # A Context keeps two kinds of state apart:
+  # A Context keeps the two kinds of state apart:
   #
-  # * **Global read-only content** ({State}): the installed-font indexes,
-  #   the system and fontist font paths, and the module settings. The boot
-  #   phase — {Fontist.publish_ractor_state!}, main Ractor only — captures
-  #   it once as a deeply frozen, shareable value every Ractor may read.
+  # * **Global read-only content** ({Global}): shared by design — published
+  #   once by the boot phase as a shareable value every Ractor may read.
   # * **Context information** (the per-Ractor memos: scans, parsed
-  #   documents, caches, flags): they stay with the Ractor that derived them
-  #   — never a class instance variable — and are shared only when a value
-  #   is explicitly made shareable.
+  #   documents, caches, flags): not shared — they stay with the Ractor that
+  #   derived them, never in a class instance variable, and cross a Ractor
+  #   boundary only when a value is explicitly made shareable.
+  #
+  # In the main Ractor the context derives everything from disk (and may
+  # install, rebuild and publish); in a worker it reads the published global
+  # content and memoizes only what it derived itself.
   #
   # @example Boot phase, then a worker lookup
   #   Fontist.publish_ractor_state!({ "Arial" => nil })
@@ -20,11 +22,6 @@ module Fontist
   #     Fontist::Manifest.from_hash({ "Arial" => nil }, locations: true).to_hash
   #   end.value
   class Context
-    # The global read-only content. Plain data only — strings, integers,
-    # booleans, symbols, arrays and hashes — so it can be made shareable.
-    State = Struct.new(:settings, :system_font_paths, :fontist_font_paths,
-                       :indexes, keyword_init: true)
-
     # A worker Ractor ran without the boot phase: a lookup cannot proceed
     # read-only, so the caller learns the boot phase was skipped instead of
     # silently seeing an empty index.
@@ -34,52 +31,20 @@ module Fontist
           "Fontist's Ractor state has not been published. " \
           "Call Fontist.publish_ractor_state! in the main Ractor (after " \
           "font installation, before worker Ractors spawn) so compile-time " \
-          "lookups can read the shareable context." +
+          "lookups can read the shareable global content." +
             (what ? " (while reading: #{what})" : "")
         )
       end
     end
 
     class << self
-      # The published read-only state: a deeply frozen, shareable State, or
-      # nil before the boot phase. A worker may read it (it is shareable);
-      # only the main Ractor assigns it.
-      attr_reader :published_state
-
-      # Publish +state+ ({State}) as the global read-only content. Main
-      # Ractor only; every call replaces the previous state.
-      def publish!(state)
-        RactorSupport.assert_main_ractor!("Fontist.publish_ractor_state!")
-
-        @published_state = RactorSupport.shareable(state)
-        unless RactorSupport.shareable?(@published_state)
-          raise Errors::GeneralError,
-                "the published fontist context is not shareable"
-        end
-
-        @published_state
-      end
-
-      # Whether the boot phase published a state.
-      def published?
-        !published_state.nil?
-      end
-
-      # Drop the published state (main Ractor only: tests, a republish from
-      # scratch).
-      def reset!
-        RactorSupport.assert_main_ractor!("Fontist::Context.reset!")
-
-        @published_state = nil
-      end
-
       # The context of the current Ractor: in the main Ractor a live context
-      # (no published state, everything is derived from disk), in a worker
-      # the published read-only state.
+      # (no published global content, everything is derived from disk), in a
+      # worker the published global content.
       def current
         RactorSupport.local_fetch(:fontist_context) do
           if RactorSupport.non_main_ractor?
-            new(published_state || raise(NotPublishedError.new))
+            new(Global.published || raise(NotPublishedError.new))
           else
             new(nil)
           end
@@ -98,39 +63,39 @@ module Fontist
       end
     end
 
-    # @param state [State, nil] the published read-only state (nil in the
+    # @param global [Global, nil] the published global content (nil in the
     #   main Ractor, where content is derived from disk)
-    def initialize(state)
-      @state = state
+    def initialize(global)
+      @global = global
     end
 
     # The global read-only content. Raises in a worker when the boot phase
     # was skipped; nil in the main Ractor.
-    def state
-      if @state.nil? && RactorSupport.non_main_ractor?
+    def global
+      if @global.nil? && RactorSupport.non_main_ractor?
         raise NotPublishedError.new
       end
 
-      @state
+      @global
     end
 
-    # A global read-only value by +key+ (a State member): the published one
+    # A global read-only value by +key+ (a Global reader): the published one
     # in a worker, the per-Ractor memo of the block's result in the main
     # Ractor.
     def read_only(key, &block)
-      return state.public_send(key) if RactorSupport.non_main_ractor?
+      return global.public_send(key) if RactorSupport.non_main_ractor?
 
       local_fetch(key, &block)
     end
 
     # The published entries of one font index (:fontist, :user, :system).
     # Workers only: raises when the boot phase was skipped or the published
-    # state predates the index.
+    # content predates the index.
     def index_entries(name)
-      entries = state.indexes[name]
+      entries = global.indexes[name]
       unless entries
         raise NotPublishedError.new(
-          "the #{name} font index (publish again: the state predates it)",
+          "the #{name} font index (publish again: the content predates it)",
         )
       end
 
@@ -143,8 +108,8 @@ module Fontist
       local = local_get(:"setting.#{key}")
       return local unless local.nil?
 
-      if RactorSupport.non_main_ractor? && state.settings.key?(key)
-        return state.settings[key]
+      if RactorSupport.non_main_ractor? && global.settings.key?(key)
+        return global.settings[key]
       end
 
       default.is_a?(Proc) ? default.call : default
