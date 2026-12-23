@@ -90,6 +90,22 @@ RSpec.describe "Ractor state" do
     expect(second.indexes.keys).to eq(first.indexes.keys)
   end
 
+  it "precompiles the Lutaml state-default seeds in the boot phase" do
+    definition = if defined?(Lutaml::Model::Serialize::AttributeDefinition)
+                   Lutaml::Model::Serialize::AttributeDefinition
+                 end
+    skip "lutaml without compiled state defaults" unless
+      definition&.method_defined?(:walk_state_defaults_name!)
+
+    Fontist.publish_ractor_state!
+
+    models = [Fontist::Manifest, Fontist::Indexes::DefaultFamilyFontIndex]
+    models.each do |klass|
+      expect(klass.method_defined?(:__init_walk_state_defaults_default, false))
+        .to be(true)
+    end
+  end
+
   it "answers a font manifest lookup in a non-main Ractor" do
     Fontist.publish_ractor_state!
 
