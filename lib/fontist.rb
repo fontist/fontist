@@ -355,6 +355,7 @@ module Fontist
     RactorSupport.apply_third_party_shims!
     RactorSupport.publish_lutaml_mappings!
     RactorSupport.prepare_formula_lookups!
+    RactorSupport.prepare_lutaml_state_defaults!
 
     Global.publish!(ractor_state)
   end

@@ -168,6 +168,42 @@ module Fontist
         end
       end
 
+      # Compile every loaded Lutaml model's state-default seed methods in
+      # the main Ractor. lutaml-model 0.12.37 compiles them onto the model
+      # class on first use with a per-Ractor cache; Ruby 4.1 forbids a
+      # non-main Ractor from modifying a class created by another Ractor, so
+      # a worker must find the methods compiled (see the
+      # AttributeDefinition shim).
+      def prepare_lutaml_state_defaults!
+        return unless main_ractor?
+        return unless defined?(Lutaml::Model::Serializable)
+        return unless defined?(Lutaml::Model::Serialize::AttributeDefinition)
+        return unless Lutaml::Model::Serialize::AttributeDefinition
+          .method_defined?(:walk_state_defaults_name!)
+
+        register_id = Lutaml::Model::Config.default_register
+        ObjectSpace.each_object(Class) do |klass|
+          next unless klass <= Lutaml::Model::Serializable
+          next unless klass.respond_to?(:walk_state_defaults_name!)
+
+          prepare_class_state_defaults!(klass, register_id)
+        rescue StandardError => e
+          Fontist.ui.debug(
+            "Lutaml state defaults not prepared for #{klass}: #{e.message}",
+          )
+        end
+      end
+
+      def prepare_class_state_defaults!(klass, register_id)
+        klass.compiled_state_defaults_name!(register_id)
+        klass.sparse_state_defaults_name!(register_id)
+        klass.walk_state_defaults_name!(register_id)
+        return unless klass.respond_to?(:lutaml_content_scanner_name!)
+
+        klass.lutaml_content_scanner_name!(register_id)
+      end
+      private :prepare_class_state_defaults!
+
       # A shareable snapshot of a BinData
       # BinData::AcceptedParametersPlugin::AcceptedParameters instance.
       def accepted_parameters_snapshot(params)
@@ -373,6 +409,89 @@ module Lutaml
           result = __fontist_original_publish_ractor_metadata!
           fontist_publish_ractor_mappings!
           result
+        end
+      end
+
+      if defined?(AttributeDefinition) &&
+          AttributeDefinition.method_defined?(:walk_state_defaults_name!)
+        # lutaml-model 0.12.37 compiles the state-default seed methods onto
+        # the model class on first use, cached per Ractor. Ruby 4.1 forbids
+        # a non-main Ractor from modifying a class created by another
+        # Ractor, so a worker cannot recompile a seed the main Ractor
+        # already compiled: return the compiled method name when it is
+        # present, and only compile when the class belongs to the worker.
+        module AttributeDefinition
+          def fontist_worker_state_defaults_name!(method_name)
+            return method_name if method_defined?(method_name, false) ||
+              private_method_defined?(method_name, false)
+
+            yield
+          rescue StandardError => e
+            raise unless defined?(Ractor::IsolationError) &&
+              e.is_a?(Ractor::IsolationError)
+
+            raise Fontist::Context::NotPublishedError.new(
+              "#{inspect} compiled state defaults #{method_name}",
+            )
+          end
+          private :fontist_worker_state_defaults_name!
+
+          alias __fontist_original_compiled_state_defaults_name! compiled_state_defaults_name!
+
+          def compiled_state_defaults_name!(register_id)
+            if Fontist::RactorSupport.non_main_ractor?
+              return fontist_worker_state_defaults_name!(
+                :"__init_state_defaults_#{register_id}",
+              ) do
+                __fontist_original_compiled_state_defaults_name!(register_id)
+              end
+            end
+
+            __fontist_original_compiled_state_defaults_name!(register_id)
+          end
+
+          alias __fontist_original_sparse_state_defaults_name! sparse_state_defaults_name!
+
+          def sparse_state_defaults_name!(register_id)
+            if Fontist::RactorSupport.non_main_ractor?
+              return fontist_worker_state_defaults_name!(
+                :"__init_sparse_state_defaults_#{register_id}",
+              ) do
+                __fontist_original_sparse_state_defaults_name!(register_id)
+              end
+            end
+
+            __fontist_original_sparse_state_defaults_name!(register_id)
+          end
+
+          alias __fontist_original_walk_state_defaults_name! walk_state_defaults_name!
+
+          def walk_state_defaults_name!(register_id)
+            if Fontist::RactorSupport.non_main_ractor?
+              return fontist_worker_state_defaults_name!(
+                :"__init_walk_state_defaults_#{register_id}",
+              ) do
+                __fontist_original_walk_state_defaults_name!(register_id)
+              end
+            end
+
+            __fontist_original_walk_state_defaults_name!(register_id)
+          end
+
+          alias __fontist_original_lutaml_content_scanner_name! lutaml_content_scanner_name!
+
+          def lutaml_content_scanner_name!(register)
+            if Fontist::RactorSupport.non_main_ractor?
+              register_id = extract_register_id(register)
+              return fontist_worker_state_defaults_name!(
+                :"__lutaml_content_scan_#{register_id}",
+              ) do
+                __fontist_original_lutaml_content_scanner_name!(register)
+              end
+            end
+
+            __fontist_original_lutaml_content_scanner_name!(register)
+          end
         end
       end
     end
