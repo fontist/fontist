@@ -11,7 +11,7 @@ require "fileutils"
 # without writing class state, spawning threads or changing directory.
 RSpec.describe "Ractor state" do
   before do
-    unless defined?(Ractor) && Ractor.respond_to?(:main?)
+    unless defined?(Ractor) && Ractor.respond_to?(:main)
       skip "Ractor is not available on this Ruby"
     end
   end
@@ -63,7 +63,8 @@ RSpec.describe "Ractor state" do
   end
 
   def worker(&block)
-    Ractor.new(&block).value
+    ractor = Ractor.new(&block)
+    ractor.respond_to?(:value) ? ractor.value : ractor.take
   rescue Ractor::RemoteError => e
     cause = e.cause || e
     raise cause.class, cause.message

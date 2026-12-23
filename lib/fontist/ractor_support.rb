@@ -52,9 +52,11 @@ module Fontist
 
     class << self
       # Whether the caller runs in a non-main Ractor. Always false on engines
-      # without Ractor (JRuby) and on the main Ractor.
+      # without Ractor (JRuby) and on the main Ractor. `Ractor.main` tests
+      # the current Ractor on every Ruby that ships Ractor; `Ractor.main?`
+      # only exists since Ruby 3.4.
       def non_main_ractor?
-        ractor? && !Ractor.main?
+        ractor? && !Ractor.current.equal?(Ractor.main)
       end
 
       def main_ractor?
@@ -62,7 +64,7 @@ module Fontist
       end
 
       def ractor?
-        defined?(Ractor) && Ractor.respond_to?(:main?)
+        defined?(Ractor) && Ractor.respond_to?(:main)
       end
 
       def assert_main_ractor!(operation)
