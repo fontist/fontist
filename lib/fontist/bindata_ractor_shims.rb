@@ -82,10 +82,15 @@ module BinData
     # instantiation instead. The live (mutable) path keeps BinData's memo.
     def instantiate(value = nil, parent = nil)
       if frozen?
-        return @factory.new(value, parent) if defined?(@factory)
-
+        # A prototype frozen after the main Ractor already parsed with it
+        # carries a frozen @factory; never reuse it (BinData's Base#new
+        # clones and assigns). Build a fresh unfrozen factory per thread.
         cache = (Thread.current[:__fontist_bindata_factories__] ||= {}.compare_by_identity)
-        factory = (cache[self] ||= @obj_class.new(@obj_params))
+        factory = (cache[self] ||= if defined?(@obj_class) && @obj_class
+                                     @obj_class.new(@obj_params)
+                                   else
+                                     @factory.dup
+                                   end)
         factory.new(value, parent)
       else
         @factory ||= @obj_class.new(@obj_params)
