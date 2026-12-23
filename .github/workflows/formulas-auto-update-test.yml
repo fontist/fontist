@@ -42,7 +42,7 @@ jobs:
       - name: Setup Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '4.1'
+          ruby-version: '3.3'
           rubygems: latest
           bundler: ${{ env.BUNDLER_VER }}
           bundler-cache: true
@@ -257,7 +257,7 @@ jobs:
       - name: Setup Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '4.1'
+          ruby-version: '3.3'
           rubygems: latest
           bundler: ${{ env.BUNDLER_VER }}
           bundler-cache: true
