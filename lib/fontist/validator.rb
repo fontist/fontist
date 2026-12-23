@@ -1,6 +1,10 @@
 # frozen_string_literal: true
 
 require "fontisan"
+
+# The BinData Ractor shims must be in place before a worker Ractor
+# parses a font (fontist/fontist#643).
+Fontist::RactorSupport.apply_third_party_shims! if defined?(Fontist::RactorSupport)
 require "parallel"
 
 module Fontist
@@ -189,7 +193,12 @@ module Fontist
       end
     end
 
+    # rubocop:disable-next Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
     def validate_leftovers(paths, parallel:, verbose:)
+      # The threads of one Ractor share its GVL and do not run in parallel
+      # (fontist/fontist#643), so a non-main Ractor validates sequentially.
+      parallel = false if RactorSupport.non_main_ractor?
+
       if parallel && paths.size > 1
         num_cores = [Parallel.processor_count, 8].min
         if verbose

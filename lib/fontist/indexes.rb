@@ -17,6 +17,7 @@ module Fontist
     autoload :IndexMixin, "#{__dir__}/indexes/index_mixin"
     autoload :PreferredFamilyFontIndex,
              "#{__dir__}/indexes/preferred_family_font_index"
+    autoload :SnapshotCollection, "#{__dir__}/indexes/snapshot_collection"
     autoload :SystemIndex, "#{__dir__}/indexes/system_index"
     autoload :UnreadableEntry, "#{__dir__}/indexes/build_result"
     autoload :UserIndex, "#{__dir__}/indexes/user_index"

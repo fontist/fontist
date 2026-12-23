@@ -113,10 +113,18 @@ module Fontist
         # so caching would only evict entries that lookups re-use and
         # pin dozens of parsed formulas in long-lived host processes
         # after the sweep ends
-        workers = [Parallel.processor_count, 8].min
-        formulas = Parallel.map(paths, in_threads: workers) do |path|
-          Formula.from_file(path, cache: false)
-        end.compact
+        #
+        # A non-main Ractor parses sequentially: the threads of one Ractor
+        # share its GVL and do not run in parallel (fontist/fontist#643).
+        formulas =
+          if RactorSupport.non_main_ractor?
+            paths.map { |path| Formula.from_file(path, cache: false) }
+          else
+            workers = [Parallel.processor_count, 8].min
+            Parallel.map(paths, in_threads: workers) do |path|
+              Formula.from_file(path, cache: false)
+            end
+          end.compact
 
         FormulaCollection.new(formulas)
       end

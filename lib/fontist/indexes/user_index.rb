@@ -30,6 +30,10 @@ module Fontist
     #   index.add_font("/path/to/font.ttf")
     #   index.rebuild(verbose: true)
     class UserIndex < BaseFontCollectionIndex
+      def self.snapshot_key
+        :user
+      end
+
       private
 
       # Returns the path to the user index file

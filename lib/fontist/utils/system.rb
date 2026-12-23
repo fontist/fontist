@@ -41,7 +41,13 @@ module Fontist
           return parsed[:os] if parsed
         end
 
-        @user_os ||= begin
+        # A worker Ractor reads the OS the boot phase detected (the host
+        # does not change between Ractors); the main Ractor detects it once
+        # per Ractor (fontist/fontist#643).
+        published = Fontist.context.setting(:user_os)
+        return published.to_sym if published
+
+        Fontist.context.local_fetch(:system_user_os) do
           host_os = RbConfig::CONFIG["host_os"]
           case host_os
           when /mswin|msys|mingw|cygwin|bccwin|wince|emc/
@@ -61,8 +67,8 @@ module Fontist
       # Reset cached values for testing
       # @api private
       def self.reset_cache
-        @user_os = nil
-        @macos_version = nil
+        Fontist.context.local_delete(:system_user_os)
+        Fontist.context.local_delete(:system_macos_version)
       end
 
       def self.windows?
@@ -134,7 +140,7 @@ module Fontist
 
         return nil unless user_os == :macos
 
-        @macos_version ||= begin
+        Fontist.context.local_fetch(:system_macos_version) do
           output = Helpers.run("sw_vers -productVersion")
           output&.strip
         rescue Errno::ENOENT

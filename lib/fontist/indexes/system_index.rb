@@ -32,6 +32,10 @@ module Fontist
     #   index.add_font("/Library/Fonts/Arial.ttf")
     #   index.rebuild(verbose: true)
     class SystemIndex < BaseFontCollectionIndex
+      def self.snapshot_key
+        :system
+      end
+
       private
 
       # Returns the path to the system index file

@@ -24,7 +24,7 @@ module Fontist
           #
           # @return [FontDatabase] the unified database
           def database
-            @database ||= build_database
+            Fontist.context.local_fetch(:google_api_database) { build_database }
           end
 
           # Get all font families (main entry point)
@@ -106,7 +106,7 @@ module Fontist
             ttf_client.clear_cache
             vf_client.clear_cache
             woff2_client.clear_cache
-            @database = nil
+            Fontist.context.local_delete(:google_api_database)
           end
 
           private
@@ -127,21 +127,27 @@ module Fontist
           #
           # @return [DataSources::Ttf] the TTF data source
           def ttf_client
-            @ttf_client ||= DataSources::Ttf.new(api_key: api_key)
+            Fontist.context.local_fetch(:google_api_ttf_client) do
+              DataSources::Ttf.new(api_key: api_key)
+            end
           end
 
           # Get VF data source instance
           #
           # @return [DataSources::Vf] the VF data source
           def vf_client
-            @vf_client ||= DataSources::Vf.new(api_key: api_key)
+            Fontist.context.local_fetch(:google_api_vf_client) do
+              DataSources::Vf.new(api_key: api_key)
+            end
           end
 
           # Get WOFF2 data source instance
           #
           # @return [DataSources::Woff2] the WOFF2 data source
           def woff2_client
-            @woff2_client ||= DataSources::Woff2.new(api_key: api_key)
+            Fontist.context.local_fetch(:google_api_woff2_client) do
+              DataSources::Woff2.new(api_key: api_key)
+            end
           end
 
           # Get API key from Fontist configuration

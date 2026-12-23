@@ -31,12 +31,15 @@ module Fontist
     end
 
     class << self
+      # Per-Ractor: a worker Ractor builds its own instance from the config
+      # file instead of touching the main Ractor's class state
+      # (fontist/fontist#643).
       def instance
-        @instance ||= new.tap(&:load)
+        Fontist.context.local_fetch(:config_instance) { new.tap(&:load) }
       end
 
       def reset
-        @instance = nil
+        Fontist.context.local_delete(:config_instance)
       end
 
       def values

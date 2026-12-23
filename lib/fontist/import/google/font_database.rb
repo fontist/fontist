@@ -86,7 +86,7 @@ module Fontist
         # @param version [Integer] Formula version (4 or 5)
         # @param source_path [String, nil] Path to google/fonts repository (optional)
         def initialize(ttf_data:, vf_data: nil, woff2_data: nil,
-github_data: nil, version: 4, source_path: nil)
+                       github_data: nil, version: 4, source_path: nil)
           @ttf_data = Array(ttf_data)
           @vf_data = Array(vf_data)
           @woff2_data = Array(woff2_data)
@@ -308,15 +308,20 @@ github_data: nil, version: 4, source_path: nil)
 
         # Get git commit SHA from repository path
         #
+        # `git -C` instead of Dir.chdir: the working directory is
+        # process-global, so concurrent Ractors (or threads) would race
+        # (fontist/fontist#643).
+        #
         # @param path [String] Path to git repository
         # @return [String, nil] Commit SHA or nil on error
         def get_git_commit(path)
-          Dir.chdir(path) do
-            `git rev-parse HEAD`.strip
-          rescue StandardError => e
-            Fontist.ui.error("Failed to get git commit: #{e.message}")
-            nil
-          end
+          require "open3"
+          stdout, status = Open3.capture2("git", "-C", path, "rev-parse",
+                                          "HEAD")
+          status.success? ? stdout.strip : nil
+        rescue StandardError => e
+          Fontist.ui.error("Failed to get git commit: #{e.message}")
+          nil
         end
 
         # Index GitHub data by family name for quick lookup

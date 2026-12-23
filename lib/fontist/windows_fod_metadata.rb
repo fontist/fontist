@@ -54,21 +54,23 @@ module Fontist
       #
       # @return [Hash] The parsed YAML data
       def metadata
-        @metadata ||= YAML.safe_load(File.read(DATA_PATH))
+        Fontist.context.local_fetch(:windows_fod_metadata) do
+          YAML.safe_load(File.read(DATA_PATH))
+        end
       end
 
       # Reset cached metadata (for testing)
       # @api private
       def reset_cache
-        @metadata = nil
-        @reverse_map = nil
+        Fontist.context.local_delete(:windows_fod_metadata)
+        Fontist.context.local_delete(:windows_fod_reverse_map)
       end
 
       private
 
       # Build reverse lookup map: lowercase font name -> capability name
       def reverse_map
-        @reverse_map ||= begin
+        Fontist.context.local_fetch(:windows_fod_reverse_map) do
           map = {}
           metadata["capabilities"].each do |cap_name, data|
             data["fonts"].each_key do |font_name|

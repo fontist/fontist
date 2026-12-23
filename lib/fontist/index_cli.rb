@@ -35,30 +35,21 @@ module Fontist
       # Track directory scanning time
       scan_start = Time.now
 
-      # Show directories being scanned with spinner and counts
+      # Show directories being scanned with counts
       puts Paint["Scanning directories:", :cyan]
       system_config = SystemFont.system_config
       templates = system_config["system"][os.to_s]["paths"]
       expanded_paths = SystemFont.expand_paths(templates)
 
-      spinner_chars = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"]
-
-      # Show spinner while scanning
-      all_fonts = []
-      spinner_thread = Thread.new do
-        spinner_idx = 0
-        loop do
-          print "\r  #{Paint[spinner_chars[spinner_idx % spinner_chars.length],
-                             :cyan]} Scanning font directories..."
-          $stdout.flush
-          spinner_idx += 1
-          sleep 0.1
-        end
-      end
+      # No spinner thread: the threads of one Ractor share its GVL and do
+      # not run in parallel (fontist/fontist#643), and the scan itself is
+      # GVL-bound, so progress is reported without a background thread.
+      print "  Scanning font directories...\n"
 
       # Actually glob to find all font files (system fonts)
       # Uses lowercase extensions since font files are normalized to
       # lowercase extensions during installation for cross-platform consistency
+      all_fonts = []
       expanded_paths.each do |pattern|
         all_fonts.concat(Dir.glob(pattern).select { |f| File.file?(f) })
       end
@@ -70,9 +61,6 @@ module Fontist
       fontist_fonts = fontist_patterns.flat_map { |pattern| Dir.glob(pattern) }
         .select { |f| File.file?(f) }
       all_fonts.concat(fontist_fonts)
-
-      spinner_thread.kill
-      print "\r#{' ' * 80}\r"
 
       scan_time = Time.now - scan_start
 

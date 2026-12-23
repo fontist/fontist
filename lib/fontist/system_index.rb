@@ -1,6 +1,10 @@
 require "paint"
 require "fontisan"
 
+# The BinData Ractor shims must be in place before a worker Ractor
+# parses a font (fontist/fontist#643).
+Fontist::RactorSupport.apply_third_party_shims! if defined?(Fontist::RactorSupport)
+
 module Fontist
   # Statistics tracking for index building (thread-safe)
   class IndexStats
@@ -766,9 +770,13 @@ verbose:, stats:)
         ScanRowFonts.warn_file_extension(path, rows.first)
         font_file = ScanRowFonts.file_font(rows.first, path)
         entries = variable_font_entries(font_file, path)
-        entries.empty? ? parse_font(font_file, path,
-                          format: font_file.format,
-                          variable_font: font_file.variable) : entries
+        if entries.empty?
+          parse_font(font_file, path,
+                     format: font_file.format,
+                     variable_font: font_file.variable)
+        else
+          entries
+        end
       end
     end
 
@@ -871,8 +879,8 @@ spinner_index = nil)
       return entries unless entries.empty?
 
       parse_font(font_file, path,
-                    format: font_file.format,
-                    variable_font: font_file.variable)
+                 format: font_file.format,
+                 variable_font: font_file.variable)
     end
 
     # One index entry per named instance of a variable font: a variable
@@ -918,7 +926,7 @@ spinner_index = nil)
       CollectionFile.from_path(path) do |collection|
         collection.map.with_index do |font_file, index|
           parse_font(font_file, path, format: format, variable_font: false,
-                                     collection_index: index)
+                                      collection_index: index)
         end
       end
     end
@@ -996,51 +1004,61 @@ spinner_index = nil)
   class SystemIndex
     include Utils::Locking
 
+    # The memoized system index. In a worker Ractor this is the read-only
+    # SnapshotCollection of the published state; the main Ractor's collection
+    # is keyed by the configured index path and rebuilt when it changes
+    # (fontist/fontist#643).
     def self.system_index
-      current_path = Fontist.system_index_path
-      return @system_index if !@system_index.nil? && @system_index_path == current_path
+      return snapshot_collection(:system) if RactorSupport.non_main_ractor?
 
-      @system_index_path = current_path
-      @system_index = SystemIndexFontCollection.from_file(
-        path: current_path,
-        paths_loader: -> { SystemFont.font_paths },
-      )
-
-      # Validate the index before marking as verified
-      if File.exist?(current_path)
-        @system_index.check_index
-        @system_index.mark_verified!
+      cached_collection(:system_index_system,
+                        Fontist.system_index_path) do |path|
+        SystemIndexFontCollection.from_file(
+          path: path,
+          paths_loader: -> { SystemFont.font_paths },
+        )
       end
-
-      @system_index
     end
 
     def self.fontist_index
-      current_path = Fontist.fontist_index_path
-      return @fontist_index if !@fontist_index.nil? && @fontist_index_path == current_path
+      return snapshot_collection(:fontist) if RactorSupport.non_main_ractor?
 
-      @fontist_index_path = current_path
-      @fontist_index = SystemIndexFontCollection.from_file(
-        path: current_path,
-        paths_loader: -> { SystemFont.fontist_font_paths },
-      )
-
-      # Validate the index before marking as verified
-      if File.exist?(current_path)
-        @fontist_index.check_index
-        @fontist_index.mark_verified!
+      cached_collection(:system_index_fontist,
+                        Fontist.fontist_index_path) do |path|
+        SystemIndexFontCollection.from_file(
+          path: path,
+          paths_loader: -> { SystemFont.fontist_font_paths },
+        )
       end
-
-      @fontist_index
     end
 
     # Reset cached indexes (useful for testing)
     def self.reset_cache
-      @system_index = nil
-      @system_index_path = nil
-      @fontist_index = nil
-      @fontist_index_path = nil
+      Fontist.context.local_delete(:system_index_system)
+      Fontist.context.local_delete(:system_index_fontist)
     end
+
+    def self.snapshot_collection(name)
+      Indexes::SnapshotCollection.new(Fontist.context.index_entries(name))
+    end
+    private_class_method :snapshot_collection
+
+    # The memoized collection for +path+: rebuilt when the configured index
+    # path changes (a test or a FONTIST_PATH switch), and validated once.
+    def self.cached_collection(key, path)
+      memo = Fontist.context.local_get(key)
+      return memo[:collection] if memo && memo[:path] == path.to_s
+
+      collection = yield path
+      if File.exist?(path)
+        collection.check_index
+        collection.mark_verified!
+      end
+      Fontist.context.local_set(key,
+                                { path: path.to_s, collection: collection })
+      collection
+    end
+    private_class_method :cached_collection
 
     # Rebuild the system font index
     # Called after installing fonts to system directories (e.g., apple_cdn)

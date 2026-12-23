@@ -1,31 +1,35 @@
 module Fontist
   # TODO: This is actually a SystemIndex font entry
   class SystemFont < Lutaml::Model::Serializable
+    # Per-Ractor memo keys (fontist/fontist#643): the scans and the
+    # find_styles cache are context information — they live in the Ractor
+    # that derived them, never in a class instance variable.
+    FIND_STYLES_CACHE = :"system_font.find_styles_cache"
+    FIND_STYLES_ENABLED = :"system_font.find_styles_cache_enabled"
+
     def self.font_paths
       system_font_paths + fontist_font_paths
     end
 
+    # The system font paths: the published context's in a worker Ractor (no
+    # directory glob there), the memoized scan in the main Ractor. The scan
+    # is memoized because index rebuilds (`index_changed?` checks and
+    # collection updates) call this repeatedly, and each call re-globs every
+    # system font directory; on a document compile the rescans dominated CPU
+    # time. Invalidate through `reset_system_font_paths_cache`.
     def self.system_font_paths
-      @system_font_paths ||= load_system_font_paths
+      Fontist.context.read_only(:system_font_paths) { load_system_font_paths }
     end
 
     # This detects all fonts on the system from the configuration file.
-    #
-    # Memoized because index rebuilds (`index_changed?` checks and
-    # collection updates) call this repeatedly, and each call re-globs
-    # every system font directory; on a document compile the rescans
-    # dominated CPU time. Invalidate through
-    # `reset_system_font_paths_cache`.
     def self.load_system_font_paths
-      @load_system_font_paths ||= begin
-        os = Fontist::Utils::System.user_os.to_s
-        templates = system_config["system"][os]["paths"]
-        patterns = expand_paths(templates)
+      os = Fontist::Utils::System.user_os.to_s
+      templates = system_config["system"][os]["paths"]
+      patterns = expand_paths(templates)
 
-        Dir.glob(patterns)
-        # File::FNM_CASEFOLD is officially ignored -- see https://ruby-doc.org/core-3.1.1/Dir.html#method-c-glob
-        # "Case sensitivity depends on your system"
-      end
+      Dir.glob(patterns)
+      # File::FNM_CASEFOLD is officially ignored -- see https://ruby-doc.org/core-3.1.1/Dir.html#method-c-glob
+      # "Case sensitivity depends on your system"
     end
 
     def self.system_config
@@ -33,8 +37,7 @@ module Fontist
     end
 
     def self.reset_system_font_paths_cache
-      @system_font_paths = nil
-      @load_system_font_paths = nil
+      Fontist.context.local_delete(:system_font_paths)
     end
 
     def self.expand_paths(paths)
@@ -48,12 +51,14 @@ module Fontist
     end
 
     def self.fontist_font_paths
-      patterns = Fontist::Utils.font_file_patterns(Fontist.fonts_path.join("**").to_s)
-      @fontist_font_paths ||= patterns.flat_map { |pattern| Dir.glob(pattern) }
+      Fontist.context.read_only(:fontist_font_paths) do
+        patterns = Fontist::Utils.font_file_patterns(Fontist.fonts_path.join("**").to_s)
+        patterns.flat_map { |pattern| Dir.glob(pattern) }
+      end
     end
 
     def self.reset_fontist_font_paths_cache
-      @fontist_font_paths = nil
+      Fontist.context.local_delete(:fontist_font_paths)
     end
 
     def self.reset_font_paths_cache
@@ -66,19 +71,19 @@ module Fontist
     # This caches results during a single operation (e.g., manifest compilation)
     # to avoid repeated index lookups
     def self.enable_find_styles_cache
-      @find_styles_cache ||= {}
-      @find_styles_cache_enabled = true
+      Fontist.context.local_fetch(FIND_STYLES_CACHE) { {} }
+      Fontist.context.local_set(FIND_STYLES_ENABLED, true)
     end
 
     # Disable caching mode and clear the cache
     def self.disable_find_styles_cache
-      @find_styles_cache = nil
-      @find_styles_cache_enabled = false
+      Fontist.context.local_delete(FIND_STYLES_CACHE)
+      Fontist.context.local_set(FIND_STYLES_ENABLED, false)
     end
 
     # Reset the find styles cache
     def self.reset_find_styles_cache
-      @find_styles_cache = nil
+      Fontist.context.local_delete(FIND_STYLES_CACHE)
     end
 
     # Cuts whose typographic family (name ID 16) is the requested family.
@@ -133,9 +138,9 @@ module Fontist
     # This returns a SystemIndexEntry
     def self.find_styles(font, style = nil)
       # Check cache first if enabled
-      if @find_styles_cache_enabled
-        cache_key = "#{font}:#{style}"
-        cached = @find_styles_cache[cache_key]
+      cache_key = "#{font}:#{style}"
+      if find_styles_cache_enabled?
+        cached = find_styles_cache[cache_key]
         return cached.dup if cached
       end
 
@@ -160,11 +165,18 @@ module Fontist
       results = results.uniq { |entry| [entry.path, entry.collection_index] }
 
       # Cache the result if caching is enabled
-      if @find_styles_cache_enabled
-        @find_styles_cache["#{font}:#{style}"] = results.dup
-      end
+      find_styles_cache[cache_key] = results.dup if find_styles_cache_enabled?
 
       results
     end
+
+    def self.find_styles_cache_enabled?
+      Fontist.context.local_get(FIND_STYLES_ENABLED) == true
+    end
+
+    def self.find_styles_cache
+      Fontist.context.local_fetch(FIND_STYLES_CACHE) { {} }
+    end
+    private_class_method :find_styles_cache
   end
 end

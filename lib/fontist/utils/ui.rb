@@ -12,11 +12,11 @@ module Fontist
                 "Supported levels are #{ALL_LEVELS.map(&:inspect).join(', ')}."
         end
 
-        @level = level
+        Fontist.context.set_setting(:ui_level, level)
       end
 
       def self.level
-        @level ||= env_level || default_level
+        Fontist.context.setting(:ui_level) { env_level || default_level }
       end
 
       def self.env_level
@@ -81,8 +81,8 @@ module Fontist
       end
 
       def self.log_levels
-        @log_levels ||= {}
-        @log_levels[@level] ||= ALL_LEVELS.drop_while { |l| l != level }
+        levels = Fontist.context.local_fetch(:ui_log_levels) { {} }
+        levels[level] ||= ALL_LEVELS.drop_while { |l| l != level }
       end
     end
   end

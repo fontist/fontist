@@ -108,12 +108,24 @@ module Fontist
         end
 
         def rebuild_sidecar_entries
+          if RactorSupport.non_main_ractor?
+            raise Context::NotPublishedError.new(sidecar_rebuild_hint)
+          end
+
           entries_hash = from_file(path).entries_hash
-          File.write("#{path}.json", Fontist::JSON.dump("entries" => entries_hash))
+          File.write("#{path}.json",
+                     Fontist::JSON.dump("entries" => entries_hash))
           entries_hash
         end
 
         private
+
+        # Writing the sidecar is a process-wide side effect the boot phase
+        # owns (fontist/fontist#643).
+        def sidecar_rebuild_hint
+          "the formula lookup sidecar #{path}.json " \
+            "(run `fontist update`, then publish again)"
+        end
 
         def sidecar_stale?(sidecar_path)
           File.exist?(path) && File.mtime(sidecar_path) < File.mtime(path)
@@ -144,18 +156,18 @@ module Fontist
           entries
         end
 
-        # Class-level cache of parsed sidecar entries, invalidated by
+        # Per-Ractor cache of parsed sidecar entries, invalidated by
         # sidecar mtime so `fontist update` rewrites are picked up
         def sidecar_cache
-          @sidecar_cache ||= {}
+          Fontist.context.local_fetch(:index_sidecar_cache) { {} }
         end
 
         def sidecar_cache_mutex
-          @sidecar_cache_mutex ||= Mutex.new
+          Fontist.context.local_fetch(:index_sidecar_cache_mutex) { Mutex.new }
         end
 
         def reset_sidecar_cache
-          sidecar_cache_mutex.synchronize { sidecar_cache.clear }
+          Fontist.context.local_delete(:index_sidecar_cache)
         end
       end
 

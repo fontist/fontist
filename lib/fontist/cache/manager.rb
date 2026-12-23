@@ -2,13 +2,13 @@ module Fontist
   module Cache
     # Central cache manager for font index caching operations
     class Manager
-      @stores = {}
-      @cache_dir = nil
-
       class << self
-        # Cache directory is determined lazily to avoid initialization issues
+        # The cache directory and the stores are determined lazily and live
+        # in per-Ractor context information (fontist/fontist#643).
         def cache_dir
-          @cache_dir ||= Fontist.root_path.join("cache")
+          Fontist.context.local_fetch(:cache_manager_dir) do
+            Fontist.root_path.join("cache")
+          end
         end
 
         # Public API for cache operations
@@ -43,8 +43,9 @@ module Fontist
         private
 
         def store(namespace)
-          @stores ||= {}
-          @stores[namespace ||= :default] ||= Store.new(cache_dir.join(namespace.to_s))
+          stores = Fontist.context.local_fetch(:cache_manager_stores) { {} }
+          stores[namespace ||= :default] ||=
+            Store.new(cache_dir.join(namespace.to_s))
         end
 
         def clear_all

@@ -12,7 +12,9 @@ module Fontist
       end
 
       def self.max_magic
-        @max_magic ||= MAP_MAGIC_TO_TYPE.keys.map(&:bytesize).max
+        Fontist.context.local_fetch(:file_magic_max_magic) do
+          MAP_MAGIC_TO_TYPE.keys.map(&:bytesize).max
+        end
       end
 
       def initialize(path)
