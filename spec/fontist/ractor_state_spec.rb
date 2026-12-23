@@ -28,15 +28,21 @@ RSpec.describe "Ractor state" do
   end
 
   before do
-    fonts_dir = File.join(ENV.fetch("FONTIST_PATH"), "fonts", "arial")
+    fonts_dir = File.join(ENV.fetch("FONTIST_PATH"), "fonts", "euphemia_ucas")
     FileUtils.mkdir_p(fonts_dir)
-    FileUtils.cp(fixture_font("Arial.ttf"), File.join(fonts_dir, "Arial.ttf"))
-    FileUtils.cp(fixture_font("ArialBd.ttf"),
-                 File.join(fonts_dir, "ArialBd.ttf"))
+    FileUtils.cp(fixture_font("Euphemia UCAS Regular 2.6.6.ttf"),
+                 File.join(fonts_dir, "Euphemia UCAS Regular 2.6.6.ttf"))
+    FileUtils.cp(fixture_font("Euphemia UCAS Bold 2.6.6.ttf"),
+                 File.join(fonts_dir, "Euphemia UCAS Bold 2.6.6.ttf"))
 
-    # An empty formulas repo: the boot phase must not clone one in a test.
-    FileUtils.mkdir_p(File.join(ENV.fetch("FONTIST_PATH"), "versions", "v5",
-                                "formulas", "Formulas"))
+    # A minimal formulas repo with one formula: the boot phase must not
+    # clone one in a test, and the sidecar lookup needs a formula to find.
+    formulas_dir = File.join(ENV.fetch("FONTIST_PATH"), "versions", "v5",
+                             "formulas", "Formulas")
+    FileUtils.mkdir_p(formulas_dir)
+    FileUtils.cp(File.join(Fontist.root_path, "spec", "examples", "formulas",
+                           "andale.yml"),
+                 File.join(formulas_dir, "andale.yml"))
 
     Fontist.ui.level = :fatal
     Fontist::Global.reset!
@@ -70,7 +76,7 @@ RSpec.describe "Ractor state" do
     expect(Ractor.shareable?(global)).to be true
     expect(global.indexes.keys).to contain_exactly(:fontist, :user, :system)
     expect(global.indexes[:fontist].map { |entry| entry[:path] })
-      .to include(a_string_ending_with("/fonts/arial/Arial.ttf"))
+      .to include(a_string_ending_with("/Euphemia UCAS Regular 2.6.6.ttf"))
     expect(global.system_font_paths).to be_an(Array)
     expect(Fontist.global).to equal(global)
   end
@@ -86,22 +92,23 @@ RSpec.describe "Ractor state" do
   it "answers a font manifest lookup in a non-main Ractor" do
     Fontist.publish_ractor_state!
 
-    main = Fontist::Manifest.from_hash({ "Arial" => nil },
+    main = Fontist::Manifest.from_hash({ "Euphemia UCAS" => nil },
                                        locations: true).to_hash
     got = worker do
-      Fontist::Manifest.from_hash({ "Arial" => nil }, locations: true).to_hash
+      Fontist::Manifest.from_hash({ "Euphemia UCAS" => nil },
+                                  locations: true).to_hash
     end
 
     expect(got).to eq(main)
-    expect(got["Arial"]["Regular"]["paths"])
-      .to include(a_string_ending_with("/fonts/arial/Arial.ttf"))
+    expect(got["Euphemia UCAS"]["Regular"]["paths"])
+      .to include(a_string_ending_with("/Euphemia UCAS Regular 2.6.6.ttf"))
   end
 
   it "answers weights_for in a non-main Ractor" do
     Fontist.publish_ractor_state!
 
-    main = Fontist::Font.weights_for("Arial")
-    got = worker { Fontist::Font.weights_for("Arial") }
+    main = Fontist::Font.weights_for("Euphemia UCAS")
+    got = worker { Fontist::Font.weights_for("Euphemia UCAS") }
 
     expect(got).to eq(main)
     expect(got.map { |entry| entry[:weight] }).to include(400, 700)
@@ -110,9 +117,12 @@ RSpec.describe "Ractor state" do
   it "answers the formula lookup in a worker from the published sidecars" do
     Fontist.publish_ractor_state!
 
-    main = Fontist::Formula.find_many("arial").map(&:path)
-    got = worker { Fontist::Formula.find_many("arial").map(&:path) }
+    main = Fontist::Formula.find_many("andale mono").map(&:path)
+    got = worker do
+      Fontist::Formula.find_many("andale mono").map(&:path)
+    end
 
+    expect(main).not_to be_empty
     expect(got).to eq(main)
   end
 
@@ -125,7 +135,7 @@ RSpec.describe "Ractor state" do
 
   it "refuses a lookup when the boot phase was skipped" do
     expect do
-      worker { Fontist::SystemFont.find_styles("Arial") }
+      worker { Fontist::SystemFont.find_styles("Euphemia UCAS") }
     end.to raise_error(Fontist::Context::NotPublishedError,
                        /publish_ractor_state!/)
   end
