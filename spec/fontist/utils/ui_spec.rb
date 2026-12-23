@@ -27,6 +27,13 @@ RSpec.describe Fontist::Utils::UI do
     end
   end
 
+  it "falls back to the default level when no level is set" do
+    Fontist.context.local_delete(:"setting.ui_level")
+
+    expected = Fontist.ui.env_level || Fontist.ui.default_level
+    expect(Fontist.ui.level).to eq(expected)
+  end
+
   context "warn level" do
     around do |example|
       Fontist.ui.level = :warn

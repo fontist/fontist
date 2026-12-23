@@ -103,8 +103,9 @@ module Fontist
     end
 
     # A module-level setting: the per-Ractor override when set, else the
-    # published value in a worker, else +default+ (a Proc is called).
-    def setting(key, default = nil)
+    # published value in a worker, else +default+ — a Proc argument or a
+    # block — called for the value.
+    def setting(key, default = nil, &block)
       local = local_get(:"setting.#{key}")
       return local unless local.nil?
 
@@ -112,7 +113,8 @@ module Fontist
         return global.settings[key]
       end
 
-      default.is_a?(Proc) ? default.call : default
+      fallback = block || default
+      fallback.is_a?(Proc) ? fallback.call : fallback
     end
 
     def set_setting(key, value)
