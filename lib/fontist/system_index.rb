@@ -742,7 +742,7 @@ verbose:, stats:)
     def scan_rows_by_path(paths)
       return {} if paths.empty?
 
-      Fontisan.scan(paths).group_by { |row| row["path"] }
+      Fontisan.scan(paths).group_by(&:path)
     end
 
     def entries_for_miss(path, rows, stats)
@@ -758,13 +758,13 @@ verbose:, stats:)
     end
 
     def build_entries_from_rows(path, rows)
-      if rows.first["is_collection"]
+      if rows.first.collection?
         ScanRowFonts.warn_collection_extension(path)
         rows.map do |row|
           parse_font(ScanRowFonts.collection_face(row), path,
                      format: ScanRowFonts.format_for(path),
                      variable_font: false,
-                     collection_index: row["collection_index"])
+                     collection_index: row.collection_index)
         end
       else
         ScanRowFonts.warn_file_extension(path, rows.first)

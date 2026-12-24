@@ -505,7 +505,7 @@ module ScanPathPerformance
     Fontisan.define_singleton_method(:scan) do |batch|
       rows = original.call(batch)
       ScanPathPerformance.validate_workload_engine(expected_engine)
-      calls << [batch, rows.map { |row| row.fetch("path") }.uniq]
+      calls << [batch, rows.map(&:path).uniq]
       rows
     end
     yield

@@ -185,7 +185,7 @@ module Fontist
     # One scan for all paths; nil marks a file the scan could not read.
     def scan_results(paths)
       started = Time.now
-      rows = Fontisan.scan(paths).group_by { |row| row["path"] }
+      rows = Fontisan.scan(paths).group_by(&:path)
       share = ((Time.now - started) / paths.size).round(4)
 
       paths.to_h do |path|
@@ -213,12 +213,12 @@ module Fontist
     # A passing result when the scan row for +path+ read cleanly, else nil.
     def result_from_rows(path, rows, time_taken)
       row = rows&.first
-      return unless row && row["names"] && row["errors"]["font_file"].nil?
+      names = row&.names
+      return unless row && names && row.errors.font_file.nil?
 
-      names = row["names"]
       FontValidationResult.new(
         path: path, valid: true, time_taken: time_taken,
-        family_name: names["family_name"], full_name: names["full_name"],
+        family_name: names.family_name, full_name: names.full_name,
         file_size: safe_stat { File.size(path) },
         file_mtime: safe_stat { File.mtime(path).to_i }
       )

@@ -20,7 +20,7 @@ module Fontist
       def usable?(rows)
         return false if rows.nil? || rows.empty?
 
-        if rows.first["is_collection"]
+        if rows.first.collection?
           collection_usable?(rows)
         else
           single_usable?(rows)
@@ -29,18 +29,20 @@ module Fontist
 
       def file_font(row, path)
         report_validation(row)
-        info = symbolize(row["names"] || {})
+        info = names_attributes(row.names)
         add_variable_metadata(info, row)
         info[:format] = format_for(path)
         FontFile.new(info)
       end
 
       def add_variable_metadata(info, row)
-        if row["has_fvar"] && info[:family_name]
+        if row.fvar? && info[:family_name]
           info[:variable_instances] =
-            row["variable_instances"].map { |i| symbolize(i) }
+            row.variable_instances.map do |instance|
+              variable_instance_attributes(instance)
+            end
         end
-        info[:variable] = row.key?("has_fvar") ? !!row["has_fvar"] : nil
+        info[:variable] = row.fvar?
       end
 
       def format_for(path)
@@ -50,11 +52,11 @@ module Fontist
       end
 
       def collection_face(row)
-        FontFile.new(symbolize(row["english_names"] || {}))
+        FontFile.new(names_attributes(row.english_names))
       end
 
       def warn_file_extension(path, row)
-        FontFile.check_extension_warning(path, row["is_collection"])
+        FontFile.check_extension_warning(path, row.collection?)
       end
 
       def warn_collection_extension(path)
@@ -64,33 +66,50 @@ module Fontist
       private
 
       def collection_usable?(rows)
-        COLLECTION_FORMATS.include?(rows.first["format"]) &&
+        COLLECTION_FORMATS.include?(rows.first.format) &&
           rows.all? { |row| collection_row_ok?(row) }
       end
 
       def single_usable?(rows)
         row = rows.first
-        rows.size == 1 && SINGLE_FORMATS.include?(row["format"]) &&
-          row["errors"]["font_file"].nil? && !row["names"].nil?
+        rows.size == 1 && SINGLE_FORMATS.include?(row.format) &&
+          row.errors.font_file.nil? && !row.names.nil?
       end
 
-      def symbolize(hash)
-        hash.transform_keys(&:to_sym)
+      def names_attributes(names)
+        return {} unless names
+
+        {
+          family_name: names.family_name,
+          full_name: names.full_name,
+          subfamily_name: names.subfamily_name,
+          preferred_family: names.preferred_family,
+          preferred_subfamily: names.preferred_subfamily,
+          postscript_name: names.postscript_name,
+        }
+      end
+
+      def variable_instance_attributes(instance)
+        {
+          family: instance.family,
+          style: instance.style,
+          full_name: instance.full_name,
+        }
       end
 
       def collection_row_ok?(row)
-        row["is_collection"] && row["num_faces"].to_i.positive? &&
-          row["errors"]["collection_file"].nil? &&
-          row["errors"]["collection_member"].nil?
+        row.collection? && row.num_faces.to_i.positive? &&
+          row.errors.collection_file.nil? &&
+          row.errors.collection_member.nil?
       end
 
       def report_validation(row)
-        validation = row["validation"]
-        return if validation.nil? || validation["valid"]
+        validation = row.validation
+        return if validation.nil? || validation.valid?
 
-        name = File.basename(row["path"])
+        name = File.basename(row.path)
         Fontist.ui.debug(
-          "Font validation issues for #{name}: #{validation['error_summary']}",
+          "Font validation issues for #{name}: #{validation.error_summary}",
         )
       end
     end

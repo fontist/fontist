@@ -34,12 +34,12 @@ Gem::Specification.new do |spec|
 
   spec.add_dependency "down", "~> 5.0"
   spec.add_dependency "omnizip", "~> 0.4", ">= 0.4.33"
-  spec.add_dependency "fontisan", "~> 0.4", ">= 0.4.48"
+  spec.add_dependency "fontisan", "~> 0.4", ">= 0.4.62"
   spec.add_dependency "fuzzy_match", "~> 2.1"
   spec.add_dependency "git", "~> 6.0"
-  spec.add_dependency "lutaml", "~> 0.12.0"
+  spec.add_dependency "lutaml", "~> 0.12.44"
   spec.add_dependency "marcel", "~> 2.1.0"
-  spec.add_dependency "moxml", "~> 0.6"
+  spec.add_dependency "moxml", "~> 0.6.67"
   # rb_sys/mkmf at source-gem install time (see ext/fontist_native).
   spec.add_dependency "rb_sys", "~> 0.9.130"
   spec.add_dependency "octokit", "~> 10.0"
