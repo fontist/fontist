@@ -10,14 +10,15 @@ module Fontist
       class FontDetector
         # Font format to extension mapping
         # Only used when file extension is not a recognized platform-specific format
-        FONT_EXTENSIONS = {
-          "truetype" => "ttf",
-          "cff" => "otf",
-        }.freeze
+        FONT_EXTENSIONS = Fontist::RactorSupport.deep_freeze(
+          { "truetype" => "ttf", "cff" => "otf" },
+        )
 
         # Platform-specific font extensions that should be preserved as-is
         # These are valid font containers that don't need conversion
-        PLATFORM_SPECIFIC_EXTENSIONS = %w[dfont otc].freeze
+        PLATFORM_SPECIFIC_EXTENSIONS = Fontist::RactorSupport.deep_freeze(
+          %w[dfont otc],
+        )
 
         class << self
           def detect(path, error_collector: nil)

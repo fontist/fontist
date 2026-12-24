@@ -24,6 +24,7 @@ module Fontist
       end
 
       def call
+        Fontist::RactorSupport.assert_main_ractor!("Fontist SIL import")
         start_time = Time.now
 
         # Display header with import cache

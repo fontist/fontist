@@ -2,11 +2,13 @@ require "digest"
 
 module Fontist
   module PathScanning
-    FONT_EXTENSIONS = [
-      ".ttf", ".TTF", ".ttc", ".TTC",
-      ".otf", ".OTF", ".otc", ".OTC",
-      ".woff", ".woff2", ".WOFF", ".WOFF2"
-    ].freeze
+    FONT_EXTENSIONS = RactorSupport.deep_freeze(
+      [
+        ".ttf", ".TTF", ".ttc", ".TTC",
+        ".otf", ".OTF", ".otc", ".OTC",
+        ".woff", ".woff2", ".WOFF", ".WOFF2"
+      ],
+    )
 
     class << self
       # More efficient than glob for just listing fonts in a directory

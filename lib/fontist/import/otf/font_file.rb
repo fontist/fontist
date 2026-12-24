@@ -7,9 +7,9 @@ module Fontist
                               version description copyright font
                               source_font].freeze
 
-        COLLECTION_ATTRIBUTES = STYLE_ATTRIBUTES.reject do |a|
-          %i[font source_font].include?(a)
-        end
+        COLLECTION_ATTRIBUTES = Fontist::RactorSupport.deep_freeze(
+          STYLE_ATTRIBUTES.reject { |a| %i[font source_font].include?(a) },
+        )
 
         attr_reader :path
 

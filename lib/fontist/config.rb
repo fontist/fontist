@@ -51,10 +51,12 @@ module Fontist
       end
 
       def set(key, value)
+        Fontist::RactorSupport.assert_main_ractor!("Fontist config write")
         instance.set(key, value)
       end
 
       def delete(key)
+        Fontist::RactorSupport.assert_main_ractor!("Fontist config write")
         instance.delete(key)
       end
 
@@ -85,6 +87,7 @@ module Fontist
       #
       # @param location [String, Symbol] "fontist", "user", "system", or symbols
       def set_fonts_install_location(location)
+        Fontist::RactorSupport.assert_main_ractor!("Fontist config write")
         normalized = normalize_location_value(location)
         instance.set(:fonts_install_location, normalized)
       end

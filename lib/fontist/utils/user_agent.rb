@@ -3,7 +3,7 @@
 module Fontist
   module Utils
     module UserAgent
-      PROFILES = [
+      PROFILES = Fontist::RactorSupport.deep_freeze([
         {
           user_agent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) " \
                       "AppleWebKit/537.36 (KHTML, like Gecko) " \
@@ -39,7 +39,7 @@ module Fontist
           platform: '"Windows"',
           chrome_version: "132",
         },
-      ].freeze
+      ].freeze)
 
       ACCEPT = "text/html,application/xhtml+xml,application/xml;q=0.9," \
                "image/avif,image/webp,image/apng,*/*;q=0.8," \

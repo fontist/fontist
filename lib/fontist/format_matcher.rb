@@ -11,9 +11,9 @@ module Fontist
   # For transcoding, delegates to Fontisan library.
   class FormatMatcher
     # All supported formats
-    DESKTOP_FORMATS = %w[ttf otf ttc otc dfont].freeze
-    WEB_FORMATS = %w[woff woff2].freeze
-    ALL_FORMATS = (DESKTOP_FORMATS + WEB_FORMATS).freeze
+    DESKTOP_FORMATS = RactorSupport.deep_freeze(%w[ttf otf ttc otc dfont])
+    WEB_FORMATS = RactorSupport.deep_freeze(%w[woff woff2])
+    ALL_FORMATS = RactorSupport.deep_freeze(DESKTOP_FORMATS + WEB_FORMATS)
 
     def initialize(format_spec)
       @spec = format_spec || FormatSpec.new

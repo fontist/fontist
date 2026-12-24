@@ -63,15 +63,18 @@ module Fontist
         end
 
         def rebuild
+          Fontist::RactorSupport.assert_main_ractor!("Font index rebuild")
           # puts "Rebuilding index..."
           new.build
         end
 
         def rebuild_with_formulas(formulas)
+          Fontist::RactorSupport.assert_main_ractor!("Font index rebuild")
           new.build_with_formulas(formulas)
         end
 
         def reset_cache
+          Fontist::RactorSupport.assert_main_ractor!("Font index reset")
           # Drop the memoized parsed instance along with the index file,
           # to force a fresh parse on next access
           Fontist::FromFileCache.clear

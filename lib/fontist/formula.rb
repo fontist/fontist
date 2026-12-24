@@ -14,10 +14,12 @@ module Fontist
   # For v4 formulas, use the migration script to convert to v5 format.
   #
   class Formula < Lutaml::Model::Serializable
-    NAMESPACES = {
-      "sil" => "SIL",
-      "macos" => "macOS",
-    }.freeze
+    NAMESPACES = RactorSupport.deep_freeze(
+      {
+        "sil" => "SIL",
+        "macos" => "macOS",
+      },
+    )
 
     # v5 schema version for multi-format support
     # No default to avoid serialization of v4 formulas

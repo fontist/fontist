@@ -30,6 +30,7 @@ module Fontist
       #
       # @return [Hash] results with counts of migrated, skipped, failed
       def migrate_all
+        Fontist::RactorSupport.assert_main_ractor!("v5 formula migration")
         results = { migrated: 0, skipped: 0, failed: 0, errors: [] }
 
         files = formula_files
@@ -58,6 +59,7 @@ module Fontist
       # @param path [String] path to formula file
       # @return [Symbol] :migrated or :skipped
       def migrate_file(path)
+        Fontist::RactorSupport.assert_main_ractor!("v5 formula migration")
         formula_data = load_yaml_without_aliases(path)
         already_v5 = formula_data["schema_version"] == 5
 

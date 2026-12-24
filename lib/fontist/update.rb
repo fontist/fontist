@@ -9,17 +9,22 @@ module Fontist
     end
 
     def call
-      main_changed = update_main_repo
-      private_changed = update_private_repos
-    ensure
-      # The index is a projection of the corpus: a pull that brought no
-      # changes leaves it valid, and a failed pull leaves the corpus
-      # untouched. Rebuilding costs a full pass over every formula, so
-      # it only runs when some repo actually moved — or when no index
-      # exists yet (a fresh clone never had one; lookups self-heal by
-      # rebuilding on demand, but an explicit update should leave one
-      # behind).
-      rebuild_index if main_changed || private_changed || index_missing?
+      Fontist::RactorSupport.assert_main_ractor!("Fontist formulas update")
+      main_changed = nil
+      private_changed = nil
+      begin
+        main_changed = update_main_repo
+        private_changed = update_private_repos
+      ensure
+        # The index is a projection of the corpus: a pull that brought no
+        # changes leaves it valid, and a failed pull leaves the corpus
+        # untouched. Rebuilding costs a full pass over every formula, so
+        # it only runs when some repo actually moved — or when no index
+        # exists yet (a fresh clone never had one; lookups self-heal by
+        # rebuilding on demand, but an explicit update should leave one
+        # behind).
+        rebuild_index if main_changed || private_changed || index_missing?
+      end
     end
 
     private

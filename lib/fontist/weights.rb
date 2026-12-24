@@ -24,31 +24,33 @@ module Fontist
     # words of a style name; "italic"/"oblique" carry no weight and are
     # skipped. Names outside this table ("Book", "Text", vendor inventions)
     # have no canonical number by definition.
-    CANONICAL = {
-      "thin" => 100,
-      "hairline" => 100,
-      "extra light" => 200,
-      "extralight" => 200,
-      "ultra light" => 200,
-      "ultralight" => 200,
-      "light" => 300,
-      "regular" => 400,
-      "normal" => 400,
-      "medium" => 500,
-      "semi bold" => 600,
-      "semibold" => 600,
-      "demi bold" => 600,
-      "demibold" => 600,
-      "bold" => 700,
-      "extra bold" => 800,
-      "extrabold" => 800,
-      "ultra bold" => 800,
-      "ultrabold" => 800,
-      "black" => 900,
-      "heavy" => 900,
-    }.freeze
+    CANONICAL = RactorSupport.deep_freeze(
+      {
+        "thin" => 100,
+        "hairline" => 100,
+        "extra light" => 200,
+        "extralight" => 200,
+        "ultra light" => 200,
+        "ultralight" => 200,
+        "light" => 300,
+        "regular" => 400,
+        "normal" => 400,
+        "medium" => 500,
+        "semi bold" => 600,
+        "semibold" => 600,
+        "demi bold" => 600,
+        "demibold" => 600,
+        "bold" => 700,
+        "extra bold" => 800,
+        "extrabold" => 800,
+        "ultra bold" => 800,
+        "ultrabold" => 800,
+        "black" => 900,
+        "heavy" => 900,
+      },
+    )
 
-    NON_WEIGHT_TOKENS = %w[italic oblique].freeze
+    NON_WEIGHT_TOKENS = RactorSupport.deep_freeze(%w[italic oblique])
 
     # Whether a family-name suffix names a weight and nothing else
     # ("Light", "SemiBold Italic" → true; "Condensed Light" → false). The

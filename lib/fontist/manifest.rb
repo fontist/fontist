@@ -253,10 +253,12 @@ module Fontist
     #     format: woff2
     #
     # The plain form `Roboto: [Regular, Bold]` stays valid.
-    FONT_OPTIONS = %w[format variable_axes prefer_variable variable
-                      all_variants transcode_path
-                      keep_original collection_index subset_unicodes
-                      subset_text fallback_to_original instance weights].freeze
+    FONT_OPTIONS = RactorSupport.deep_freeze(
+      %w[format variable_axes prefer_variable variable
+         all_variants transcode_path
+         keep_original collection_index subset_unicodes
+         subset_text fallback_to_original instance weights],
+    )
 
     def self.from_yaml(content, options = {})
       data = YAML.safe_load(content)

@@ -4,13 +4,15 @@ module Fontist
   module FontOperations
     # Converts a font file to another format via Fontisan.
     module Convert
-      TARGETS = %w[ttf otf woff woff2].freeze
-      MAGIC = {
-        "ttf" => ["\x00\x01\x00\x00".b, "true".b],
-        "otf" => ["OTTO".b],
-        "woff" => ["wOFF".b],
-        "woff2" => ["wOF2".b],
-      }.freeze
+      TARGETS = RactorSupport.deep_freeze(%w[ttf otf woff woff2])
+      MAGIC = RactorSupport.deep_freeze(
+        {
+          "ttf" => ["\x00\x01\x00\x00".b, "true".b],
+          "otf" => ["OTTO".b],
+          "woff" => ["wOFF".b],
+          "woff2" => ["wOF2".b],
+        },
+      )
 
       module_function
 

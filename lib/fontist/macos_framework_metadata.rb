@@ -6,50 +6,52 @@ module Fontist
   # This class centralizes framework-specific information that was previously
   # stored in individual formulas, enabling proper separation of concerns.
   class MacosFrameworkMetadata
-    METADATA = {
-      3 => {
-        "min_macos_version" => "10.12",
-        "max_macos_version" => "10.12",
-        "asset_path" => "/System/Library/Assets",
-        "parser_class" => "Fontist::Macos::Catalog::Font3Parser",
-        "description" => "Font3 framework (macOS Sierra)",
+    METADATA = Fontist::RactorSupport.deep_freeze(
+      {
+        3 => {
+          "min_macos_version" => "10.12",
+          "max_macos_version" => "10.12",
+          "asset_path" => "/System/Library/Assets",
+          "parser_class" => "Fontist::Macos::Catalog::Font3Parser",
+          "description" => "Font3 framework (macOS Sierra)",
+        },
+        4 => {
+          "min_macos_version" => "10.13",
+          "max_macos_version" => "10.13",
+          "asset_path" => "/System/Library/Assets",
+          "parser_class" => "Fontist::Macos::Catalog::Font4Parser",
+          "description" => "Font4 framework (macOS High Sierra)",
+        },
+        5 => {
+          "min_macos_version" => "10.14",
+          "max_macos_version" => "10.15",
+          "asset_path" => "/System/Library/AssetsV2",
+          "parser_class" => "Fontist::Macos::Catalog::Font5Parser",
+          "description" => "Font5 framework (macOS Mojave, Catalina)",
+        },
+        6 => {
+          "min_macos_version" => "10.15",
+          "max_macos_version" => "11.99",
+          "asset_path" => "/System/Library/AssetsV2",
+          "parser_class" => "Fontist::Macos::Catalog::Font6Parser",
+          "description" => "Font6 framework (macOS Catalina, Big Sur)",
+        },
+        7 => {
+          "min_macos_version" => "12.0",
+          "max_macos_version" => "15.99",
+          "asset_path" => "/System/Library/AssetsV2",
+          "parser_class" => "Fontist::Macos::Catalog::Font7Parser",
+          "description" => "Font7 framework (macOS Monterey, Ventura, Sonoma, Sequoia)",
+        },
+        8 => {
+          "min_macos_version" => "26.0",
+          "max_macos_version" => nil,
+          "asset_path" => "/System/Library/AssetsV2",
+          "parser_class" => "Fontist::Macos::Catalog::Font8Parser",
+          "description" => "Font8 framework (macOS Tahoe+)",
+        },
       },
-      4 => {
-        "min_macos_version" => "10.13",
-        "max_macos_version" => "10.13",
-        "asset_path" => "/System/Library/Assets",
-        "parser_class" => "Fontist::Macos::Catalog::Font4Parser",
-        "description" => "Font4 framework (macOS High Sierra)",
-      },
-      5 => {
-        "min_macos_version" => "10.14",
-        "max_macos_version" => "10.15",
-        "asset_path" => "/System/Library/AssetsV2",
-        "parser_class" => "Fontist::Macos::Catalog::Font5Parser",
-        "description" => "Font5 framework (macOS Mojave, Catalina)",
-      },
-      6 => {
-        "min_macos_version" => "10.15",
-        "max_macos_version" => "11.99",
-        "asset_path" => "/System/Library/AssetsV2",
-        "parser_class" => "Fontist::Macos::Catalog::Font6Parser",
-        "description" => "Font6 framework (macOS Catalina, Big Sur)",
-      },
-      7 => {
-        "min_macos_version" => "12.0",
-        "max_macos_version" => "15.99",
-        "asset_path" => "/System/Library/AssetsV2",
-        "parser_class" => "Fontist::Macos::Catalog::Font7Parser",
-        "description" => "Font7 framework (macOS Monterey, Ventura, Sonoma, Sequoia)",
-      },
-      8 => {
-        "min_macos_version" => "26.0",
-        "max_macos_version" => nil,
-        "asset_path" => "/System/Library/AssetsV2",
-        "parser_class" => "Fontist::Macos::Catalog::Font8Parser",
-        "description" => "Font8 framework (macOS Tahoe+)",
-      },
-    }.freeze
+    )
 
     class << self
       # Returns the framework metadata

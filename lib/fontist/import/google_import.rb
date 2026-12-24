@@ -24,7 +24,9 @@ module Fontist
     #   # New way (recommended)
     #   GoogleImporter.new(max_count: 10).import
     class GoogleImport
-      REPO_PATH = Fontist.fontist_path.join("google", "fonts")
+      REPO_PATH = Fontist::RactorSupport.shareable(
+        Fontist.fontist_path.join("google", "fonts"),
+      )
       REPO_URL = "https://github.com/google/fonts.git".freeze
 
       # @deprecated Use {GoogleImporter#new} instead
@@ -36,6 +38,7 @@ module Fontist
 
       # @deprecated Use {GoogleImporter#import} instead
       def call
+        Fontist::RactorSupport.assert_main_ractor!("Fontist Google import")
         warn_deprecation
 
         # For backward compatibility, delegate to new GoogleImporter

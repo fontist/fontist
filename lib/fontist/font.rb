@@ -43,6 +43,7 @@ module Fontist
     end
 
     def self.install(name, options = {})
+      Fontist::RactorSupport.assert_main_ractor!("Fontist font installation")
       new(options.merge(name: name)).install
     end
 
@@ -61,6 +62,7 @@ module Fontist
     end
 
     def self.uninstall(name)
+      Fontist::RactorSupport.assert_main_ractor!("Fontist font installation")
       new(name: name).uninstall
     end
 
@@ -78,6 +80,7 @@ module Fontist
     end
 
     def install
+      Fontist::RactorSupport.assert_main_ractor!("Fontist font installation")
       return install_formula if @by_formula
 
       (find_installable_font unless @force || weight_missing_locally?) ||
@@ -85,6 +88,7 @@ module Fontist
     end
 
     def uninstall
+      Fontist::RactorSupport.assert_main_ractor!("Fontist font installation")
       uninstall_font || downloadable_font || manual_font ||
         raise_non_supported_font
     end

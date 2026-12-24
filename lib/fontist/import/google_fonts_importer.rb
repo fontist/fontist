@@ -28,6 +28,7 @@ module Fontist
       end
 
       def import
+        Fontist::RactorSupport.assert_main_ractor!("Google Fonts import")
         start_time = Time.now
 
         # Display header with import cache

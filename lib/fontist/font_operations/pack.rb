@@ -4,7 +4,7 @@ module Fontist
   module FontOperations
     # Bundles several font files into one TTC/OTC (or dfont) collection.
     module Pack
-      FORMATS = %w[ttc otc dfont].freeze
+      FORMATS = RactorSupport.deep_freeze(%w[ttc otc dfont])
 
       module_function
 

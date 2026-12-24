@@ -2,6 +2,7 @@ module Fontist
   module Import
     class ConvertFormulas
       def call
+        Fontist::RactorSupport.assert_main_ractor!("Fontist formula conversion")
         find_formulas.each do |formula|
           convert_to_yaml(formula)
         end

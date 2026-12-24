@@ -30,6 +30,7 @@ module Fontist
       end
 
       def save
+        Fontist::RactorSupport.assert_main_ractor!("Fontist formula write")
         path = path_from_name
 
         # Honor keep_existing option - don't overwrite if file exists and keep_existing is true
