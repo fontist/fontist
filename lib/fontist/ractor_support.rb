@@ -344,16 +344,20 @@ module Lutaml
       end
 
       module ClassMethods
-        # Publish a shareable mapping snapshot per model class; a worker
-        # rebuilds a fresh mapping from it.
+        # Refresh Lutaml's own shareable mapping snapshot after the XML
+        # mapping DSL runs. Lutaml publishes it at attribute-definition
+        # time, before a class's `xml do` block. Its snapshot is built from
+        # detached Marshal blobs, so it never freezes the live mapping; a
+        # deep_dup copy would (the Sequence keys of
+        # sequence_importable_mappings and options[:sequence] keep the live
+        # mapping reachable), breaking later deferred imports such as
+        # omml's ensure_mappings_imported!.
         def fontist_publish_ractor_mappings!
           return unless defined?(Ractor) && Ractor.respond_to?(:make_shareable)
           return if Fontist::RactorSupport.non_main_ractor?
+          return unless respond_to?(:publish_ractor_mappings!)
 
-          snapshot = Fontist::RactorSupport.shareable(
-            Utils.deep_dup(@mappings || {}),
-          )
-          @fontist_ractor_mappings = snapshot if Ractor.shareable?(snapshot)
+          publish_ractor_mappings!
         rescue StandardError
           nil
         end
@@ -364,8 +368,7 @@ module Lutaml
           cache = (Ractor.current[:__fontist_ractor_mappings__] ||= {})
           return cache[self] if cache.key?(self)
 
-          snapshot = @fontist_ractor_mappings
-          cache[self] = snapshot ? Utils.deep_dup(snapshot) : {}
+          cache[self] = defined?(super) ? super : {}
         end
       end
 
