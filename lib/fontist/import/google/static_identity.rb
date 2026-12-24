@@ -15,17 +15,19 @@ module Fontist
       # built weight too: Work Sans ExtraLight (OS/2 250, variant 200)
       # disagrees on both counts that matter and stays as served.
       class StaticIdentity
-        WEIGHT_LABELS = {
-          100 => "Thin",
-          200 => "ExtraLight",
-          300 => "Light",
-          400 => "Regular",
-          500 => "Medium",
-          600 => "SemiBold",
-          700 => "Bold",
-          800 => "ExtraBold",
-          900 => "Black",
-        }.freeze
+        WEIGHT_LABELS = Fontist::RactorSupport.deep_freeze(
+          {
+            100 => "Thin",
+            200 => "ExtraLight",
+            300 => "Light",
+            400 => "Regular",
+            500 => "Medium",
+            600 => "SemiBold",
+            700 => "Bold",
+            800 => "ExtraBold",
+            900 => "Black",
+          },
+        )
 
         # { weight:, italic: }, or nil for a variant the API does not
         # spell that way ("100italic", "regular", "italic", "700").

@@ -55,7 +55,9 @@ module Fontist
 
     class InvalidOptionError < Error; end
 
-    DISPLAYS = %w[auto block swap fallback optional].freeze
+    DISPLAYS = Fontist::RactorSupport.deep_freeze(
+      %w[auto block swap fallback optional],
+    )
     GOOGLE_CSS2 = "https://fonts.googleapis.com/css2".freeze
 
     class << self

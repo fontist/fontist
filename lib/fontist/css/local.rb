@@ -4,12 +4,14 @@ module Fontist
     # fontist: one copied file per style plus fonts.css with one @font-face
     # per style. No downloads, installs or format conversion happen here.
     class Local
-      CSS_FORMATS = {
-        "woff2" => "woff2",
-        "woff" => "woff",
-        "ttf" => "truetype",
-        "otf" => "opentype",
-      }.freeze
+      CSS_FORMATS = Fontist::RactorSupport.deep_freeze(
+        {
+          "woff2" => "woff2",
+          "woff" => "woff",
+          "ttf" => "truetype",
+          "otf" => "opentype",
+        },
+      )
 
       def initialize(family, output_dir:, url_prefix: nil, styles: nil,
                      font_format: nil)
