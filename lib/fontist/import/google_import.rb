@@ -36,6 +36,7 @@ module Fontist
 
       # @deprecated Use {GoogleImporter#import} instead
       def call
+        Fontist::RactorSupport.assert_main_ractor!("Fontist Google import")
         warn_deprecation
 
         # For backward compatibility, delegate to new GoogleImporter

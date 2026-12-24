@@ -29,6 +29,7 @@ module Fontist
       end
 
       def upgrade_all
+        Fontist::RactorSupport.assert_main_ractor!("Fontist formula upgrade")
         results = { upgraded: 0, skipped: 0, failed: 0, errors: [] }
 
         files = formula_files
@@ -48,6 +49,7 @@ module Fontist
       end
 
       def upgrade_formula(path)
+        Fontist::RactorSupport.assert_main_ractor!("Fontist formula upgrade")
         # Load formula
         formula_data = YAML.load_file(path)
 

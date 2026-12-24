@@ -67,6 +67,7 @@ module Fontist
   class Repo
     class << self
       def setup(name, url)
+        Fontist::RactorSupport.assert_main_ractor!("Fontist repo setup")
         ensure_private_formulas_path_exists
         path = repo_path(name)
 
@@ -116,6 +117,7 @@ module Fontist
       end
 
       def update(name, rebuild: true)
+        Fontist::RactorSupport.assert_main_ractor!("Fontist repo update")
         path = repo_path(name)
         unless Dir.exist?(path)
           raise(Errors::RepoNotFoundError, "No such repo '#{name}'.")
@@ -139,6 +141,7 @@ module Fontist
       end
 
       def remove(name)
+        Fontist::RactorSupport.assert_main_ractor!("Fontist repo removal")
         path = repo_path(name)
         unless Dir.exist?(path)
           raise(Errors::RepoNotFoundError, "No such repo '#{name}'.")

@@ -25,6 +25,7 @@ force: false, verbose: false, import_cache: nil, schema_version: 4)
       end
 
       def call
+        Fontist::RactorSupport.assert_main_ractor!("Fontist macOS import")
         print_header
 
         assets = filter_assets(@parser.assets)

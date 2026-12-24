@@ -223,7 +223,8 @@ RSpec.describe "Ractor state" do
   end
 
   it "refuses main-only mutations in a non-main Ractor" do
-    %i[config update fontconfig cache font_install].each do |name|
+    %i[config update fontconfig cache font_install repo_setup repo_update
+       repo_remove import_convert index_add].each do |name|
       ractor = Ractor.new(name) do |operation|
         case operation
         when :config then Fontist::Config.set(:preferred_family, true)
@@ -231,6 +232,11 @@ RSpec.describe "Ractor state" do
         when :fontconfig then Fontist::Fontconfig.update
         when :cache then Fontist::Cache::Manager.set("probe", 1)
         when :font_install then Fontist::Font.install("Euphemia UCAS")
+        when :repo_setup then Fontist::Repo.setup("probe", "https://example.com/repo.git")
+        when :repo_update then Fontist::Repo.update("probe")
+        when :repo_remove then Fontist::Repo.remove("probe")
+        when :import_convert then Fontist::Import::ConvertFormulas.new.call
+        when :index_add then Fontist::Indexes::FontistIndex.new.add_font("probe.ttf")
         end
         nil
       rescue StandardError => e

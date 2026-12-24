@@ -7,6 +7,7 @@ module Fontist
       end
 
       def call
+        Fontist::RactorSupport.assert_main_ractor!("Fontist formula creation")
         builder.save
       end
 

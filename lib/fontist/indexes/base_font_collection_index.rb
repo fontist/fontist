@@ -105,6 +105,8 @@ module Fontist
       # @param path [String] Full path to installed font file
       # @return [void]
       def add_font(_path)
+        Fontist::RactorSupport.assert_main_ractor!("Font index update")
+
         # The font lands in a directory covered by font_paths, so any
         # memoized scan must be invalidated before the forced rebuild,
         # or the rebuild would miss the new font
@@ -124,6 +126,7 @@ module Fontist
       # @param path [String] Full path to font file to remove
       # @return [void]
       def remove_font(path)
+        Fontist::RactorSupport.assert_main_ractor!("Font index update")
         reset_scan_cache
         return if collection.fonts.nil?
 
@@ -139,6 +142,8 @@ module Fontist
       # @param verbose [Boolean] Show detailed progress information
       # @return [void]
       def rebuild(verbose: false)
+        Fontist::RactorSupport.assert_main_ractor!("Font index rebuild")
+
         # A rebuild is an explicit request for a fresh scan, so any
         # memoized font_paths must be dropped first
         reset_scan_cache
