@@ -345,15 +345,23 @@ module Lutaml
 
       module ClassMethods
         # Publish a shareable mapping snapshot per model class; a worker
-        # rebuilds a fresh mapping from it.
+        # rebuilds a fresh mapping from it. The snapshot is a Marshal blob:
+        # Utils.deep_dup keeps live Mapping/Sequence references (an
+        # attribute's options[:sequence] is left as-is), and making that
+        # shareable would freeze the live mapping of every model class
+        # defined after fontist — breaking later deferred imports (e.g.
+        # omml's ensure_mappings_imported! from a frozen mapping).
         def fontist_publish_ractor_mappings!
           return unless defined?(Ractor) && Ractor.respond_to?(:make_shareable)
           return if Fontist::RactorSupport.non_main_ractor?
 
-          snapshot = Fontist::RactorSupport.shareable(
-            Utils.deep_dup(@mappings || {}),
-          )
-          @fontist_ractor_mappings = snapshot if Ractor.shareable?(snapshot)
+          snapshot = {}
+          (@mappings || {}).each do |format, mapping|
+            snapshot[format] = Marshal.dump(mapping).freeze
+          rescue StandardError
+            next
+          end
+          @fontist_ractor_mappings = Ractor.make_shareable(snapshot.freeze)
         rescue StandardError
           nil
         end
@@ -365,7 +373,14 @@ module Lutaml
           return cache[self] if cache.key?(self)
 
           snapshot = @fontist_ractor_mappings
-          cache[self] = snapshot ? Utils.deep_dup(snapshot) : {}
+          cache[self] = if snapshot
+                          snapshot.each_with_object({}) do |(format, blob), hash|
+                            # rubocop:disable-next Security/MarshalLoad
+                            hash[format] = Marshal.load(blob)
+                          end
+                        else
+                          {}
+                        end
         end
       end
 
