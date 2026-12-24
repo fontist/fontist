@@ -201,4 +201,72 @@ RSpec.describe "Ractor state" do
     expect(got[2]).to be(false) # a worker never calls the Rust extension
     expect(Fontist.context.local_get(:probe)).to be_nil
   end
+
+  it "keeps worker-reachable declarations Ractor-shareable" do
+    declarations = [
+      Fontist::FontOperations::Convert::TARGETS,
+      Fontist::FontOperations::Convert::MAGIC,
+      Fontist::FontOperations::Pack::FORMATS,
+      Fontist::Manifest::FONT_OPTIONS,
+      Fontist::ScanRowFonts::SINGLE_FORMATS,
+      Fontist::ScanRowFonts::COLLECTION_FORMATS,
+      Fontist::Weights::CANONICAL,
+      Fontist::Weights::NON_WEIGHT_TOKENS,
+      Fontist::FormatMatcher::DESKTOP_FORMATS,
+      Fontist::FormatMatcher::WEB_FORMATS,
+      Fontist::FormatMatcher::ALL_FORMATS,
+      Fontist::PathScanning::FONT_EXTENSIONS,
+      Fontist::Formula::NAMESPACES,
+    ]
+
+    expect(declarations).to all(satisfy { |value| Ractor.shareable?(value) })
+  end
+
+  it "runs font operations and typed scan rows in a non-main Ractor" do
+    Fontist.publish_ractor_state!
+
+    got = worker do
+      font = Fontist.root_path.join(
+        "spec/fixtures/fonts/Euphemia UCAS Regular 2.6.6.ttf",
+      ).to_s
+      bold = Fontist.root_path.join(
+        "spec/fixtures/fonts/Euphemia UCAS Bold 2.6.6.ttf",
+      ).to_s
+      variable = Fontist.root_path.join(
+        "spec/fixtures/fonts/MonaSansVF/MonaSansMonoVF[wght].ttf",
+      ).to_s
+
+      Dir.mktmpdir("fontist-worker-ops") do |dir|
+        convert_out = File.join(dir, "probe.woff2")
+        Fontist::FontOperations::Convert.call(font, "woff2", convert_out)
+
+        pack_out = File.join(dir, "probe.ttc")
+        Fontist::FontOperations::Pack.call(pack_out, [font, bold])
+
+        instance_out = File.join(dir, "probe-instance.ttf")
+        Fontist::FontOperations::Instance.call(
+          variable, instance_out, coordinates: { "wght" => 400 }
+        )
+
+        manifest = Fontist::Manifest.from_hash(
+          { "Euphemia UCAS" => { "styles" => ["Regular"], "format" => "ttf" } },
+          locations: true,
+        ).to_hash
+
+        [File.size(convert_out).positive?,
+         File.size(pack_out).positive?,
+         File.size(instance_out).positive?,
+         manifest.dig("Euphemia UCAS", "Regular", "paths"),
+         Fontist::Weights.canonical_for("Bold"),
+         Fontisan.scan([font]).first.class.name]
+      end
+    end
+
+    expect(got[0..2]).to eq([true, true, true])
+    expect(got[3]).to include(
+      a_string_ending_with("Euphemia UCAS Regular 2.6.6.ttf"),
+    )
+    expect(got[4]).to eq(700)
+    expect(got[5]).to eq("Fontisan::Reference::ScanRow")
+  end
 end

@@ -13,8 +13,8 @@ module Fontist
   # Only rows that carry no error are usable; anything else is left to the
   # per-file path so its message stays byte-identical.
   module ScanRowFonts
-    SINGLE_FORMATS = %w[ttf otf woff woff2].freeze
-    COLLECTION_FORMATS = %w[ttc otc].freeze
+    SINGLE_FORMATS = RactorSupport.deep_freeze(%w[ttf otf woff woff2])
+    COLLECTION_FORMATS = RactorSupport.deep_freeze(%w[ttc otc])
 
     class << self
       def usable?(rows)

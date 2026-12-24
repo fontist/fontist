@@ -85,6 +85,26 @@ module Fontist
         value
       end
 
+      # Deep-freeze a declaration so it is read-only content in every Ruby
+      # (and therefore Ractor-shareable where Ractor exists).
+      def deep_freeze(value)
+        case value
+        when Hash
+          value.each do |key, item|
+            deep_freeze(key)
+            deep_freeze(item)
+          end
+          value.freeze
+        when Array
+          value.each { |item| deep_freeze(item) }
+          value.freeze
+        when String
+          value.freeze
+        else
+          value
+        end
+      end
+
       # Whether +value+ may cross a Ractor boundary.
       def shareable?(value)
         return true unless defined?(Ractor) && Ractor.respond_to?(:shareable?)
