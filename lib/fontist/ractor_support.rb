@@ -344,24 +344,20 @@ module Lutaml
       end
 
       module ClassMethods
-        # Publish a shareable mapping snapshot per model class; a worker
-        # rebuilds a fresh mapping from it. The snapshot is a Marshal blob:
-        # Utils.deep_dup keeps live Mapping/Sequence references (an
-        # attribute's options[:sequence] is left as-is), and making that
-        # shareable would freeze the live mapping of every model class
-        # defined after fontist — breaking later deferred imports (e.g.
-        # omml's ensure_mappings_imported! from a frozen mapping).
+        # Refresh Lutaml's own shareable mapping snapshot after the XML
+        # mapping DSL runs. Lutaml publishes it at attribute-definition
+        # time, before a class's `xml do` block. Its snapshot is built from
+        # detached Marshal blobs, so it never freezes the live mapping; a
+        # deep_dup copy would (the Sequence keys of
+        # sequence_importable_mappings and options[:sequence] keep the live
+        # mapping reachable), breaking later deferred imports such as
+        # omml's ensure_mappings_imported!.
         def fontist_publish_ractor_mappings!
           return unless defined?(Ractor) && Ractor.respond_to?(:make_shareable)
           return if Fontist::RactorSupport.non_main_ractor?
+          return unless respond_to?(:publish_ractor_mappings!)
 
-          snapshot = {}
-          (@mappings || {}).each do |format, mapping|
-            snapshot[format] = Marshal.dump(mapping).freeze
-          rescue StandardError
-            next
-          end
-          @fontist_ractor_mappings = Ractor.make_shareable(snapshot.freeze)
+          publish_ractor_mappings!
         rescue StandardError
           nil
         end
@@ -372,15 +368,7 @@ module Lutaml
           cache = (Ractor.current[:__fontist_ractor_mappings__] ||= {})
           return cache[self] if cache.key?(self)
 
-          snapshot = @fontist_ractor_mappings
-          cache[self] = if snapshot
-                          snapshot.each_with_object({}) do |(format, blob), hash|
-                            # rubocop:disable-next Security/MarshalLoad
-                            hash[format] = Marshal.load(blob)
-                          end
-                        else
-                          {}
-                        end
+          cache[self] = defined?(super) ? super : {}
         end
       end
 
