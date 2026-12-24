@@ -225,20 +225,19 @@ RSpec.describe "Ractor state" do
   it "refuses main-only mutations in a non-main Ractor" do
     %i[config update fontconfig cache font_install].each do |name|
       ractor = Ractor.new(name) do |operation|
-        begin
-          case operation
-          when :config then Fontist::Config.set(:preferred_family, true)
-          when :update then Fontist::Update.call
-          when :fontconfig then Fontist::Fontconfig.update
-          when :cache then Fontist::Cache::Manager.set("probe", 1)
-          when :font_install then Fontist::Font.install("Euphemia UCAS")
-          end
-          nil
-        rescue Exception => e
-          [e.class.name, e.message]
+        case operation
+        when :config then Fontist::Config.set(:preferred_family, true)
+        when :update then Fontist::Update.call
+        when :fontconfig then Fontist::Fontconfig.update
+        when :cache then Fontist::Cache::Manager.set("probe", 1)
+        when :font_install then Fontist::Font.install("Euphemia UCAS")
         end
+        nil
+      rescue StandardError => e
+        [e.class.name, e.message]
       end
-      error_class, message = ractor.respond_to?(:value) ? ractor.value : ractor.take
+      value = ractor.respond_to?(:value) ? ractor.value : ractor.take
+      error_class, message = value
       expect(error_class).to eq("Fontist::Errors::GeneralError")
       expect(message).to match(/main Ractor/)
     end
