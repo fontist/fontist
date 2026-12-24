@@ -273,7 +273,9 @@ RSpec.describe ScanPathPerformance do
       paths = ["first.ttf", "second.ttf"]
       allow(described_class).to receive(:prepare_scan)
       allow(described_class).to receive(:fixture_paths).and_return(paths)
-      allow(Fontisan).to receive(:scan).and_return([{ "path" => paths.first }])
+      allow(Fontisan).to receive(:scan).and_return(
+        [Fontisan::Reference::ScanRow.new("path" => paths.first)],
+      )
       allow(Fontisan::Engine).to receive(:served_by).with(:scan)
         .and_return(:native, :ruby)
       allow(described_class).to receive(:operation_for) do
@@ -302,7 +304,9 @@ RSpec.describe ScanPathPerformance do
         noise = ticks == 2 ? startup_noise : 0.0
         ticks.odd? ? 0.0 : duration + noise
       end
-      allow(Fontisan).to receive(:scan).and_return([{ "path" => paths.first }])
+      allow(Fontisan).to receive(:scan).and_return(
+        [Fontisan::Reference::ScanRow.new("path" => paths.first)],
+      )
       allow(described_class).to receive(:operation_for) do |_, _, **options|
         operations << options.fetch(:home)
         -> { Fontisan.scan(paths) }
