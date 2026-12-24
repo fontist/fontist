@@ -1,10 +1,12 @@
 module Fontist
   class Fontconfig
     def self.update
+      Fontist::RactorSupport.assert_main_ractor!("Fontconfig update")
       new.update
     end
 
     def self.remove(options = {})
+      Fontist::RactorSupport.assert_main_ractor!("Fontconfig update")
       new(options).remove
     end
 

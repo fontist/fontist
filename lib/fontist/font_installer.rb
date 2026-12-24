@@ -16,6 +16,7 @@ module Fontist
     end
 
     def install(confirmation:)
+      Fontist::RactorSupport.assert_main_ractor!("Fontist font installation")
       raise_platform_error unless platform_compatible?
       raise_fontist_version_error unless supported_version?
       raise_licensing_error unless license_is_accepted?(confirmation)

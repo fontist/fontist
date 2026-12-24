@@ -17,14 +17,17 @@ module Fontist
         end
 
         def set(key, value, ttl: nil, namespace: nil)
+          Fontist::RactorSupport.assert_main_ractor!("Fontist cache write")
           store(namespace).set(key, value, ttl: ttl)
         end
 
         def delete(key, namespace: nil)
+          Fontist::RactorSupport.assert_main_ractor!("Fontist cache write")
           store(namespace).delete(key)
         end
 
         def clear(namespace: nil)
+          Fontist::RactorSupport.assert_main_ractor!("Fontist cache write")
           return clear_all unless namespace
 
           store(namespace).clear

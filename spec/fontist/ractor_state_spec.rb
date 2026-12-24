@@ -222,6 +222,28 @@ RSpec.describe "Ractor state" do
     expect(declarations).to all(satisfy { |value| Ractor.shareable?(value) })
   end
 
+  it "refuses main-only mutations in a non-main Ractor" do
+    %i[config update fontconfig cache font_install].each do |name|
+      ractor = Ractor.new(name) do |operation|
+        begin
+          case operation
+          when :config then Fontist::Config.set(:preferred_family, true)
+          when :update then Fontist::Update.call
+          when :fontconfig then Fontist::Fontconfig.update
+          when :cache then Fontist::Cache::Manager.set("probe", 1)
+          when :font_install then Fontist::Font.install("Euphemia UCAS")
+          end
+          nil
+        rescue Exception => e
+          [e.class.name, e.message]
+        end
+      end
+      error_class, message = ractor.respond_to?(:value) ? ractor.value : ractor.take
+      expect(error_class).to eq("Fontist::Errors::GeneralError")
+      expect(message).to match(/main Ractor/)
+    end
+  end
+
   it "runs font operations and typed scan rows in a non-main Ractor" do
     Fontist.publish_ractor_state!
 
