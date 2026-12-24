@@ -8,7 +8,9 @@ module Fontist
 
       # Font extensions that are recognized during extraction
       # This is displayed to users so they understand what files are being matched
-      SUPPORTED_FONT_EXTENSIONS = %w[ttf otf ttc otc woff woff2 dfont].freeze
+      SUPPORTED_FONT_EXTENSIONS = Fontist::RactorSupport.deep_freeze(
+        %w[ttf otf ttc otc woff woff2 dfont],
+      )
       FONT_EXTENSIONS_PATTERN = /\.(#{SUPPORTED_FONT_EXTENSIONS.join('|')})$/i.freeze
 
       attr_reader :error_collector

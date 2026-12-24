@@ -18,8 +18,12 @@ module Fontist
     # - Detects font formats (ttf, otf, woff2, ttc, otc)
     # - Detects variable font axes from filenames
     class UpgradeFormulas
-      ARCHIVE_EXTENSIONS = %w[zip tar gz tgz bz2 7z rar].freeze
-      FONT_EXTENSIONS = %w[ttf otf woff woff2 ttc otc].freeze
+      ARCHIVE_EXTENSIONS = Fontist::RactorSupport.deep_freeze(
+        %w[zip tar gz tgz bz2 7z rar],
+      )
+      FONT_EXTENSIONS = Fontist::RactorSupport.deep_freeze(
+        %w[ttf otf woff woff2 ttc otc],
+      )
 
       def initialize(formulas_path, options = {})
         @formulas_path = formulas_path

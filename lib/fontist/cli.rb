@@ -26,7 +26,7 @@ module Fontist
     STATUS_FONTIST_VERSION_ERROR = 17
     STATUS_INVALID_CONFIG_ATTRIBUTE = 16
 
-    ERROR_TO_STATUS = {
+    ERROR_TO_STATUS = Fontist::RactorSupport.deep_freeze({
       Fontist::Errors::UnsupportedFontError => [STATUS_NON_SUPPORTED_FONT_ERROR],
       Fontist::Errors::MissingFontError => [STATUS_MISSING_FONT_ERROR],
       Fontist::FontOperations::Error => [STATUS_UNKNOWN_ERROR],
@@ -56,7 +56,7 @@ module Fontist
       Fontist::Errors::FontconfigFileNotFoundError =>
         [STATUS_FONTCONFIG_FILE_NOT_FOUND],
       Fontist::Errors::FontistVersionError => [STATUS_FONTIST_VERSION_ERROR],
-    }.freeze
+    })
 
     def self.exit_on_failure?
       false

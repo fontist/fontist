@@ -221,6 +221,17 @@ RSpec.describe "Ractor state" do
       Fontist::Css::Local::CSS_FORMATS,
       Fontist::Import::Google::StaticIdentity::WEIGHT_LABELS,
       Fontist::Import::GoogleImport::REPO_PATH,
+      Fontist::CLI::ERROR_TO_STATUS,
+      Fontist::Import::Files::FontDetector::FONT_EXTENSIONS,
+      Fontist::Import::Files::FontDetector::PLATFORM_SPECIFIC_EXTENSIONS,
+      Fontist::Import::Otf::FontFile::COLLECTION_ATTRIBUTES,
+      Fontist::Import::RecursiveExtraction::SUPPORTED_FONT_EXTENSIONS,
+      Fontist::Import::UpgradeFormulas::ARCHIVE_EXTENSIONS,
+      Fontist::Import::UpgradeFormulas::FONT_EXTENSIONS,
+      Fontist::Macos::Catalog::CatalogManager::CATALOG_URLS,
+      Fontist::MacosFrameworkMetadata::METADATA,
+      Fontist::Utils::UserAgent::PROFILES,
+      Fontist::WindowsFodMetadata::DATA_PATH,
     ]
 
     expect(declarations).to all(satisfy { |value| Ractor.shareable?(value) })

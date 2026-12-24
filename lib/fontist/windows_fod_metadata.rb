@@ -6,7 +6,9 @@ module Fontist
   # Provides lookup methods to map between FOD capability names and
   # their associated font families/filenames.
   class WindowsFodMetadata
-    DATA_PATH = File.expand_path("import/windows/fod_capabilities.yml", __dir__)
+    DATA_PATH = Fontist::RactorSupport.deep_freeze(
+      File.expand_path("import/windows/fod_capabilities.yml", __dir__),
+    )
 
     class << self
       # Reverse lookup: font family name -> capability name
