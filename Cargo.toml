@@ -1,3 +1,10 @@
 [workspace]
 members = ["ext/fontist_native"]
 resolver = "2"
+
+# rb-sys is pinned to a git rev (abec4877) that includes fixes not yet on
+# crates.io — among them the Ruby 4.1 rb_matchext_struct opaque-list
+# exclusion. The ext manifest's rb-sys requirement tracks the patched
+# crate (0.9.127). Drop the patch when crates.io rb-sys carries it.
+[patch.crates-io]
+rb-sys = { git = "https://github.com/oxidize-rb/rb-sys.git", rev = "abec487794e908039ccefb3744fcb8f464a0b67e" }

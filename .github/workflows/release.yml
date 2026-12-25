@@ -231,6 +231,29 @@ jobs:
         with:
           ruby-version: "3.4"
 
+      # The dock's `bundle install` resolves the runtime dependencies in
+      # fontist.gemspec. parsanol and unibuf publish no Ruby 4.1 platform
+      # gems yet (both cap at < 4.1.dev), so on 4.1 bundler picks their
+      # source gems and compiles them from source inside the dock. The cross
+      # build only needs rake/rake-compiler/rb_sys and the Rakefile's
+      # load-time gems, none of which compile; swap in a build-only Gemfile.
+      # Drop this when those gems ship Ruby 4.1 platform builds.
+      - name: Use the build-only Gemfile for the cross-gem bundle
+        run: |
+          cat > Gemfile <<'GEMFILE'
+          source "https://rubygems.org"
+
+          gem "rake"
+          gem "rake-compiler"
+          gem "rb_sys"
+          gem "rspec"
+          gem "rubocop"
+          gem "rubocop-performance"
+          gem "rubocop-rails"
+          gem "rubocop-rake"
+          GEMFILE
+          rm -f Gemfile.lock
+
       # Ruby 4.1 platform gems: rb_sys 0.9.130 pins rake-compiler-dock 1.12.0,
       # whose cross-rubies map and image have no Ruby 4.1. The rc2 dock image
       # is published in the rbsys/* repositories as
