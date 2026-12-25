@@ -152,7 +152,14 @@ module Fontist
         return if @third_party_shims_applied
 
         require "fontisan"
-        require "fontist/bindata_ractor_shims" if defined?(BinData)
+        # fontisan installs the same BinData shims when it loads BinData.
+        # Reapplying them here redefines EMPTY_PARAMS and every mirrored
+        # method, emitting a warning on every boot. Only fill the gap for a
+        # fontisan release that predates the shims.
+        if defined?(BinData) &&
+           !BinData::BaseArgProcessor.const_defined?(:EMPTY_PARAMS, false)
+          require "fontist/bindata_ractor_shims"
+        end
 
         @third_party_shims_applied = true
       rescue StandardError => e
