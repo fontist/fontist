@@ -47,12 +47,12 @@ child.write(<<~RUBY)
 RUBY
 child.close
 require "open3"
-output, status = Open3.capture2e({ "FONTIST_PURE_RUBY" => "1" }, RbConfig.ruby, child.path)
+stdout, stderr, status = Open3.capture3({ "FONTIST_PURE_RUBY" => "1" }, RbConfig.ruby, child.path)
 unless status.success?
-  fail "the pure-Ruby tier failed (#{status.exitstatus}): #{output}"
+  fail "the pure-Ruby tier failed (#{status.exitstatus}): #{stdout}#{stderr}"
 end
 
-ruby_values = output.split("\n").map(&:to_i)
+ruby_values = stdout.split("\n").map(&:to_i)
 native_values = ["SemiBold Italic", "Black Italic"].map { |s| Fontist::Weights.canonical_for(s) }
 if ruby_values == native_values && native_values == [600, 900]
   pass "both tiers answer identically (#{native_values.inspect})"
