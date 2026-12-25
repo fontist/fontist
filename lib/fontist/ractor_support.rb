@@ -159,7 +159,7 @@ module Fontist
         # method, emitting a warning on every boot. Only fill the gap for a
         # fontisan release that predates the shims.
         if defined?(BinData) &&
-           !BinData::BaseArgProcessor.const_defined?(:EMPTY_PARAMS, false)
+            !BinData::BaseArgProcessor.const_defined?(:EMPTY_PARAMS, false)
           require "fontist/bindata_ractor_shims"
         end
 
@@ -177,10 +177,14 @@ module Fontist
 
         klass = BinData::BasePrimitive
         return if klass.method_defined?(:__fontist_original_base_primitive_method_missing, false) ||
-                  klass.method_defined?(:__fontisan_original_base_primitive_method_missing, false)
+          klass.method_defined?(:__fontisan_original_base_primitive_method_missing, false)
 
         klass.class_eval do
           alias __fontist_original_base_primitive_method_missing method_missing
+
+          def respond_to_missing?(symbol, include_all = false)
+            snapshot.respond_to?(symbol, include_all) || super
+          end
 
           def method_missing(symbol, ...)
             if Fontist::RactorSupport.non_main_ractor?

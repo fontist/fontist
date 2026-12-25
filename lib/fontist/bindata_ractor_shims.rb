@@ -40,6 +40,10 @@ module BinData
     # BinData caches a delegated method on the object's class. In a worker
     # that class was created by the main Ractor, so class_eval raises
     # Ractor::IsolationError. Dispatch straight to the snapshot value there.
+    def respond_to_missing?(symbol, include_all = false)
+      snapshot.respond_to?(symbol, include_all) || super
+    end
+
     def method_missing(symbol, ...)
       if Fontist::RactorSupport.non_main_ractor?
         child = snapshot
