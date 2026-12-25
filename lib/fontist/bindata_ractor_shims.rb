@@ -34,6 +34,24 @@ module BinData
     end
   end
 
+  class BasePrimitive
+    alias __fontist_original_base_primitive_method_missing method_missing
+
+    # BinData caches a delegated method on the object's class. In a worker
+    # that class was created by the main Ractor, so class_eval raises
+    # Ractor::IsolationError. Dispatch straight to the snapshot value there.
+    def method_missing(symbol, ...)
+      if Fontist::RactorSupport.non_main_ractor?
+        child = snapshot
+        return child.__send__(symbol, ...) if child.respond_to?(symbol)
+
+        return super
+      end
+
+      __fontist_original_base_primitive_method_missing(symbol, ...)
+    end
+  end
+
   class Base
     class << self
       # BinData's lazy arg_processor cache made Ractor-safe: processors are
@@ -226,10 +244,24 @@ module Fontist
           klass.fontist_dsl_snapshot!
         end
       end
+
+      # Define every integer class BinData would otherwise define lazily in
+      # whichever Ractor first names it. Int.define_class takes a class
+      # variable mutex and module_evals BinData, both main-Ractor-only.
+      def seed_bindata_int_classes!
+        return if Fontist::RactorSupport.non_main_ractor?
+
+        (8..64).step(8) do |bits|
+          ["Uint#{bits}be", "Uint#{bits}le", "Int#{bits}be", "Int#{bits}le"].each do |name|
+            BinData.const_get(name)
+          end
+        end
+      end
     end
   end
 end
 
 Fontist::RactorSupport.seed_bindata_dsl_snapshots!
+Fontist::RactorSupport.seed_bindata_int_classes!
 
 # rubocop:enable Style/OneClassPerFile, Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity, Metrics/MethodLength, Layout/LineLength
