@@ -254,14 +254,22 @@ jobs:
           GEMFILE
           rm -f Gemfile.lock
 
-      # Ruby 4.1 platform gems: rb_sys 0.9.130 pins rake-compiler-dock 1.12.0,
-      # whose cross-rubies map and image have no Ruby 4.1. The rc2 dock image
-      # is published in the rbsys/* repositories as
-      # `docker-rake-compiler-dock-1.13` and carries 4.1.0. Pass its ruby set
-      # via RUBY_CC_VERSION, which rb-sys-dock reads directly when
+      # The dock image: rb_sys 0.9.130 pins rake-compiler-dock 1.12.0, whose
+      # cross-rubies map and image have no Ruby 4.1. The 1.13 image is
+      # published in the rbsys/* repositories as
+      # `docker-rake-compiler-dock-1.13`. Pass its ruby set via
+      # RUBY_CC_VERSION, which rb-sys-dock reads directly when
       # --ruby-versions is omitted (the --ruby-versions resolver would read
       # the pinned 1.12.0 map and reject 4.1), and select the image with tag.
-      # Drop this when a stable rb_sys ships a 4.1-capable dock.
+      #
+      # Ruby 4.1 is deliberately absent from RUBY_CC_VERSION: the 1.13
+      # images were built on 2026-12-07 and carry 4.1.0-preview1, ABI 5,
+      # while Ruby 4.1.0 final is ABI 8. A release Ruby compiles no ABI gate,
+      # so a preview binary loads silently and aborts on a missing symbol
+      # (fontist#642). rake-compiler derives the platform gems' cap from
+      # this set, so Ruby 4.1 installs the source gem and builds the
+      # extension against its own final headers. Restore `4.1.0:` once an
+      # rbsys image carries Ruby 4.1.0 final.
       # rb-sys publishes the -linux-gnu images under their gnu names
       # (x86_64-linux-gnu, aarch64-linux-gnu) except arm-linux-gnu, whose
       # alias is not built — the arm-linux container is the same image.
@@ -284,11 +292,20 @@ jobs:
           # toolchains for the musl platforms are not built against; the
           # full-matrix release (fontisan) disables it for those platforms.
           RUSTFLAGS: ${{ contains(matrix.ruby-platform, 'musl') && '-C target-feature=-crt-static' || '' }}
-          RUBY_CC_VERSION: "4.1.0:4.0.7:3.4.11:3.3.12:3.2.11"
+          RUBY_CC_VERSION: "4.0.7:3.4.11:3.3.12:3.2.11"
           RCD_IMAGE: ${{ steps.dock.outputs.image }}
         with:
           platform: ${{ matrix.ruby-platform }}
           tag: "docker-rake-compiler-dock-1.13"
+      - name: Refuse a preview-ABI Ruby 4.1 native binary
+        env:
+          GEM_FILE: ${{ steps.cross-gem.outputs.gem-path }}
+        run: |
+          set -euo pipefail
+          if tar -xOf "$GEM_FILE" data.tar.gz | tar -tzf - | grep -Eq '(^|/)lib/.*/4\.1/[^/]+\.(so|bundle|dll)$'; then
+            echo "::error::The gem ships a Ruby 4.1 native binary built by the rbsys 1.13 image (4.1.0-preview1, ABI 5). Ruby 4.1.0 final is ABI 8 and has no ABI gate, so the binary would load silently and abort. Remove 4.1.0 from RUBY_CC_VERSION until an rbsys image carries 4.1.0 final."
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: cross-gem-${{ matrix.ruby-platform }}
