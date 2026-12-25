@@ -2,7 +2,7 @@ require "fileutils"
 require "yaml"
 require "tmpdir"
 require "find"
-require "rubygems/package"
+require "omnizip"
 
 module Fontist
   module Import
@@ -276,17 +276,23 @@ module Fontist
       # @param path [String] the file path
       # @return [Boolean] true if archive detected
       def detect_archive_by_magic(path)
-        return false unless File.exist?(path)
+        !detect_archive_format_by_magic(path).nil?
+      end
 
-        # Read first few bytes to detect file signature
-        magic = File.binread(path, 10)
-        return true if magic.start_with?("PK\x03\x04") # ZIP
-        return true if magic.start_with?("\x1f\x8b") # GZIP
-        return true if magic[257..261] == "ustar" # TAR
+      def detect_archive_format_by_magic(path)
+        return nil unless File.exist?(path)
 
-        false
+        magic = File.binread(path, 512).to_s.b
+        return :zip if magic.start_with?("PK\x03\x04".b, "PK\x05\x06".b)
+        return :gzip if magic.start_with?("\x1f\x8b".b)
+        return :bzip2 if magic.start_with?("BZh".b)
+        return :seven_zip if magic.start_with?("7z\xBC\xAF\x27\x1C".b)
+        return :rar if magic.start_with?("Rar!\x1A\x07".b)
+        return :tar if magic.byteslice(257, 5) == "ustar"
+
+        nil
       rescue StandardError
-        false
+        nil
       end
 
       # Detect font format from file
@@ -350,102 +356,55 @@ module Fontist
       # @param extract_dir [String] directory to extract to
       # @return [void]
       def extract_archive(archive_path, extract_dir)
-        ext = File.extname(archive_path).downcase.sub(".", "")
+        FileUtils.mkdir_p(extract_dir)
+        format = detect_archive_format(archive_path)
+        return unless format
 
-        case ext
-        when "zip"
-          extract_zip(archive_path, extract_dir)
-        when "gz", "tgz"
-          extract_tar_gz(archive_path, extract_dir)
-        when "bz2"
-          extract_tar_bz2(archive_path, extract_dir)
-        when "tar"
-          extract_tar(archive_path, extract_dir)
+        if %i[gzip bzip2].include?(format)
+          extract_compressed_archive(archive_path, extract_dir, format)
         else
-          # Try to detect by magic
-          if detect_archive_by_magic(archive_path)
-            # Try zip first as it's most common
-            extract_zip(archive_path, extract_dir)
+          Omnizip.extract_archive(archive_path, extract_dir,
+                                  format: format, overwrite: true)
+        end
+      end
+
+      def detect_archive_format(path)
+        case File.extname(path).downcase
+        when ".zip" then :zip
+        when ".tar" then :tar
+        when ".7z" then :seven_zip
+        when ".rar" then :rar
+        when ".tgz", ".gz" then :gzip
+        when ".tbz2", ".tbz", ".bz2" then :bzip2
+        else detect_archive_format_by_magic(path)
+        end
+      end
+
+      def extract_compressed_archive(archive_path, extract_dir, format)
+        Dir.mktmpdir("fontist-extract") do |dir|
+          suffix = format == :gzip ? ".gz" : ".bz2"
+          payload = File.join(dir, "payload#{suffix}")
+          Omnizip.decompress_file(archive_path, payload)
+          if tar_payload?(payload)
+            Omnizip.extract_archive(payload, extract_dir,
+                                    format: :tar, overwrite: true)
+          else
+            output = File.join(extract_dir, decompressed_basename(archive_path))
+            FileUtils.mkdir_p(File.dirname(output))
+            FileUtils.cp(payload, output)
           end
         end
       end
 
-      # Extract ZIP archive
-      #
-      # @param archive_path [String] path to archive
-      # @param extract_dir [String] directory to extract to
-      # @return [void]
-      def extract_zip(archive_path, extract_dir)
-        require "zip"
-        Zip::File.open(archive_path) do |zip_file|
-          zip_file.each do |entry|
-            entry_path = File.join(extract_dir, entry.name)
-            FileUtils.mkdir_p(File.dirname(entry_path))
-            entry.extract(entry_path) unless File.exist?(entry_path)
-          end
-        end
+      def tar_payload?(path)
+        File.binread(path, 512).to_s.b.byteslice(257, 5) == "ustar"
+      rescue StandardError
+        false
       end
 
-      # Extract TAR.GZ archive
-      #
-      # @param archive_path [String] path to archive
-      # @param extract_dir [String] directory to extract to
-      # @return [void]
-      def extract_tar_gz(archive_path, extract_dir)
-        require "zlib"
-
-        File.open(archive_path, "rb") do |file|
-          Zlib::GzipReader.wrap(file) do |gz|
-            Gem::Package::TarReader.new(gz) do |tar|
-              extract_tar_entries(tar, extract_dir)
-            end
-          end
-        end
-      end
-
-      # Extract TAR.BZ2 archive
-      #
-      # @param archive_path [String] path to archive
-      # @param extract_dir [String] directory to extract to
-      # @return [void]
-      def extract_tar_bz2(archive_path, extract_dir)
-        require "bzip2/ffi"
-
-        File.open(archive_path, "rb") do |file|
-          Bzip2::FFI::Reader.open(file) do |bz|
-            Gem::Package::TarReader.new(bz) do |tar|
-              extract_tar_entries(tar, extract_dir)
-            end
-          end
-        end
-      end
-
-      # Extract TAR archive
-      #
-      # @param archive_path [String] path to archive
-      # @param extract_dir [String] directory to extract to
-      # @return [void]
-      def extract_tar(archive_path, extract_dir)
-        File.open(archive_path, "rb") do |file|
-          Gem::Package::TarReader.new(file) do |tar|
-            extract_tar_entries(tar, extract_dir)
-          end
-        end
-      end
-
-      # Extract TAR entries
-      #
-      # @param tar [Gem::Package::TarReader] the tar reader
-      # @param extract_dir [String] directory to extract to
-      # @return [void]
-      def extract_tar_entries(tar, extract_dir)
-        tar.each do |entry|
-          next unless entry.file?
-
-          entry_path = File.join(extract_dir, entry.full_name)
-          FileUtils.mkdir_p(File.dirname(entry_path))
-          File.binwrite(entry_path, entry.read)
-        end
+      def decompressed_basename(path)
+        File.basename(path)
+          .sub(/\.(tar\.(?:gz|bz2)|tgz|tbz2?|gz|bz2)\z/i, "")
       end
 
       # Detect variable font axes from resource
