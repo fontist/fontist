@@ -95,6 +95,7 @@ version = "0.1.0"
 dependencies = [
  "fontist",
  "magnus",
+ "rb-sys",
 ]
 
 [[package]]
@@ -222,18 +223,16 @@ dependencies = [
 
 [[package]]
 name = "rb-sys"
-version = "0.9.130"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "02faf625bb10ba893e3ae620f19c9fb1b5f8fcae0fe4eb86bb3f2230fad75edb"
+version = "0.9.127"
+source = "git+https://github.com/oxidize-rb/rb-sys.git?rev=abec487794e908039ccefb3744fcb8f464a0b67e#abec487794e908039ccefb3744fcb8f464a0b67e"
 dependencies = [
  "rb-sys-build",
 ]
 
 [[package]]
 name = "rb-sys-build"
-version = "0.9.130"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "05be6f9c86fe5482808162826f6c047d093b3670582296c770de1d94f8066694"
+version = "0.9.127"
+source = "git+https://github.com/oxidize-rb/rb-sys.git?rev=abec487794e908039ccefb3744fcb8f464a0b67e#abec487794e908039ccefb3744fcb8f464a0b67e"
 dependencies = [
  "bindgen",
  "lazy_static",

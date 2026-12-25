@@ -100,7 +100,6 @@ module Fontist
   autoload :ManifestCLI, "#{__dir__}/fontist/manifest_cli"
   autoload :RepoCLI, "#{__dir__}/fontist/repo_cli"
   autoload :ThorExt, "#{__dir__}/fontist/cli/thor_ext"
-  autoload :Validation, "#{__dir__}/fontist/validation"
   autoload :ValidationReport, "#{__dir__}/fontist/validation"
   autoload :ValidationCache, "#{__dir__}/fontist/validation"
   autoload :FontValidationResult, "#{__dir__}/fontist/validation"

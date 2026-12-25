@@ -90,7 +90,6 @@ module Fontist
 
     def macos
       handle_class_options(options)
-      require_relative "import/macos_importer"
 
       # Handle deprecated formulas_dir option
       output_dir = if options[:formulas_dir] && !options[:output_path]
@@ -130,7 +129,6 @@ module Fontist
 
     def windows
       handle_class_options(options)
-      require_relative "import/windows"
 
       Import::Windows.new(formulas_dir: options[:output_path]).call
 
@@ -163,8 +161,6 @@ module Fontist
 
     def sil
       handle_class_options(options)
-
-      require "fontist/import/sil_importer"
 
       importer = Fontist::Import::SilImporter.new(
         output_path: options[:output_path],
