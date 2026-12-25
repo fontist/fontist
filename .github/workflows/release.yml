@@ -315,7 +315,8 @@ jobs:
         run: |
           set -euo pipefail
           has_41=0
-          if tar -xOf "$GEM_FILE" data.tar.gz | tar -tzf - | grep -Eq '(^|/)lib/.*/4\.1/[^/]+\.(so|bundle|dll)$'; then
+          listing=$(tar -xOf "$GEM_FILE" data.tar.gz | tar -tzf -)
+          if printf '%s\n' "$listing" | grep -Eq '(^|/)lib/.*/4\.1/[^/]+\.(so|bundle|dll)$'; then
             has_41=1
           fi
           if [ "$WITHHELD" = "true" ] && [ "$has_41" = "1" ]; then
