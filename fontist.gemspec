@@ -26,8 +26,10 @@ Gem::Specification.new do |spec|
 
   spec.require_paths = ["lib"]
   spec.extensions = ["ext/fontist_native/extconf.rb"]
+  # The cross-gem dock swaps in a build-only Gemfile; the installed gem does
+  # not need one, so keep the package independent of that build-time file.
   spec.files         = `git ls-files -z`.split("\x0").reject do |f|
-    f.match(%r{^(bin|test|spec|features)/})
+    f.match(%r{^(bin|test|spec|features)/}) || f == "Gemfile"
   end
   spec.bindir        = "exe"
   spec.executables   = ["fontist"]
