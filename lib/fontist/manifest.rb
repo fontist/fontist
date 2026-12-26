@@ -261,12 +261,15 @@ module Fontist
     )
 
     def self.from_yaml(content, options = {})
-      data = YAML.safe_load(content)
-      return super unless data.is_a?(Hash) && data.values.any?(Hash)
+      context = options.delete(:context)
+      Fontist.with_context(context) do
+        data = YAML.safe_load(content)
+        next super unless data.is_a?(Hash) && data.values.any?(Hash)
 
-      plain, font_options = split_font_options(data)
-      super(plain.to_yaml, options).tap do |manifest|
-        manifest.apply_font_options(font_options)
+        plain, font_options = split_font_options(data)
+        super(plain.to_yaml, options).tap do |manifest|
+          manifest.apply_font_options(font_options)
+        end
       end
     end
 
@@ -300,14 +303,16 @@ module Fontist
       end
     end
 
-    def self.from_file(path, locations: false)
-      Fontist.ui.debug("Manifest: #{path}")
+    def self.from_file(path, locations: false, context: nil)
+      Fontist.with_context(context) do
+        Fontist.ui.debug("Manifest: #{path}")
 
-      manifest_model = model_from_file(path)
+        manifest_model = model_from_file(path)
 
-      # Use performance optimizations for faster manifest compilation
-      with_performance_optimizations do
-        manifest_model.to_response(locations: locations)
+        # Use performance optimizations for faster manifest compilation
+        with_performance_optimizations do
+          manifest_model.to_response(locations: locations)
+        end
       end
     end
 
@@ -315,14 +320,16 @@ module Fontist
     # collapses resolved fonts into a response whose entries have lost
     # them, so install flows that honor variable:/all_variants: must
     # start here instead.
-    def self.model_from_file(path)
-      validate_manifest_path!(path)
+    def self.model_from_file(path, context: nil)
+      Fontist.with_context(context) do
+        validate_manifest_path!(path)
 
-      begin
-        from_yaml(File.read(path).strip)
-      rescue StandardError => e
-        raise Fontist::Errors::ManifestCouldNotBeReadError,
-              "Manifest file could not be read: #{e.message}"
+        begin
+          from_yaml(File.read(path).strip)
+        rescue StandardError => e
+          raise Fontist::Errors::ManifestCouldNotBeReadError,
+                "Manifest file could not be read: #{e.message}"
+        end
       end
     end
 
@@ -339,15 +346,18 @@ module Fontist
     end
 
     def self.from_hash(data, options = {})
-      locations = options.delete(:locations) || false
-      data, font_options = split_font_options(data) if data.is_a?(Hash)
+      context = options.delete(:context)
+      Fontist.with_context(context) do
+        locations = options.delete(:locations) || false
+        data, font_options = split_font_options(data) if data.is_a?(Hash)
 
-      model = super
-      model.apply_font_options(font_options) if font_options
+        model = super
+        model.apply_font_options(font_options) if font_options
 
-      # Use performance optimizations for faster manifest compilation
-      with_performance_optimizations do
-        model.to_response(locations: locations)
+        # Use performance optimizations for faster manifest compilation
+        with_performance_optimizations do
+          model.to_response(locations: locations)
+        end
       end
     end
 

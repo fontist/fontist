@@ -127,6 +127,14 @@ module Fontist
     Fontist::Context.current
   end
 
+  # Run the block with +context+ as the current context. Two explicit
+  # contexts in one Ractor keep separate memos and settings.
+  def self.with_context(context, &block)
+    return yield if context.nil?
+
+    Fontist::Context.with(context, &block)
+  end
+
   # The global read-only content published by the boot phase
   # (Fontist::Global), or nil before it ran.
   def self.global

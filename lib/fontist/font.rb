@@ -23,12 +23,12 @@ module Fontist
       check_or_create_fontist_path!
     end
 
-    def self.all
-      new.all
+    def self.all(context: nil)
+      Fontist.with_context(context) { new.all }
     end
 
-    def self.find(name)
-      new(name: name).find
+    def self.find(name, context: nil)
+      Fontist.with_context(context) { new(name: name).find }
     end
 
     # Numeric weight resolution for an installed family
@@ -38,40 +38,50 @@ module Fontist
     # then the file's OS/2.usWeightClass (Tier 1), then the canonical CSS
     # name mapping (Tier 2), then nil. Entries whose weight cannot be
     # established are omitted.
-    def self.weights_for(family_name)
-      new(name: family_name).weights_for
+    def self.weights_for(family_name, context: nil)
+      Fontist.with_context(context) do
+        new(name: family_name).weights_for
+      end
     end
 
     def self.install(name, options = {})
-      Fontist::RactorSupport.assert_main_ractor!("Fontist font installation")
-      new(options.merge(name: name)).install
+      context = options.delete(:context)
+      Fontist.with_context(context) do
+        Fontist::RactorSupport.assert_main_ractor!("Fontist font installation")
+        new(options.merge(name: name)).install
+      end
     end
 
     def self.install_many(names, options = {})
-      successes = []
-      failures = []
+      context = options.delete(:context)
+      Fontist.with_context(context) do
+        successes = []
+        failures = []
 
-      names.each do |name|
-        install(name, options)
-        successes << name
-      rescue Fontist::Errors::GeneralError => e
-        failures << { font: name, error: e }
+        names.each do |name|
+          install(name, options)
+          successes << name
+        rescue Fontist::Errors::GeneralError => e
+          failures << { font: name, error: e }
+        end
+
+        { successes: successes, failures: failures }
       end
-
-      { successes: successes, failures: failures }
     end
 
-    def self.uninstall(name)
-      Fontist::RactorSupport.assert_main_ractor!("Fontist font installation")
-      new(name: name).uninstall
+    def self.uninstall(name, context: nil)
+      Fontist.with_context(context) do
+        Fontist::RactorSupport.assert_main_ractor!("Fontist font installation")
+        new(name: name).uninstall
+      end
     end
 
-    def self.status(name)
-      new(name: name).status
+    def self.status(name, context: nil)
+      Fontist.with_context(context) { new(name: name).status }
     end
 
-    def self.list(name)
-      new(name: name).list
+    def self.list(name, context: nil)
+      Fontist.with_context(context) { new(name: name).list }
     end
 
     def find

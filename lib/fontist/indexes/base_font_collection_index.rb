@@ -168,7 +168,7 @@ module Fontist
       # Ractor.
       def build_collection
         key = self.class.snapshot_key
-        if key && RactorSupport.non_main_ractor?
+        if key && Fontist.context.read_only?
           return SnapshotCollection.new(Fontist.context.index_entries(key))
         end
 
