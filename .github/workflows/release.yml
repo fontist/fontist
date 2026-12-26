@@ -339,22 +339,22 @@ jobs:
           GEMFILE
           rm -f Gemfile.lock
 
-      # The dock image: rb_sys 0.9.130 pins rake-compiler-dock 1.12.0, whose
-      # cross-rubies map has no Ruby 4.1. The 1.13 image published in the
-      # rbsys/* repositories as `docker-rake-compiler-dock-1.13` was built
-      # on 2026-12-07 from the 1.13.0.rc1 base and carries 4.1.0-preview1
-      # (ABI 5). Ruby 4.1.0 final keeps 4.1.0-preview2's ABI (8), so rebuild
-      # the rb-sys dock image on the 1.13.0.rc2 base, whose cross rubies
-      # carry 4.1.0-preview2: the rb-sys docker/ Dockerfiles at 89f7dd9
-      # with the base tag moved from rc1 to rc2.
+      # The dock image: rake-compiler-dock 1.13.0 (released 2026-12-26) adds
+      # Ruby 4.1.0 final cross rubies (ABI 8). The rbsys/* image tag
+      # `docker-rake-compiler-dock-1.13` on Docker Hub was built on 2026-12-07
+      # from the 1.13.0.rc1 base and carries 4.1.0-preview1 (ABI 5), which
+      # loads on a released Ruby 4.1 and aborts on missing symbols. Rebuild
+      # the rb-sys dock image on the 1.13.0 stable base: the rb-sys docker/
+      # Dockerfiles at 89f7dd9 with the base tag moved from 1.13.0.rc1 to
+      # 1.13.0.
       #
-      # Windows 4.1 is withheld: 4.1.0-preview2 made rb_len_t 64-bit on
-      # Windows and magnus 0.9.4 casts lengths as c_long, which fails to
-      # compile (kaleidl/kaleidl-ruby#95). The mingw gems keep the stock
-      # preview1 image and drop 4.1.0, so a Ruby 4.1 Windows install takes
-      # the source gem and degrades to the Ruby tier if the extension
-      # cannot build.
-      - name: Build the 4.1.0-preview2 dock image
+      # Windows 4.1 is withheld: rake-compiler-dock 1.13.0 builds Windows
+      # rubies with a 64-bit rb_len_t and magnus 0.9.4 casts lengths as
+      # c_long, which fails to compile (kaleidl/kaleidl-ruby#95). The mingw
+      # gems keep the stock image and drop 4.1.0, so a Ruby 4.1 Windows
+      # install takes the source gem and degrades to the Ruby tier if the
+      # extension cannot build.
+      - name: Build the 1.13.0 dock image
         if: ${{ !contains(matrix.ruby-platform, 'mingw') }}
         env:
           PLATFORM: ${{ matrix.ruby-platform }}
@@ -372,7 +372,7 @@ jobs:
             curl "${curl_opts[@]}" "$base/setup/$f" -o "$docker_dir/setup/$f"
           done
           chmod +x "$docker_dir"/setup/*.sh
-          sed -i 's/1\.13\.0\.rc1/1.13.0.rc2/' "$docker_dir/Dockerfile"
+          sed -i 's/1\.13\.0\.rc1/1.13.0/' "$docker_dir/Dockerfile"
           sed -i 's/install_packages /install_packages file /' "$docker_dir/Dockerfile"
           docker build -t "fontist-dock/$PLATFORM" -f "$docker_dir/Dockerfile" "$docker_dir"
           echo "RCD_IMAGE=fontist-dock/$PLATFORM" >> "$GITHUB_ENV"
@@ -392,7 +392,7 @@ jobs:
           RUBY_CC_VERSION: ${{ contains(matrix.ruby-platform, 'mingw') && '4.0.7:3.4.11:3.3.12:3.2.11' || '4.1.0:4.0.7:3.4.11:3.3.12:3.2.11' }}
         with:
           platform: ${{ matrix.ruby-platform }}
-          tag: "preview2"
+          tag: "1.13.0"
       - name: Assert the Ruby 4.1 native binary is present where supported
         env:
           GEM_FILE: ${{ steps.cross-gem.outputs.gem-path }}
@@ -409,7 +409,7 @@ jobs:
             exit 1
           fi
           if [ "$WITHHELD" != "true" ] && [ "$has_41" != "1" ]; then
-            echo "::error::The gem has no Ruby 4.1 native binary; the preview2 dock build did not include it."
+            echo "::error::The gem has no Ruby 4.1 native binary; the dock build did not include it."
             exit 1
           fi
       - uses: actions/upload-artifact@v4
