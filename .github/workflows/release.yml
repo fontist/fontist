@@ -28,6 +28,16 @@ on:
         required: false
         type: boolean
         default: false
+      publish_run_id:
+        description: "Publish gems from an existing run's cross-gem artifacts, skipping build and smoke"
+        required: false
+        type: string
+        default: ""
+      publish_tag:
+        description: "Tag to check out a source gem from and release (with publish_run_id)"
+        required: false
+        type: string
+        default: ""
   # Auto-release: a version bump landing on main IS the release
   # decision — ship it. No tag trigger: tags+paths in one push block is
   # under-documented and can silently break both; releases go through
@@ -51,8 +61,83 @@ permissions:
   pull-requests: write
 
 jobs:
+  publish:
+    name: Publish gems from an existing build
+    if: ${{ inputs.publish_run_id }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.publish_tag || 'main' }}
+          fetch-depth: 0
+
+      - uses: oxidize-rb/actions/setup-ruby-and-rust@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+          cargo-cache: true
+          cache-version: v2
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cross-gem-*
+          merge-multiple: true
+          path: pkg/
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.publish_run_id }}
+
+      - name: Package source gem
+        run: bundle exec rake gem:native:any
+
+      - name: Resolve version
+        id: version
+        run: |
+          version=$(ruby -r ./lib/fontist/version -e 'puts Fontist::VERSION')
+          tag="${{ inputs.publish_tag }}"
+          [ -n "$tag" ] || tag="v$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Configure RubyGems credentials for Trusted Publishing
+        uses: rubygems/configure-rubygems-credentials@main
+
+      - name: Push Gem
+        working-directory: pkg/
+        run: |
+          set +e
+          final_exit=0
+          for i in *.gem; do
+            if [ -f "$i" ]; then
+              echo "Pushing $i..."
+              gem push "$i" 2>&1 | tee push.out
+              gemerr=${PIPESTATUS[0]}
+              if [ "$gemerr" -ne 0 ]; then
+                if ! grep -q "Repushing of gem" push.out; then
+                  echo "::error::Failed to push $i (exit code: $gemerr)"
+                  final_exit=$gemerr
+                else
+                  echo "Gem already pushed, continuing..."
+                fi
+              fi
+            fi
+          done
+          exit $final_exit
+
+      - name: Create GitHub release
+        uses: ncipollo/release-action@v1
+        with:
+          tag: ${{ steps.version.outputs.tag }}
+          allowUpdates: true
+          generateReleaseNotes: true
+          draft: ${{ inputs.draft == true || inputs.draft == 'true' }}
+          omitBodyDuringUpdate: true
+          omitNameDuringUpdate: true
+          omitPrereleaseDuringUpdate: true
+          skipIfReleaseExists: true
+
   prepare-version:
     name: Prepare version
+    if: ${{ !inputs.publish_run_id }}
     runs-on: ubuntu-22.04
     outputs:
       version: ${{ steps.version.outputs.version }}
