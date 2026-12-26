@@ -50,8 +50,8 @@ module Fontist
                                                  mode: :metadata, lazy: true)
 
           # Validate the font using indexability profile (log issues but don't reject)
-          validator = load_indexability_validator
-          validation_report = validator.validate(font)
+          validation_report =
+            Fontisan::Validation::Runner.report(font, profile: :indexability)
 
           unless validation_report.valid?
             error_messages = validation_report.errors.map do |e|
@@ -101,8 +101,8 @@ module Fontist
         font = Fontisan::FontLoader.load(path, mode: :metadata, lazy: true)
 
         # Validate the font using indexability profile
-        validator = load_indexability_validator
-        validation_report = validator.validate(font)
+        validation_report =
+          Fontisan::Validation::Runner.report(font, profile: :indexability)
 
         unless validation_report.valid?
           # Log validation issues but don't reject outright
@@ -118,10 +118,6 @@ module Fontist
         font
       end
       # rubocop:enable Metrics/MethodLength
-
-      def load_indexability_validator
-        Fontisan::Validators::ProfileLoader.load(:indexability)
-      end
 
       # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/MethodLength, Metrics/PerceivedComplexity
       def check_extension_warning(path, is_collection)

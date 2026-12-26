@@ -35,12 +35,13 @@ module Fontist
 
         # Validate at least the first font is indexable
         # This provides a basic sanity check that the collection is valid
-        validator = Fontisan::Validators::ProfileLoader.load(:indexability)
         first_font = Fontisan::FontLoader.load(path,
                                                font_index: 0,
                                                mode: :metadata,
                                                lazy: true)
-        validation_report = validator.validate(first_font)
+        validation_report =
+          Fontisan::Validation::Runner.report(first_font,
+                                              profile: :indexability)
 
         unless validation_report.valid?
           error_messages = validation_report.errors.map do |e|
