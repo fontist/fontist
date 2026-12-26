@@ -39,7 +39,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency "fontisan", "~> 0.4", ">= 0.4.64"
   spec.add_dependency "fuzzy_match", "~> 2.1"
   spec.add_dependency "git", "~> 6.0"
-  spec.add_dependency "lutaml", "~> 0.12.44"
+  spec.add_dependency "lutaml", "~> 0.12.48"
   spec.add_dependency "marcel", "~> 2.1.0"
   spec.add_dependency "moxml", "~> 0.6.67"
   # rb_sys/mkmf at source-gem install time (see ext/fontist_native).
