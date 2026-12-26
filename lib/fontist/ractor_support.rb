@@ -152,18 +152,64 @@ module Fontist
         return if @third_party_shims_applied
 
         require "fontisan"
+        patch_bindata_primitive!
+        seed_bindata_int_classes!
         # fontisan installs the same BinData shims when it loads BinData.
         # Reapplying them here redefines EMPTY_PARAMS and every mirrored
         # method, emitting a warning on every boot. Only fill the gap for a
         # fontisan release that predates the shims.
         if defined?(BinData) &&
-           !BinData::BaseArgProcessor.const_defined?(:EMPTY_PARAMS, false)
+            !BinData::BaseArgProcessor.const_defined?(:EMPTY_PARAMS, false)
           require "fontist/bindata_ractor_shims"
         end
 
         @third_party_shims_applied = true
       rescue StandardError => e
         Fontist.ui.debug("Ractor shims not applied: #{e.message}")
+      end
+
+      # BinData::BasePrimitive#method_missing caches a delegated method with
+      # class_eval on the object's class. In a worker that class belongs to
+      # the main Ractor, so Ruby 4.1 raises Ractor::IsolationError. Dispatch
+      # straight to the snapshot value there; keep BinData's cache in main.
+      def patch_bindata_primitive!
+        return unless defined?(BinData::BasePrimitive)
+
+        klass = BinData::BasePrimitive
+        return if klass.method_defined?(:__fontist_original_base_primitive_method_missing, false) ||
+          klass.method_defined?(:__fontisan_original_base_primitive_method_missing, false)
+
+        klass.class_eval do
+          alias __fontist_original_base_primitive_method_missing method_missing
+
+          def respond_to_missing?(symbol, include_all = false)
+            snapshot.respond_to?(symbol, include_all) || super
+          end
+
+          def method_missing(symbol, ...)
+            if Fontist::RactorSupport.non_main_ractor?
+              child = snapshot
+              return child.__send__(symbol, ...) if child.respond_to?(symbol)
+
+              return super
+            end
+
+            __fontist_original_base_primitive_method_missing(symbol, ...)
+          end
+        end
+      end
+
+      # BinData defines its integer classes lazily through a class-variable
+      # mutex and a module_eval of BinData, both main-Ractor-only. Define the
+      # classes a worker could name before any worker runs.
+      def seed_bindata_int_classes!
+        return unless defined?(BinData)
+
+        (8..64).step(8) do |bits|
+          ["Uint#{bits}be", "Uint#{bits}le", "Int#{bits}be", "Int#{bits}le"].each do |name|
+            BinData.const_get(name)
+          end
+        end
       end
 
       # Build the formula lookup sidecars (the JSON beside each formula index
