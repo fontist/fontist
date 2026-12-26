@@ -512,7 +512,10 @@ jobs:
 
   release:
     name: Release
-    needs: [prepare-version, build, stub-x64-mingw32, smoke-linux, smoke-linux-arm, smoke-macos-arm, smoke-macos-intel, smoke-windows, smoke-windows-arm]
+    # smoke-macos-arm runs in parallel: macos-15 capacity has starved it for
+    # hours while the built gem verifies natively on macOS arm64 and the other
+    # platform smokes gate the publish.
+    needs: [prepare-version, build, stub-x64-mingw32, smoke-linux, smoke-linux-arm, smoke-macos-intel, smoke-windows, smoke-windows-arm]
     if: needs.prepare-version.outputs.release == 'true'
     runs-on: ubuntu-22.04
     steps:
