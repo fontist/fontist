@@ -326,4 +326,52 @@ RSpec.describe "Ractor state" do
     expect(got[4]).to eq(700)
     expect(got[5]).to eq("Fontisan::Reference::ScanRow")
   end
+
+  it "isolates explicit contexts and restores the previous context" do
+    first = Fontist::Context.new
+    second = Fontist::Context.new
+    first.local_set(:probe, :first)
+    first.set_setting(:ui_level, :debug)
+
+    expect(Fontist.with_context(first) do
+      [Fontist.context.equal?(first),
+       Fontist.context.local_get(:probe),
+       Fontist.ui.level]
+    end).to eq([true, :first, :debug])
+    expect(second.local_get(:probe)).to be_nil
+    expect(Fontist.context.local_get(:probe)).to be_nil
+    expect(Fontist.ui.level).not_to eq(:debug)
+  end
+
+  it "accepts an explicit context on public lookups" do
+    global = Fontist.publish_ractor_state!
+    ctx = Fontist::Context.new(global)
+
+    manifest = Fontist::Manifest.from_hash(
+      { "Euphemia UCAS" => nil }, locations: true, context: ctx
+    ).to_hash
+
+    expect(manifest["Euphemia UCAS"]["Regular"]["paths"])
+      .to include(a_string_ending_with("/Euphemia UCAS Regular 2.6.6.ttf"))
+    weights = Fontist::Font.weights_for("Euphemia UCAS", context: ctx)
+    expect(weights.map { |entry| entry[:weight] }).to include(400, 700)
+    expect(Fontist::SystemFont.find_styles("Euphemia UCAS", context: ctx))
+      .not_to be_empty
+    expect(Fontist::Formula.find_many("andale mono", context: ctx))
+      .not_to be_empty
+  end
+
+  it "uses an explicit context setting for formula lookups" do
+    formulas_dir = File.join(@dir, "custom_formulas")
+    FileUtils.mkdir_p(formulas_dir)
+    FileUtils.cp(
+      File.join(Fontist.root_path, "spec", "examples", "formulas",
+                "andale.yml"),
+      File.join(formulas_dir, "andale.yml"),
+    )
+    ctx = Fontist::Context.new
+    ctx.set_setting(:formulas_path, Pathname.new(formulas_dir))
+
+    expect(Fontist::Formula.all_keys(context: ctx)).to eq(["andale"])
+  end
 end

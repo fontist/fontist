@@ -7,8 +7,10 @@ module Fontist
     FIND_STYLES_CACHE = :"system_font.find_styles_cache"
     FIND_STYLES_ENABLED = :"system_font.find_styles_cache_enabled"
 
-    def self.font_paths
-      system_font_paths + fontist_font_paths
+    def self.font_paths(context: nil)
+      Fontist.with_context(context) do
+        system_font_paths + fontist_font_paths
+      end
     end
 
     # The system font paths: the published context's in a worker Ractor (no
@@ -17,8 +19,10 @@ module Fontist
     # collection updates) call this repeatedly, and each call re-globs every
     # system font directory; on a document compile the rescans dominated CPU
     # time. Invalidate through `reset_system_font_paths_cache`.
-    def self.system_font_paths
-      Fontist.context.read_only(:system_font_paths) { load_system_font_paths }
+    def self.system_font_paths(context: nil)
+      Fontist.with_context(context) do
+        Fontist.context.read_only(:system_font_paths) { load_system_font_paths }
+      end
     end
 
     # This detects all fonts on the system from the configuration file.
@@ -50,10 +54,14 @@ module Fontist
       end
     end
 
-    def self.fontist_font_paths
-      Fontist.context.read_only(:fontist_font_paths) do
-        patterns = Fontist::Utils.font_file_patterns(Fontist.fonts_path.join("**").to_s)
-        patterns.flat_map { |pattern| Dir.glob(pattern) }
+    def self.fontist_font_paths(context: nil)
+      Fontist.with_context(context) do
+        Fontist.context.read_only(:fontist_font_paths) do
+          patterns = Fontist::Utils.font_file_patterns(
+            Fontist.fonts_path.join("**").to_s,
+          )
+          patterns.flat_map { |pattern| Dir.glob(pattern) }
+        end
       end
     end
 
@@ -128,46 +136,51 @@ module Fontist
       []
     end
 
-    def self.find(font)
-      styles = find_styles(font)
-      return unless styles
+    def self.find(font, context: nil)
+      Fontist.with_context(context) do
+        styles = find_styles(font)
+        return unless styles
 
-      styles.map(&:path)
+        styles.map(&:path)
+      end
     end
 
     # This returns a SystemIndexEntry
-    def self.find_styles(font, style = nil)
-      # Check cache first if enabled
-      cache_key = "#{font}:#{style}"
-      if find_styles_cache_enabled?
-        cached = find_styles_cache[cache_key]
-        return cached.dup if cached
+    def self.find_styles(font, style = nil, context: nil)
+      Fontist.with_context(context) do
+        # Check cache first if enabled
+        cache_key = "#{font}:#{style}"
+        if find_styles_cache_enabled?
+          cached = find_styles_cache[cache_key]
+          next cached.dup if cached
+        end
+
+        # Search across all three indexes
+        results = []
+
+        # Search fontist-managed fonts
+        fontist_fonts =
+          Fontist::Indexes::FontistIndex.instance.find(font, style)
+        results.concat(fontist_fonts) if fontist_fonts
+
+        # Search user location fonts
+        user_fonts = Fontist::Indexes::UserIndex.instance.find(font, style)
+        results.concat(user_fonts) if user_fonts
+
+        # Search system fonts
+        system_fonts = Fontist::Indexes::SystemIndex.instance.find(font, style)
+        results.concat(system_fonts) if system_fonts
+
+        # Remove duplicates by path and return
+        next nil if results.empty?
+
+        results = results.uniq { |entry| [entry.path, entry.collection_index] }
+
+        # Cache the result if caching is enabled
+        find_styles_cache[cache_key] = results.dup if find_styles_cache_enabled?
+
+        results
       end
-
-      # Search across all three indexes
-      results = []
-
-      # Search fontist-managed fonts
-      fontist_fonts = Fontist::Indexes::FontistIndex.instance.find(font, style)
-      results.concat(fontist_fonts) if fontist_fonts
-
-      # Search user location fonts
-      user_fonts = Fontist::Indexes::UserIndex.instance.find(font, style)
-      results.concat(user_fonts) if user_fonts
-
-      # Search system fonts
-      system_fonts = Fontist::Indexes::SystemIndex.instance.find(font, style)
-      results.concat(system_fonts) if system_fonts
-
-      # Remove duplicates by path and return
-      return nil if results.empty?
-
-      results = results.uniq { |entry| [entry.path, entry.collection_index] }
-
-      # Cache the result if caching is enabled
-      find_styles_cache[cache_key] = results.dup if find_styles_cache_enabled?
-
-      results
     end
 
     def self.find_styles_cache_enabled?

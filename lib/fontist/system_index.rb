@@ -1009,7 +1009,7 @@ spinner_index = nil)
     # is keyed by the configured index path and rebuilt when it changes
     # (fontist/fontist#643).
     def self.system_index
-      return snapshot_collection(:system) if RactorSupport.non_main_ractor?
+      return snapshot_collection(:system) if Fontist.context.read_only?
 
       cached_collection(:system_index_system,
                         Fontist.system_index_path) do |path|
@@ -1021,7 +1021,7 @@ spinner_index = nil)
     end
 
     def self.fontist_index
-      return snapshot_collection(:fontist) if RactorSupport.non_main_ractor?
+      return snapshot_collection(:fontist) if Fontist.context.read_only?
 
       cached_collection(:system_index_fontist,
                         Fontist.fontist_index_path) do |path|

@@ -38,15 +38,43 @@ module Fontist
     end
 
     class << self
-      # The context of the current Ractor: in the main Ractor a live context
-      # (no published global content, everything is derived from disk), in a
-      # worker the published global content.
+      # The context of the current Ractor: an explicit context installed by
+      # {.with}, else in the main Ractor a live context (no published global
+      # content, everything is derived from disk), in a worker the published
+      # global content.
       def current
+        override = RactorSupport.local_get(:context_override)
+        return override if override
+
         RactorSupport.local_fetch(:fontist_context) do
           if RactorSupport.non_main_ractor?
-            new(Global.published || raise(NotPublishedError.new))
+            new(Global.published || raise(NotPublishedError.new),
+                scope: :default)
           else
-            new(nil)
+            new(nil, scope: :default)
+          end
+        end
+      end
+
+      # Run the block with +context+ as {.current}, restoring the previous
+      # context afterwards. The context owns its own memos and settings, so
+      # two contexts in one Ractor never share derived state.
+      # rubocop:disable-next Metrics/MethodLength
+      def with(context)
+        unless context.is_a?(self)
+          raise ArgumentError,
+                "expected a Fontist::Context, got #{context.class}"
+        end
+
+        previous = RactorSupport.local_get(:context_override)
+        RactorSupport.local_set(:context_override, context)
+        begin
+          yield
+        ensure
+          if previous.nil?
+            RactorSupport.local_delete(:context_override)
+          else
+            RactorSupport.local_set(:context_override, previous)
           end
         end
       end
@@ -65,8 +93,11 @@ module Fontist
 
     # @param global [Global, nil] the published global content (nil in the
     #   main Ractor, where content is derived from disk)
-    def initialize(global)
+    # @param scope [Symbol, nil] memo namespace; explicit contexts get their
+    #   own namespace so they never share derived state with the default one
+    def initialize(global = nil, scope: nil)
       @global = global
+      @scope = scope || :"ctx_#{object_id}"
     end
 
     # The global read-only content. Raises in a worker when the boot phase
@@ -79,11 +110,17 @@ module Fontist
       @global
     end
 
+    # Whether this context must stay read-only: a worker Ractor, or an
+    # explicit context created with published global content.
+    def read_only?
+      !@global.nil? || RactorSupport.non_main_ractor?
+    end
+
     # A global read-only value by +key+ (a Global reader): the published one
-    # in a worker, the per-Ractor memo of the block's result in the main
-    # Ractor.
+    # in a read-only context, the per-context memo of the block's result in
+    # the main Ractor.
     def read_only(key, &block)
-      return global.public_send(key) if RactorSupport.non_main_ractor?
+      return @global.public_send(key) if @global
 
       local_fetch(key, &block)
     end
@@ -102,16 +139,15 @@ module Fontist
       entries
     end
 
-    # A module-level setting: the per-Ractor override when set, else the
-    # published value in a worker, else +default+ — a Proc argument or a
-    # block — called for the value.
+    # A module-level setting: the context override when set, else the
+    # published value in a read-only context, else +default+ — a Proc
+    # argument or a block — called for the value.
     def setting(key, default = nil, &block)
       local = local_get(:"setting.#{key}")
       return local unless local.nil?
 
-      if RactorSupport.non_main_ractor? && global.settings.key?(key)
-        return global.settings[key]
-      end
+      published = published_setting(key)
+      return published unless published.nil?
 
       fallback = block || default
       fallback.is_a?(Proc) ? fallback.call : fallback
@@ -121,22 +157,39 @@ module Fontist
       local_set(:"setting.#{key}", value)
     end
 
-    # Context information: per-Ractor memos (never shared unless a value is
+    # Context information: per-context memos (never shared unless a value is
     # explicitly made shareable).
     def local_fetch(key, &block)
-      RactorSupport.local_fetch(:"context.#{key}", &block)
+      RactorSupport.local_fetch(scoped_key(key), &block)
     end
 
     def local_set(key, value)
-      RactorSupport.local_set(:"context.#{key}", value)
+      RactorSupport.local_set(scoped_key(key), value)
     end
 
     def local_get(key)
-      RactorSupport.local_get(:"context.#{key}")
+      RactorSupport.local_get(scoped_key(key))
     end
 
     def local_delete(key)
-      RactorSupport.local_delete(:"context.#{key}")
+      RactorSupport.local_delete(scoped_key(key))
+    end
+
+    private
+
+    def published_setting(key)
+      return nil unless @global
+
+      settings = @global.settings
+      settings[key] if settings.key?(key)
+    end
+
+    def scoped_key(key)
+      if @scope == :default
+        :"context.#{key}"
+      else
+        :"context.#{@scope}.#{key}"
+      end
     end
   end
 end

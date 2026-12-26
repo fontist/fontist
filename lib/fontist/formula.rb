@@ -102,47 +102,55 @@ module Fontist
         Update.call
       end
 
-      def all
-        paths = Dir[Fontist.formulas_path.join("**/*.yml").to_s]
+      def all(context: nil)
+        Fontist.with_context(context) do
+          paths = Dir[Fontist.formulas_path.join("**/*.yml").to_s]
 
-        # Parsing thousands of formula files dominates index rebuilds;
-        # worker threads overlap the libyaml C parse, which releases
-        # the GVL. The pool is capped like every other fontist pool, so
-        # worker counts never scale with host core counts.
-        #
-        # The parses bypass the shared parse cache: a corpus sweep never
-        # hits it (the LRU holds 64 entries against thousands of files),
-        # so caching would only evict entries that lookups re-use and
-        # pin dozens of parsed formulas in long-lived host processes
-        # after the sweep ends
-        #
-        # A non-main Ractor parses sequentially: the threads of one Ractor
-        # share its GVL and do not run in parallel (fontist/fontist#643).
-        formulas =
-          if RactorSupport.non_main_ractor?
-            paths.map { |path| Formula.from_file(path, cache: false) }
-          else
-            workers = [Parallel.processor_count, 8].min
-            Parallel.map(paths, in_threads: workers) do |path|
-              Formula.from_file(path, cache: false)
-            end
-          end.compact
+          # Parsing thousands of formula files dominates index rebuilds;
+          # worker threads overlap the libyaml C parse, which releases
+          # the GVL. The pool is capped like every other fontist pool, so
+          # worker counts never scale with host core counts.
+          #
+          # The parses bypass the shared parse cache: a corpus sweep never
+          # hits it (the LRU holds 64 entries against thousands of files),
+          # so caching would only evict entries that lookups re-use and
+          # pin dozens of parsed formulas in long-lived host processes
+          # after the sweep ends
+          #
+          # A non-main Ractor parses sequentially: the threads of one Ractor
+          # share its GVL and do not run in parallel (fontist/fontist#643).
+          formulas =
+            if RactorSupport.non_main_ractor?
+              paths.map { |path| Formula.from_file(path, cache: false) }
+            else
+              workers = [Parallel.processor_count, 8].min
+              Parallel.map(paths, in_threads: workers) do |path|
+                Formula.from_file(path, cache: false)
+              end
+            end.compact
 
-        FormulaCollection.new(formulas)
-      end
-
-      def all_keys
-        Dir[Fontist.formulas_path.join("**/*.yml").to_s].map do |path|
-          path.sub("#{Fontist.formulas_path}/", "").sub(".yml", "")
+          FormulaCollection.new(formulas)
         end
       end
 
-      def find(font_name)
-        Indexes::FontIndex.lookup_index.load_formulas(font_name).first
+      def all_keys(context: nil)
+        Fontist.with_context(context) do
+          Dir[Fontist.formulas_path.join("**/*.yml").to_s].map do |path|
+            path.sub("#{Fontist.formulas_path}/", "").sub(".yml", "")
+          end
+        end
       end
 
-      def find_many(font_name)
-        Indexes::FontIndex.lookup_index.load_formulas(font_name)
+      def find(font_name, context: nil)
+        Fontist.with_context(context) do
+          Indexes::FontIndex.lookup_index.load_formulas(font_name).first
+        end
+      end
+
+      def find_many(font_name, context: nil)
+        Fontist.with_context(context) do
+          Indexes::FontIndex.lookup_index.load_formulas(font_name)
+        end
       end
 
       # Whether any formula answering to this font name offers a static
@@ -150,95 +158,113 @@ module Fontist
       # callers use this to decide whether variable files on disk may satisfy
       # a plain request: when statics exist, they must be preferred even if a
       # stale variable install from an older fontist version is present.
-      def offers_static_variant?(font_name)
-        find_many(font_name).compact.any? do |formula|
-          formula.all_fonts.flat_map(&:styles).any? do |style|
-            !style.variable_font?
-          end
-        end
-      rescue Errors::FormulaNotFoundError, Errors::FontIndexCorrupted
-        false
-      end
-
-      def find_fonts(font_name)
-        formulas = Indexes::FontIndex.lookup_index.load_formulas(font_name)
-
-        formulas.map do |formula|
-          formula.all_fonts.select do |f|
-            f.name.casecmp?(font_name)
-          end
-        end.flatten
-      end
-
-      def find_styles(font_name, style_name)
-        formulas = Indexes::FontIndex.lookup_index.load_formulas(font_name)
-
-        formulas.map do |formula|
-          formula.all_fonts.map do |f|
-            f.styles.select do |s|
-              f.name.casecmp?(font_name) && s.type.casecmp?(style_name)
+      def offers_static_variant?(font_name, context: nil)
+        Fontist.with_context(context) do
+          find_many(font_name).compact.any? do |formula|
+            formula.all_fonts.flat_map(&:styles).any? do |style|
+              !style.variable_font?
             end
           end
-        end.flatten
+        rescue Errors::FormulaNotFoundError, Errors::FontIndexCorrupted
+          false
+        end
       end
 
-      def find_by_key_or_name(name)
-        find_by_key(name) || find_by_name(name)
+      def find_fonts(font_name, context: nil)
+        Fontist.with_context(context) do
+          formulas = Indexes::FontIndex.lookup_index.load_formulas(font_name)
+
+          formulas.map do |formula|
+            formula.all_fonts.select do |f|
+              f.name.casecmp?(font_name)
+            end
+          end.flatten
+        end
       end
 
-      def find_by_key(key)
-        path = Fontist.formulas_path.join("#{key}.yml")
-        return unless File.exist?(path)
+      def find_styles(font_name, style_name, context: nil)
+        Fontist.with_context(context) do
+          formulas = Indexes::FontIndex.lookup_index.load_formulas(font_name)
 
-        from_file(path)
+          formulas.map do |formula|
+            formula.all_fonts.map do |f|
+              f.styles.select do |s|
+                f.name.casecmp?(font_name) && s.type.casecmp?(style_name)
+              end
+            end
+          end.flatten
+        end
       end
 
-      def find_by_name(name)
-        key = name_to_key(name)
+      def find_by_key_or_name(name, context: nil)
+        Fontist.with_context(context) do
+          find_by_key(name) || find_by_name(name)
+        end
+      end
 
-        find_by_key(key)
+      def find_by_key(key, context: nil)
+        Fontist.with_context(context) do
+          path = Fontist.formulas_path.join("#{key}.yml")
+          next unless File.exist?(path)
+
+          from_file(path)
+        end
+      end
+
+      def find_by_name(name, context: nil)
+        Fontist.with_context(context) do
+          key = name_to_key(name)
+
+          find_by_key(key)
+        end
       end
 
       def name_to_key(name)
         name.downcase.gsub(" ", "_")
       end
 
-      def find_by_font_file(font_file)
-        key = Indexes::FilenameIndex.lookup_index
-          .load_index_formulas(File.basename(font_file))
-          .flat_map(&:name)
-          .first
+      def find_by_font_file(font_file, context: nil)
+        Fontist.with_context(context) do
+          key = Indexes::FilenameIndex.lookup_index
+            .load_index_formulas(File.basename(font_file))
+            .flat_map(&:name)
+            .first
 
-        find_by_key(key)
+          find_by_key(key)
+        end
       end
 
-      def from_file(path, cache: true)
-        unless File.exist?(path)
-          raise Fontist::Errors::FormulaNotFoundError,
-                "Formula file not found: #{path}"
+      def from_file(path, cache: true, context: nil)
+        Fontist.with_context(context) do
+          unless File.exist?(path)
+            raise Fontist::Errors::FormulaNotFoundError,
+                  "Formula file not found: #{path}"
+          end
+
+          content = File.read(path)
+
+          # Parsing a formula costs ~10-20ms and the same formula is
+          # re-read on every lookup, so the parsed instance is memoized
+          # (mtime-validated) and shared between callers; treat as
+          # read-only. Callers that sweep the whole corpus pass
+          # cache: false, since their parses would only thrash the cache
+          formula = if cache
+                      Fontist::FromFileCache.memoize(path) do
+                        from_yaml(content)
+                      end
+                    else
+                      from_yaml(content)
+                    end
+
+          formula.tap do |f|
+            f.path = path
+            f.name = titleize(f.key_from_path) if f.name.nil?
+          end
+        rescue Lutaml::Model::Error, TypeError, ArgumentError,
+               Psych::BadAlias, Psych::SyntaxError => e
+          Fontist.ui.error("WARN: Could not load formula #{path}: #{e.message}")
+          nil
         end
-
-        content = File.read(path)
-
-        # Parsing a formula costs ~10-20ms and the same formula is
-        # re-read on every lookup, so the parsed instance is memoized
-        # (mtime-validated) and shared between callers; treat as
-        # read-only. Callers that sweep the whole corpus pass
-        # cache: false, since their parses would only thrash the cache
-        formula = if cache
-                    Fontist::FromFileCache.memoize(path) { from_yaml(content) }
-                  else
-                    from_yaml(content)
-                  end
-
-        formula.tap do |f|
-          f.path = path
-          f.name = titleize(f.key_from_path) if f.name.nil?
-        end
-      rescue Lutaml::Model::Error, TypeError, ArgumentError,
-             Psych::BadAlias, Psych::SyntaxError => e
-        Fontist.ui.error("WARN: Could not load formula #{path}: #{e.message}")
-        nil
       end
 
       def titleize(str)

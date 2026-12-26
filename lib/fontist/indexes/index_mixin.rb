@@ -111,7 +111,7 @@ module Fontist
         end
 
         def rebuild_sidecar_entries
-          if RactorSupport.non_main_ractor?
+          if Fontist.context.read_only?
             raise Context::NotPublishedError.new(sidecar_rebuild_hint)
           end
 
