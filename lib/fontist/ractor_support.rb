@@ -401,20 +401,8 @@ module Lutaml
     end
 
     module Serialize
-      module TransformationBuilder
-        alias __fontist_original_transformation_for transformation_for
-
-        # The TransformationRegistry singleton holds mutable caches a
-        # non-main Ractor may not touch; compile a fresh transformation.
-        def transformation_for(format, register = nil, mapping: nil)
-          if Fontist::RactorSupport.non_main_ractor? && mapping.nil?
-            resolved = Lutaml::Model::Register.resolve_for_child(self, register)
-            return build_transformation(format, resolved)
-          end
-          __fontist_original_transformation_for(format, register,
-                                                mapping: mapping)
-        end
-      end
+      # Lutaml's TransformationRegistry is per-Ractor and cycle-safe since
+      # 0.12.44; do not bypass transformation_for here.
 
       module ClassMethods
         # Refresh Lutaml's own shareable mapping snapshot after the XML
