@@ -124,6 +124,20 @@ RSpec.describe "Ractor state" do
     expect(model.mappings[:xml]).not_to be_frozen
   end
 
+  it "compiles a self-referential model transformation in a worker" do
+    model = Class.new(Lutaml::Model::Serializable) do
+      attribute :name, :string
+    end
+    model.attribute :parent, model
+
+    ractor = Ractor.new(model) do |klass|
+      klass.transformation_for(:xml).class.name
+    end
+    got = ractor.respond_to?(:value) ? ractor.value : ractor.take
+
+    expect(got).to eq("Lutaml::Xml::Transformation")
+  end
+
   it "answers a font manifest lookup in a non-main Ractor" do
     Fontist.publish_ractor_state!
 
