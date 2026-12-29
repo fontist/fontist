@@ -50,13 +50,23 @@ module Fontist
     EMPTY_ACCEPTED_PARAMETERS =
       AcceptedParameters.new([].freeze, [].freeze, {}.freeze, [].freeze).freeze
 
+    # Capability probes are computed once at load: `ractor?`/`non_main_ractor?`
+    # sit in per-element model and font-resolution hot paths (fontist#674).
+    RACTOR_SUPPORTED = !!(defined?(Ractor) && Ractor.respond_to?(:main))
+    RACTOR_MAKE_SHAREABLE_SUPPORTED =
+      !!(defined?(Ractor) && Ractor.respond_to?(:make_shareable))
+    RACTOR_SHAREABLE_SUPPORTED =
+      !!(defined?(Ractor) && Ractor.respond_to?(:shareable?))
+    RACTOR_LOCAL_STORE_SUPPORTED =
+      RACTOR_SUPPORTED && Ractor.current.respond_to?(:[])
+
     class << self
       # Whether the caller runs in a non-main Ractor. Always false on engines
       # without Ractor (JRuby) and on the main Ractor. `Ractor.main` tests
       # the current Ractor on every Ruby that ships Ractor; `Ractor.main?`
       # only exists since Ruby 3.4.
       def non_main_ractor?
-        ractor? && !Ractor.current.equal?(Ractor.main)
+        RACTOR_SUPPORTED && !Ractor.current.equal?(Ractor.main)
       end
 
       def main_ractor?
@@ -64,7 +74,7 @@ module Fontist
       end
 
       def ractor?
-        defined?(Ractor) && Ractor.respond_to?(:main)
+        RACTOR_SUPPORTED
       end
 
       def assert_main_ractor!(operation)
@@ -77,7 +87,7 @@ module Fontist
       # A deeply frozen, shareable copy of +value+. Falls back to +value+
       # where Ractor is unavailable or the value cannot be made shareable.
       def shareable(value)
-        return value unless defined?(Ractor) && Ractor.respond_to?(:make_shareable)
+        return value unless RACTOR_MAKE_SHAREABLE_SUPPORTED
         return value if Ractor.shareable?(value)
 
         Ractor.make_shareable(value)
@@ -107,7 +117,7 @@ module Fontist
 
       # Whether +value+ may cross a Ractor boundary.
       def shareable?(value)
-        return true unless defined?(Ractor) && Ractor.respond_to?(:shareable?)
+        return true unless RACTOR_SHAREABLE_SUPPORTED
 
         Ractor.shareable?(value)
       end
@@ -115,7 +125,7 @@ module Fontist
       # Per-Ractor store: Ractor-local storage when available (shared by every
       # thread of that Ractor), thread-local storage otherwise.
       def store
-        if ractor? && Ractor.current.respond_to?(:[])
+        if RACTOR_LOCAL_STORE_SUPPORTED
           Ractor.current[:fontist_ractor_store] ||= {}
         else
           Thread.current[:fontist_ractor_store] ||= {}
