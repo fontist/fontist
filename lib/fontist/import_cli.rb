@@ -191,7 +191,113 @@ module Fontist
       Fontist::CLI::STATUS_UNKNOWN_ERROR
     end
 
+    desc "lomt", "Import fonts from The League of Moveable Type"
+    option :output_path,
+           type: :string,
+           desc: "Output directory for generated formulas (default: formulas/lomt)"
+    option :font_name,
+           type: :string, aliases: :f,
+           desc: "Import specific font by name (optional)"
+    option :force,
+           type: :boolean,
+           desc: "Overwrite existing formulas"
+    option :verbose,
+           type: :boolean, aliases: :v,
+           desc: "Enable verbose output"
+    option :import_cache,
+           type: :string,
+           desc: "Directory for import cache (default: ~/.fontist/import_cache)"
+    option :schema_version,
+           type: :numeric,
+           default: 5,
+           desc: "Formula schema version (default: 5)"
+    def lomt
+      handle_class_options(options)
+
+      importer = Fontist::Import::LomtImporter.new(
+        output_path: options[:output_path],
+        font_name: options[:font_name],
+        force: options[:force],
+        verbose: options[:verbose],
+        import_cache: options[:import_cache],
+        schema_version: options[:schema_version],
+      )
+      result = importer.call
+      return CLI::STATUS_NON_SUPPORTED_FONT_ERROR if result[:no_fonts_found]
+
+      report_import_result(result)
+      CLI::STATUS_SUCCESS
+    rescue StandardError => e
+      Fontist.ui.error("Import error: #{e.message}")
+      Fontist.ui.error(e.backtrace.join("\n")) if options[:verbose]
+      Fontist::CLI::STATUS_UNKNOWN_ERROR
+    end
+
+    desc "fontsquirrel", "Import fonts from FontSquirrel"
+    option :output_path,
+           type: :string,
+           desc: "Output directory for generated formulas (default: formulas/fontsquirrel)"
+    option :font_name,
+           type: :string, aliases: :f,
+           desc: "Import fonts whose name matches (optional)"
+    option :classification,
+           type: :string,
+           desc: "Only import this FontSquirrel classification (e.g. 'Sans Serif')"
+    option :license,
+           type: :string, default: "open",
+           desc: "License filter: open (archives with an open license) or any"
+    option :force,
+           type: :boolean,
+           desc: "Overwrite existing formulas"
+    option :verbose,
+           type: :boolean, aliases: :v,
+           desc: "Enable verbose output"
+    option :import_cache,
+           type: :string,
+           desc: "Directory for import cache (default: ~/.fontist/import_cache)"
+    option :schema_version,
+           type: :numeric,
+           default: 5,
+           desc: "Formula schema version (default: 5)"
+    def fontsquirrel
+      handle_class_options(options)
+
+      importer = Fontist::Import::FontsquirrelImporter.new(
+        output_path: options[:output_path],
+        font_name: options[:font_name],
+        classification: options[:classification],
+        license: options[:license],
+        force: options[:force],
+        verbose: options[:verbose],
+        import_cache: options[:import_cache],
+        schema_version: options[:schema_version],
+      )
+      result = importer.call
+      return CLI::STATUS_NON_SUPPORTED_FONT_ERROR if result[:no_fonts_found]
+
+      report_import_result(result)
+      CLI::STATUS_SUCCESS
+    rescue StandardError => e
+      Fontist.ui.error("Import error: #{e.message}")
+      Fontist.ui.error(e.backtrace.join("\n")) if options[:verbose]
+      Fontist::CLI::STATUS_UNKNOWN_ERROR
+    end
+
     private
+
+    def report_import_result(result)
+      return if options[:verbose]
+
+      Fontist.ui.success("Import completed")
+      Fontist.ui.say("  Successful: #{result[:successful]}")
+      if result[:skipped]&.positive?
+        Fontist.ui.say("  Skipped: #{result[:skipped]}")
+      end
+      if result[:failed]&.positive?
+        Fontist.ui.say("  Failed: #{result[:failed]}")
+      end
+      Fontist.ui.say("  Duration: #{format_duration(result[:duration])}")
+    end
 
     # Formats duration in human-readable format
     #

@@ -162,6 +162,28 @@ fontist import sil \
 
 ---
 
+## The League of Moveable Type Import
+
+`fontist import lomt` reads the catalogue, follows each font page to its GitHub archive and OFL.txt link, and generates v5 formulas with `spdx_license: OFL-1.1` and `license_url`.
+
+```sh
+fontist import lomt --output-path Formulas/lomt --import-cache /tmp/lomt-cache
+fontist import lomt --font-name "league" --output-path Formulas/lomt
+```
+
+---
+
+## FontSquirrel Import
+
+`fontist import fontsquirrel` reads the FontSquirrel API font list, downloads each selected family archive, and imports it only when the archive's license file is recognized as an open license (default `--license open`). `--license any` also imports archives without a recognized open license. `--classification` filters by FontSquirrel classification.
+
+```sh
+fontist import fontsquirrel --classification "Sans Serif" --output-path Formulas/fontsquirrel
+fontist import fontsquirrel --font-name "Alegreya"
+```
+
+---
+
 ## macOS Supplementary Fonts Import
 
 ### Overview

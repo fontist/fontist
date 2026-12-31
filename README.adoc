@@ -2405,6 +2405,54 @@ fontist import sil \
 ----
 
 
+=== Dynamically importing formulas from The League of Moveable Type
+
+https://www.theleagueofmoveabletype.com/[The League of Moveable Type]
+publishes open source fonts under the SIL Open Font License.
+
+`fontist import lomt` reads the catalogue, follows each font page to its
+GitHub release (or repository) zip and OFL license link, and creates v5
+formulas with `spdx_license: OFL-1.1` and the license URL:
+
+[source,sh]
+----
+fontist import lomt --output-path Formulas/lomt --import-cache /tmp/lomt_cache
+fontist import lomt --font-name "League Gothic" --output-path Formulas/lomt
+----
+
+Options: `--output-path`, `--font-name`, `--force`, `--verbose`,
+`--import-cache`, `--schema-version` (default 5).
+
+
+=== Dynamically importing formulas from FontSquirrel
+
+https://www.fontsquirrel.com/[FontSquirrel] hosts a large catalogue of free
+fonts. Its API lists families and classifications but carries no license
+metadata, and its HTML pages cannot be reliably scraped.
+
+`fontist import fontsquirrel` therefore downloads each selected family
+archive and imports it only when an embedded license file is recognized as an
+open license (OFL, Apache, MIT, BSD, GPL, LGPL, CC, Unlicense). By default
+archives without a recognized open license are skipped; pass
+`--license any` to import them anyway:
+
+[source,sh]
+----
+# Import open-licensed Sans Serif families
+fontist import fontsquirrel \
+  --classification "Sans Serif" \
+  --output-path Formulas/fontsquirrel \
+  --import-cache /tmp/fontsquirrel_cache
+
+# Import one family
+fontist import fontsquirrel --font-name "Alegreya" --output-path Formulas/fontsquirrel
+----
+
+Options: `--output-path`, `--font-name`, `--classification`,
+`--license open|any` (default `open`), `--force`, `--verbose`,
+`--import-cache`, `--schema-version` (default 5).
+
+
 [[formulas-macos-import]]
 === Dynamically importing formulas from macOS
 

@@ -7,6 +7,7 @@ module Fontist
     autoload :FontParsingErrorCollector,
              "#{__dir__}/import/font_parsing_error_collector"
     autoload :FontStyle, "#{__dir__}/import/font_style"
+    autoload :FontsquirrelImporter, "#{__dir__}/import/fontsquirrel_importer"
     autoload :FormulaBuilder, "#{__dir__}/import/formula_builder"
     autoload :FormulaSerializer, "#{__dir__}/import/formula_serializer"
     autoload :Google, "#{__dir__}/import/google"
@@ -14,6 +15,8 @@ module Fontist
     autoload :GoogleImport, "#{__dir__}/import/google_import"
     autoload :Helpers, "#{__dir__}/import/helpers"
     autoload :ImportDisplay, "#{__dir__}/import/import_display"
+    autoload :LicenseDetector, "#{__dir__}/import/license_detector"
+    autoload :LomtImporter, "#{__dir__}/import/lomt_importer"
     autoload :MacosImporter, "#{__dir__}/import/macos_importer"
     autoload :ManualFormulaBuilder, "#{__dir__}/import/manual_formula_builder"
     autoload :Models, "#{__dir__}/import/models"
