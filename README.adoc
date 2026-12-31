@@ -1499,6 +1499,29 @@ This font cannot be installed on your system.
 If you encounter version compatibility issues, ensure you're running a
 compatible macOS version for the requested font.
 
+==== Listing macOS add-on fonts
+
+`fontist find --macos-addons` lists the supplementary font families provided by
+the macOS add-on formulas. The filters narrow the list:
+
+`--catalog N`:: Only fonts from catalog framework `N` (`7` for macOS 12-15,
+`8` for macOS 26+).
+`--family NAME`:: Only families whose name (or formula name) contains `NAME`,
+case-insensitively.
+`--format FORMAT`:: Only fonts offered in that format.
+`--json`:: Print the matches as JSON.
+
+[source,sh]
+----
+$ fontist find --macos-addons --catalog 7 --family canela
+Found 1 fonts:
+
+  Canela
+    Format: ttf
+    Formula: macos/font7/canela_10m1360
+    Catalog: Font7 framework (macOS Monterey, Ventura, Sonoma, Sequoia)
+----
+
 
 === Windows platform
 

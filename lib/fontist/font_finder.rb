@@ -15,9 +15,11 @@ module Fontist
   #   FontFinder.by_category("monospace")   # Monospace fonts
   #
   class FontFinder
-    def initialize(format_spec: nil, category: nil)
+    def initialize(format_spec: nil, category: nil, catalog: nil, family: nil)
       @format_spec = format_spec
       @category = category
+      @catalog = catalog
+      @family = family
     end
 
     # Find fonts that support ALL specified axes
@@ -77,7 +79,72 @@ module Fontist
       end
     end
 
+    # Find macOS supplementary (add-on) fonts, optionally filtered by
+    # catalog version (--catalog, the macOS font framework number) and a
+    # case-insensitive family substring (--family).
+    def macos_addons
+      matching_formulas.flat_map do |formula|
+        next [] unless macos_addon_formula?(formula)
+
+        catalog = macos_catalog(formula)
+        next [] if @catalog && catalog != @catalog
+
+        resources = macos_resources(formula)
+        next [] if resources.empty?
+
+        macos_family_names(formula).filter_map do |family|
+          next unless matches_family?(formula, family)
+
+          build_macos_match(formula, family, catalog, resources.first)
+        end
+      end.uniq { |match| [match.name.downcase, match.formula] }
+    end
+
     private
+
+    # Supplementary fonts live under Formulas/macos/ (macos_import? is only
+    # recorded on newer imports; the older top-level formulas predate it).
+    def macos_addon_formula?(formula)
+      formula.macos_import? || formula.key.to_s.start_with?("macos/")
+    end
+
+    def macos_catalog(formula)
+      source = formula.import_source
+      source.framework_version if source.is_a?(MacosImportSource)
+    end
+
+    def macos_resources(formula)
+      resources = each_resource(formula)
+      return resources unless @format_spec&.format
+
+      resources.select do |resource|
+        formula.resource_offers_format?(resource, @format_spec.format)
+      end
+    end
+
+    def macos_family_names(formula)
+      names = formula.all_fonts.filter_map(&:name)
+      names = [formula.name] if names.empty?
+      names.uniq(&:downcase)
+    end
+
+    def matches_family?(formula, family)
+      return true unless @family
+
+      wanted = @family.to_s.downcase
+      family.to_s.downcase.include?(wanted) ||
+        formula.name.to_s.downcase.include?(wanted)
+    end
+
+    def build_macos_match(formula, family, catalog, resource)
+      FontMatch.new(
+        name: family,
+        resource: resource&.name,
+        format: resource&.format,
+        formula: formula.key,
+        catalog: catalog,
+      )
+    end
 
     def each_resource(formula)
       return [] unless formula.resources
@@ -140,16 +207,19 @@ module Fontist
 
   # Result object for font matches
   class FontMatch
-    attr_reader :name, :resource, :axes, :format, :category, :resources
+    attr_reader :name, :resource, :axes, :format, :category, :resources,
+                :formula, :catalog
 
     def initialize(name:, resource: nil, axes: [], format: nil,
-                   category: nil, resources: nil)
+                   category: nil, resources: nil, formula: nil, catalog: nil)
       @name = name
       @resource = resource
       @axes = axes
       @format = format
       @category = category
       @resources = resources
+      @formula = formula
+      @catalog = catalog
     end
 
     def to_h
@@ -160,6 +230,8 @@ module Fontist
         axes: axes,
         format: format,
         category: category,
+        formula: formula,
+        catalog: catalog,
       }.compact
     end
   end
