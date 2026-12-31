@@ -31,6 +31,20 @@ module Fontist
       Fontist.with_context(context) { new(name: name).find }
     end
 
+    # Web-ready CSS for a font family (see Fontist::Css).
+    #
+    # Asks the same question as `fontist css`: for a Google family,
+    # Font.css_url returns its Google Fonts CSS2 URL and Font.css_link the
+    # matching <link> tag. The older Fontist::Css.url / Css.link spellings
+    # remain available.
+    def self.css_url(family, styles: nil, display: "swap")
+      Fontist::Css.url(family, styles: styles, display: display)
+    end
+
+    def self.css_link(family, styles: nil, display: "swap")
+      Fontist::Css.link(family, styles: styles, display: display)
+    end
+
     # Numeric weight resolution for an installed family
     # (fontist/fontist#575). Returns one entry per located style:
     #   [{ family:, style:, path:, weight: }]
