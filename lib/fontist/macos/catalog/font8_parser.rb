@@ -1,7 +1,7 @@
 module Fontist
   module Macos
     module Catalog
-      # Parser for Font8 catalogs (macOS Sequoia)
+      # Parser for Font8 catalogs (macOS Tahoe, 26+)
       # Filters assets by PlatformDelivery to include only macOS-compatible fonts
       class Font8Parser < BaseParser
         private

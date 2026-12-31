@@ -125,12 +125,36 @@ For the complete list of available fonts on each macOS version, see Apple's supp
 
 | macOS Version | Apple Support Link |
 |---------------|-------------------|
+| macOS 26 (Tahoe) | [Fonts included with macOS Tahoe](https://support.apple.com/en-us/122869) |
 | macOS 15 (Sequoia) | [Fonts included with macOS Sequoia](https://support.apple.com/en-us/120414) |
 | macOS 14 (Sonoma) | [Fonts included with macOS Sonoma](https://support.apple.com/en-us/108939) |
 
 ::: note Older macOS Versions
 Apple may remove or relocate support articles for older macOS versions. For Ventura, Monterey, Big Sur, and earlier versions, use Font Book on your Mac to view available fonts, or search Apple Support for the specific version.
 :::
+
+---
+
+## Listing macOS Add-on Fonts
+
+Use `fontist find --macos-addons` to list the supplementary font families carried by the Fontist macOS formulas:
+
+```sh
+fontist find --macos-addons
+```
+
+Filters:
+
+| Option | Description |
+|--------|-------------|
+| `--catalog N` | Only fonts from catalog framework `N` (`7` for macOS 12-15, `8` for macOS 26+) |
+| `--family NAME` | Family name (or formula name) substring, case-insensitive |
+| `--format FORMAT` | Only fonts offered in that format |
+| `--json` | Output as JSON |
+
+```sh
+fontist find --macos-addons --catalog 7 --family canela
+```
 
 ---
 

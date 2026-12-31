@@ -293,6 +293,13 @@ module Fontist
                       desc: "Filter by category (sans-serif, serif, monospace, display)"
     option :format, type: :string,
                     desc: "Filter by format (ttf, otf, woff2)"
+    option :macos_addons, type: :boolean,
+                          desc: "List macOS supplementary (add-on) fonts"
+    option :catalog, type: :numeric,
+                     desc: "Filter macOS add-on fonts by catalog version " \
+                           "(Font7, Font8; e.g. --catalog 8)"
+    option :family, type: :string,
+                    desc: "Filter results by family name (substring)"
     option :json, type: :boolean,
                   desc: "Output as JSON"
     def find
@@ -304,9 +311,14 @@ module Fontist
       finder = FontFinder.new(
         format_spec: FormatSpec.new(format: options[:format]),
         category: options[:category],
+        catalog: options[:catalog],
+        family: options[:family],
       )
 
-      results = if options[:variable]
+      results = if options[:macos_addons] || options[:catalog] ||
+          options[:family]
+                  finder.macos_addons
+                elsif options[:variable]
                   finder.variable_fonts
                 elsif options[:axes]
                   axes = options[:axes].split(",").map(&:strip)
@@ -316,8 +328,8 @@ module Fontist
                 elsif options[:format]
                   finder.by_format(options[:format])
                 else
-                  error("Please specify --axes, --variable, --category " \
-                        "or --format", STATUS_UNKNOWN_ERROR)
+                  error("Please specify --axes, --variable, --category, " \
+                        "--format, or --macos-addons", STATUS_UNKNOWN_ERROR)
                   return
                 end
 
@@ -622,6 +634,12 @@ module Fontist
         Fontist.ui.say("    Axes: #{match.axes.join(', ')}") if match.axes&.any?
         Fontist.ui.say("    Format: #{match.format}") if match.format
         Fontist.ui.say("    Category: #{match.category}") if match.category
+        Fontist.ui.say("    Formula: #{match.formula}") if match.formula
+        if match.catalog
+          Fontist.ui.say(
+            "    Catalog: #{Fontist::MacosFrameworkMetadata.description(match.catalog)}",
+          )
+        end
       end
     end
   end
