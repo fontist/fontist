@@ -1834,6 +1834,35 @@ fontist create-formula https://example.com/fonts.zip \
   --mirror https://mirror2.example.com/fonts.zip
 ----
 
+`--header`::
+Send HTTP headers when downloading the archive, as `Name: Value`
+(can be used multiple times). The headers are recorded on the formula's
+primary URL so later installs send them too. Headers are not sent to
+`--mirror` URLs.
++
+[source,sh]
+----
+fontist create-formula \
+  --header "Accept: application/octet-stream" \
+  --header "Authorization: token ghp_my_github_token" \
+  https://example.com/private/font-archive.zip
+----
++
+The generated formula looks like:
++
+[source,yaml]
+----
+resources:
+  font-archive.zip:
+    urls:
+      - url: https://example.com/private/font-archive.zip
+        headers:
+          Accept: application/octet-stream
+          Authorization: token ghp_my_github_token
+    sha256: "..."
+    file_size: 345678
+----
+
 === Overriding font metadata in Fontist formulas
 
 The `fontist create-formula` command creates font formulas using information
