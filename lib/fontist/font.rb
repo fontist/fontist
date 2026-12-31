@@ -17,6 +17,7 @@ module Fontist
       @install_location = options[:location] || options[:install_location]
       @license = options[:license]
       @choose_formula = options[:choose_formula]
+      @allow_restricted = options[:allow_restricted]
 
       # Accept FormatSpec or create from options
       @format_spec = options[:format_spec] || FormatSpec.from_options(options)
@@ -366,7 +367,8 @@ module Fontist
                           smallest: @smallest,
                           newest: @newest,
                           format_spec: @format_spec,
-                          license: @license)
+                          license: @license,
+                          allow_restricted: @allow_restricted)
           .call(choose_formula_if_requested(downloadable_formulas))
     end
 

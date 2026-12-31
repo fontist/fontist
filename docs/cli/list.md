@@ -19,7 +19,7 @@ fontist list [FONT] [options]
 | Option | Type | Description |
 |--------|------|-------------|
 | `--license TYPE` | string | Only formulas matching this license: `open`, `proprietary`, or an SPDX identifier |
-| `--details` | boolean | Show license, version and file size details per formula |
+| `--details` | boolean | Show license, version, size and restriction details per formula |
 
 ## Examples
 

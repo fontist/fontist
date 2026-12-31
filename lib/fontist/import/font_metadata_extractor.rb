@@ -49,7 +49,13 @@ module Fontist
           font_format: detect_font_format(font),
           is_variable: font.has_table?(Fontisan::Constants::FVAR_TAG),
           weight: os2&.us_weight_class&.to_i,
+          embedding: embedding_restrictions(os2),
         )
+      end
+
+      def embedding_restrictions(os2)
+        list = Fontist::Embedding.restrictions(os2&.fs_type)
+        list unless list.empty?
       end
 
       def detect_font_format(font)

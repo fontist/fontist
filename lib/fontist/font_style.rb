@@ -31,6 +31,11 @@ module Fontist
     # mapping (Fontist::Weights).
     attribute :weight, :integer
 
+    # OS/2 fsType embedding restrictions recorded from the font file, e.g.
+    # ["restricted-license"], ["no-subsetting"]. Empty/absent means
+    # installable embedding (fontist/fontist#218).
+    attribute :embedding, :string, collection: true
+
     key_value do
       map "family_name", to: :family_name
       map "type", to: :type
@@ -51,6 +56,7 @@ module Fontist
       map "variable_axes", to: :variable_axes
       map "source_resource", to: :source_resource
       map "weight", to: :weight
+      map "embedding", to: :embedding
     end
 
     # Helper to check if this is a variable font

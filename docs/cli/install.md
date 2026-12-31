@@ -28,6 +28,7 @@ fontist install FONT... [options]
 | `--newest` | `-n` | boolean | Install the newest version of a font if several |
 | `--license TYPE` | | string | Only use formulas matching this license: `open`, `proprietary`, or an SPDX identifier (e.g. `OFL-1.1`, `MIT`) |
 | `--choose-formula` | | boolean | Choose interactively among matching formulas |
+| `--allow-restricted` | | boolean | Allow restricted formulas when unrestricted ones exist |
 | `--size-limit` | `-S` | numeric | Specify upper limit for file size of a formula to be installed (default: 500 MB) |
 | `--update-fontconfig` | `-u` | boolean | Update fontconfig |
 | `--location` | `-l` | string | Install location: `fontist` (default), `user`, `system` |
@@ -75,7 +76,14 @@ fontist install "Garamond" --license OFL-1.1
 
 # Choose among several matching formulas interactively
 fontist install "Garamond" --choose-formula
+
+# Allow a restricted (e.g. trial) formula when an unrestricted one exists
+fontist install "Example" --allow-restricted
 ```
+
+Formulas may declare `restrictions` (e.g. `trial`, `no-commercial-use`). By
+default Fontist chooses the newest unrestricted formula; an explicit
+`--version` selects a restricted version too.
 
 
 ### Multi-font Installation

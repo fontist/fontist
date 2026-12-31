@@ -107,7 +107,7 @@ module Fontist
           return unless name_table
 
           # Preload tables needed for metadata
-          font.table(Fontisan::Constants::OS2_TAG)
+          os2 = font.table(Fontisan::Constants::OS2_TAG)
           font.table(Fontisan::Constants::HEAD_TAG)
 
           Import::Models::FontMetadata.new(
@@ -124,9 +124,15 @@ module Fontist
             license_url: name_table.english_name(Fontisan::Tables::Name::LICENSE_URL),
             font_format: detect_font_format(font),
             is_variable: font.has_table?(Fontisan::Constants::FVAR_TAG),
+            embedding: embedding_restrictions(os2),
           )
         end
         # rubocop:enable Metrics/AbcSize, Metrics/MethodLength
+
+        def embedding_restrictions(os2)
+          list = Fontist::Embedding.restrictions(os2&.fs_type)
+          list unless list.empty?
+        end
 
         def detect_font_format(font)
           case font

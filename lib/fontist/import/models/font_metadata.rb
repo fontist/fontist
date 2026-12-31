@@ -18,6 +18,7 @@ module Fontist
         attribute :font_format, :string
         attribute :is_variable, :boolean
         attribute :weight, :integer
+        attribute :embedding, :string, collection: true
 
         json do
           map "family_name", to: :family_name
@@ -34,6 +35,7 @@ module Fontist
           map "font_format", to: :font_format
           map "is_variable", to: :is_variable
           map "weight", to: :weight
+          map "embedding", to: :embedding
         end
       end
     end

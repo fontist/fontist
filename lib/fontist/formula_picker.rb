@@ -4,11 +4,12 @@ module Fontist
   class FormulaPicker
     def initialize(font_name,
                    size_limit: nil, version: nil, smallest: nil, newest: nil,
-                   format_spec: nil, license: nil)
+                   format_spec: nil, license: nil, allow_restricted: nil)
       @font_name = font_name
       @size_limit = size_limit || Fontist.formula_size_limit_in_megabytes
       @format_spec = format_spec
       @license = license
+      @allow_restricted = allow_restricted
 
       @options = {}
       @version = @options[:version] = version if version
@@ -38,6 +39,7 @@ module Fontist
 
     def filter(formulas)
       list = @license ? filter_by_license(formulas) : formulas
+      list = filter_by_restrictions(list) unless @version || @allow_restricted
       list = filter_by_passed_version(list) if @version
       return [] if list.empty?
 
@@ -51,6 +53,21 @@ module Fontist
       return matching if matching.any?
 
       raise Errors::LicenseNotAvailableError.new(@font_name, @license, formulas)
+    end
+
+    # An unrestricted formula is always preferred over a restricted one
+    # (fontist/fontist#218). A restricted version still wins when the user
+    # names it with --version or permits it with --allow-restricted; when
+    # every candidate is restricted, the normal choice picks among them.
+    def filter_by_restrictions(formulas)
+      unrestricted = formulas.reject(&:restricted?)
+      return formulas if unrestricted.empty? || unrestricted.size == formulas.size
+
+      skipped = formulas.select(&:restricted?)
+      skipped = skipped.map { |formula| "#{formula.key} (#{formula.restriction_label})" }
+      Fontist.ui.debug("Skipping restricted formulas for #{@font_name}: " \
+                       "#{skipped.join(', ')}")
+      unrestricted
     end
 
     def debug_other_formula_options(formulas, chosen)

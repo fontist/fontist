@@ -118,6 +118,9 @@ module Fontist
                  "or an SPDX identifier (e.g. OFL-1.1, MIT)"
     option :choose_formula, type: :boolean,
                             desc: "Choose interactively among matching formulas"
+    option :allow_restricted, type: :boolean,
+                              desc: "Allow restricted formulas when " \
+                                    "unrestricted ones exist"
     option :size_limit,
            type: :numeric, aliases: :S,
            desc: "Specify upper limit for file size of a formula to be installed" \
@@ -645,6 +648,7 @@ module Fontist
           styles.each do |style, installed|
             opts = []
             opts << "manual" if formula.manual?
+            opts << "embedding: #{style.embedding.join(', ')}" if style.embedding&.any?
             opts << install_label(installed)
             msg = "  #{style.type} (#{opts.join(', ')})"
 
@@ -667,6 +671,9 @@ module Fontist
 
     def print_formula_details(formula)
       Fontist.ui.say("  License: #{formula.license_label}")
+      if formula.restricted?
+        Fontist.ui.say("  Restrictions: #{formula.restriction_label}")
+      end
       versions = formula.all_fonts.flat_map(&:styles)
         .filter_map(&:version).uniq
       Fontist.ui.say("  Version: #{versions.join(', ')}") if versions.any?

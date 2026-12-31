@@ -367,6 +367,12 @@ $ fontist install "Garamond" --license OFL-1.1
 $ fontist install "Garamond" --choose-formula
 ----
 
+A formula may mark a font version as restricted (for example a trial version):
+`restrictions: [trial]`. When an unrestricted formula exists, Fontist picks the
+newest unrestricted one. A restricted version is still selected when named with
+`--version` or when `--allow-restricted` is given; when only restricted
+formulas exist, they are used.
+
 Supported options:
 
 `-l, --location=LOCATION`:: Specify installation location: `fontist` (default),
@@ -385,6 +391,7 @@ Supported options:
 `--license=TYPE`:: Only install from formulas matching this license: `open`,
                    `proprietary`, or an SPDX identifier (e.g. `OFL-1.1`, `MIT`)
 `--choose-formula`:: Choose interactively among matching formulas
+`--allow-restricted`:: Allow restricted formulas when unrestricted ones exist
 `-u, [--update-fontconfig]`:: Update Fontconfig
 `--collection-index=N`, `--format=FORMAT`, `--fallback-to-original`,
 `--subset-unicodes=LIST`, `--subset-text=TEXT`:: See <<Font operations>>
@@ -699,7 +706,9 @@ google/roboto_mono
   Italic (not installed)
 ----
 
-`--details` adds the formula's license, version and file size:
+`--details` adds the formula's license, version, file size and any
+restrictions; a style with OS/2 embedding restrictions shows them as
+`embedding: ...`:
 
 [source,sh]
 ----
