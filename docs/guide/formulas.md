@@ -143,6 +143,27 @@ fontist create-formula https://example.com/fonts/myfont.zip \
 - **New fonts**: Add support for fonts not yet in the main repository
 - **Contributing**: Prepare formulas for submission to the Fontist project
 
+## Font Relationships
+
+A font can declare relationships to other families under `relationships`:
+
+```yaml
+fonts:
+- name: D050000L
+  relationships:
+    substitutes_for:
+    - ITC Zapf Dingbats
+    - Zapf Dingbats
+    compatible_with:
+    - Some Metric Compatible Family
+    style_of: Some Original Family
+```
+
+`substitutes_for` lists families the font can stand in for; `compatible_with`
+lists metric-compatible families; `style_of` names the family it is a stylistic
+alternative of. Fontist uses them for `fontist relationships` and for the
+substitution aliases written by `fontist fontconfig update`.
+
 ## Private Formula Repositories
 
 Organizations can maintain private formula repositories for internal or licensed fonts.

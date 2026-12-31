@@ -575,15 +575,7 @@ module Fontist
     # key is therefore the longest directory prefix of the path that resolves
     # to a formula — not the first directory (fontist/fontist#585).
     def formula_from_path(path)
-      relative = Pathname.new(path).relative_path_from(Fontist.fonts_path).to_s
-      parts = relative.split(File::SEPARATOR)
-      (parts.size - 1).downto(1) do |depth|
-        formula = Formula.find_by_key(parts[0, depth].join(File::SEPARATOR))
-        return formula if formula
-      end
-      nil
-    rescue StandardError
-      nil
+      Formula.for_installed_path(path)
     end
 
     def find_fontist_paths

@@ -27,6 +27,7 @@ Complete command-line interface reference for Fontist.
 | [`fontist index`](/cli/index-cmd) | System font index |
 | [`fontist create-formula`](/cli/create-formula) | Create formulas |
 | `fontist archive create/install/list` | Pack or install redistributable font archives |
+| `fontist relationships FONT` | Show declared font relationships (substitutes, compatibility) |
 
 ## Global Options
 
