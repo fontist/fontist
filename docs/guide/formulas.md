@@ -314,6 +314,37 @@ Key fields for Windows FOD formulas:
 
 These formulas are restricted to the `windows` platform. Attempting to install them on macOS or Linux raises a `PlatformMismatchError`.
 
+## Font Restrictions
+
+A formula can mark a font version as restricted with `restrictions`:
+
+```yaml
+schema_version: 5
+name: Trial Font
+restrictions:
+  - trial
+fonts:
+  - name: Trial Font
+    styles:
+      - family_name: Trial Font
+        type: Regular
+        font: TrialFont.ttf
+        embedding:
+          - restricted-license
+```
+
+Formula-level `restrictions` takes labels such as `trial`,
+`no-commercial-use`, `restricted-license`, `preview-print`, `editable`,
+`no-subsetting` or `bitmap-only`. When several formulas provide a font,
+Fontist prefers the newest unrestricted formula: a restricted one is only
+picked when named with `--version`, allowed with `--allow-restricted`, or
+when no unrestricted formula exists.
+
+Style-level `embedding` records the OS/2 `fsType` embedding restrictions
+(derived from the font file when `create-formula` or an import builds the
+formula). `fontist list FONT --details` shows formula restrictions and
+style embedding.
+
 ## Related
 
 - [How Fontist Works](/guide/how-it-works) - Internal architecture and indexes

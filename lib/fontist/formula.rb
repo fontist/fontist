@@ -36,6 +36,7 @@ module Fontist
     attribute :open_license, :string
     attribute :requires_license_agreement, :string
     attribute :spdx_license, :string
+    attribute :restrictions, :string, collection: true
     attribute :platforms, :string, collection: true
     attribute :min_fontist, :string
     attribute :digest, :string
@@ -86,6 +87,7 @@ module Fontist
       map "license_url", to: :license_url
       map "open_license", to: :open_license
       map "spdx_license", to: :spdx_license
+      map "restrictions", to: :restrictions
       map "command", to: :command
       map "import_source", to: :import_source, polymorphic: {
         attribute: :type,
@@ -531,6 +533,19 @@ module Fontist
       else
         "unknown"
       end
+    end
+
+    # Whether the formula marks this font version as restricted
+    # (fontist/fontist#218): restricted versions are only chosen when the
+    # user asks for the version or allows restricted formulas.
+    def restricted?
+      Array(restrictions).any? { |r| !r.to_s.strip.empty? }
+    end
+
+    def restriction_label
+      return nil unless restricted?
+
+      Array(restrictions).map(&:to_s).join(", ")
     end
 
     def licensed_for_current_platform?

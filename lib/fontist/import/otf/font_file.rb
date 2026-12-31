@@ -5,7 +5,7 @@ module Fontist
         STYLE_ATTRIBUTES = %i[family_name type preferred_family_name
                               preferred_type full_name post_script_name
                               version description copyright font
-                              source_font].freeze
+                              source_font embedding].freeze
 
         COLLECTION_ATTRIBUTES = Fontist::RactorSupport.deep_freeze(
           STYLE_ATTRIBUTES.reject { |a| %i[font source_font].include?(a) },
@@ -93,6 +93,11 @@ module Fontist
 
         def license_url
           @metadata.license_url
+        end
+
+        def embedding
+          list = @metadata.embedding
+          list unless list.nil? || list.empty?
         end
 
         private
