@@ -1749,6 +1749,12 @@ font archive in a multitude of formats (those supported by
 https://github.com/fontist/excavate[Excavate], including zip, 7z, gzip, tar,
 cab, exe).
 
+Font collections (TTC, OTC and dfont) are supported too: pass a collection
+file directly, or an archive containing collections. Members are recorded
+under `font_collections` with their family names, styles and `ttc`/`otc`
+resource format, so `fontist install --collection-index` can select a member
+later.
+
 The `fontist create-formula` command supports archives located at remote URLs or
 local file paths.
 

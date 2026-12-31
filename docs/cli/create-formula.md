@@ -57,6 +57,10 @@ fontist create-formula https://dl.winehq.org/wine/source/10.x/wine-10.18.tar.xz 
 3. Detects font names, styles, and metadata
 4. Generates a formula YAML file
 
+Font collections (TTC/OTC/dfont) are analyzed per member: the formula lists
+them under `font_collections` and records the collection format (`ttc`, `otc`
+or `dfont`) on the resource. A collection file can be passed directly as `URL`.
+
 ## Generated Formula
 
 The formula is saved to `./Formulas/` directory with a filename based on the font name.
