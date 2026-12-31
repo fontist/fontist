@@ -10,7 +10,11 @@ module Fontist
       @formula = formula
       @font_name = font_name
       @no_progress = no_progress
-      @location = InstallLocation.create(formula, location_type: location)
+      @location = if location.is_a?(InstallLocations::BaseLocation)
+                    location
+                  else
+                    InstallLocation.create(formula, location_type: location)
+                  end
       @format_spec = format_spec
       @confirmation = confirmation
     end

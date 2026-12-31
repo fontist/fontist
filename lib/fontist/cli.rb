@@ -523,6 +523,10 @@ module Fontist
     desc "index SUBCOMMAND ...ARGS", "Manage system font index"
     subcommand "index", Fontist::IndexCLI
 
+    desc "archive SUBCOMMAND ...ARGS",
+         "Pack fonts into a redistributable archive, or install one"
+    subcommand "archive", Fontist::ArchiveCLI
+
     private
 
     def success

@@ -26,6 +26,7 @@ Complete command-line interface reference for Fontist.
 | [`fontist convert`](/cli/convert) | Convert, extract, instance or subset a font file |
 | [`fontist index`](/cli/index-cmd) | System font index |
 | [`fontist create-formula`](/cli/create-formula) | Create formulas |
+| `fontist archive create/install/list` | Pack or install redistributable font archives |
 
 ## Global Options
 

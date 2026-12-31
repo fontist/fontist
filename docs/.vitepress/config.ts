@@ -149,6 +149,7 @@ export default defineConfig({
           collapsed: true,
           items: [
             { text: "CI/CD Integration", link: "/guide/ci" },
+            { text: "Font Archives", link: "/guide/archive" },
             { text: "Fontconfig", link: "/guide/fontconfig" },
             { text: "Proxy Setup", link: "/guide/proxy" },
             {
