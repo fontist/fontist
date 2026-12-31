@@ -6,7 +6,7 @@ module Fontist
       FORMULA_ATTRIBUTES = %i[schema_version name platforms description homepage resources
                               font_collections fonts extract copyright
                               license_url requires_license_agreement
-                              open_license digest command
+                              open_license spdx_license digest command
                               import_source font_version].freeze
 
       attr_writer :resources,
@@ -228,7 +228,11 @@ family_id:)
       end
 
       def license_url
-        both_fonts.filter_map(&:license_url).first
+        @options[:license_url] || both_fonts.filter_map(&:license_url).first
+      end
+
+      def spdx_license
+        @options[:spdx_license]
       end
 
       def requires_license_agreement
