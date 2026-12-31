@@ -81,6 +81,10 @@ credentials are never sent to a mirror host.
 3. Detects font names, styles, and metadata
 4. Generates a formula YAML file
 
+Font collections (TTC/OTC/dfont) are analyzed per member: the formula lists
+them under `font_collections` and records the collection format (`ttc`, `otc`
+or `dfont`) on the resource. A collection file can be passed directly as `URL`.
+
 ## Generated Formula
 
 The formula is saved to `./Formulas/` directory with a filename based on the font name.

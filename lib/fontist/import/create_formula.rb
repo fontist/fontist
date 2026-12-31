@@ -128,21 +128,18 @@ module Fontist
         options
       end
 
+      # A collection-only archive has no standalone font files, so the
+      # collection's own file decides the resource format (ttc/otc/dfont).
       def detect_format_from_fonts
-        # Try to get format from extracted font files
-        font_file = extractor.font_files.first
-        return nil unless font_file
+        path = extractor.font_files.first&.path ||
+          extractor.font_collection_files.first&.filename
+        return nil unless path
 
-        # Extract format from file path extension
-        path = font_file.path
         ext = File.extname(path).downcase.delete(".")
-
-        # Map to standard format names
         case ext
         when "ttf", "otf", "woff", "woff2", "ttc", "otc", "dfont"
           ext
         else
-          # Default to ttf for unknown formats
           "ttf"
         end
       rescue StandardError
