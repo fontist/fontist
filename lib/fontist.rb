@@ -24,6 +24,8 @@ require_relative "fontist/yaml_backend"
 
 module Fontist
   # Core classes
+  autoload :Archive, "#{__dir__}/fontist/archive"
+  autoload :ArchiveCLI, "#{__dir__}/fontist/archive_cli"
   autoload :Config, "#{__dir__}/fontist/config"
   autoload :Css, "#{__dir__}/fontist/css"
   autoload :JSON, "#{__dir__}/fontist/json"

@@ -902,6 +902,46 @@ Import cache:
 
 
 
+=== Font archives: `fontist archive`
+
+A font archive is a zip file with a manifest and the font files of selected
+formulas, for distribution to machines that cannot download from the original
+font hosts (for example behind a firewall, or for reproducible CI builds).
+
+[source,sh]
+----
+$ fontist archive create ogc-fonts.zip "Roboto" "Courier Prime"
+$ fontist archive list ogc-fonts.zip
+$ fontist archive install ogc-fonts.zip
+----
+
+`fontist archive create OUTPUT FONT...` resolves the fonts like `install`
+does, downloads them into a temporary staging directory and packs them under
+`fonts/{formula-key}/` with a `manifest.yml` recording formula keys, license
+URLs, file sizes and SHA-256 checksums. It does not install the fonts on the
+packing machine. Options: `--formula` to pack whole formulas, `--format` to
+convert as in `install`, `--fallback-to-original`, `--accept-all-licenses`
+and `--no-progress`.
+
+`fontist archive install ARCHIVE` verifies every file's SHA-256, copies the
+files into `~/.fontist/fonts/{formula-key}/` and rebuilds the index. Later
+`fontist install` and `fontist status` lookups then find the fonts locally
+without network access. `fontist archive list ARCHIVE` shows the formulas
+and files in an archive.
+
+From Ruby:
+
+[source,ruby]
+----
+Fontist::Archive.create("ogc-fonts.zip", "Roboto", no_progress: true)
+Fontist::Archive.install("ogc-fonts.zip") # => installed paths
+Fontist::Archive::Manifest.read("ogc-fonts.zip")
+----
+
+The manifest records each formula's license URL; review the licenses before
+redistributing an archive.
+
+
 === Manage system font index: `fontist index`
 
 ==== General
