@@ -35,6 +35,7 @@ module Fontist
     attribute :license_url, :string
     attribute :open_license, :string
     attribute :requires_license_agreement, :string
+    attribute :spdx_license, :string
     attribute :platforms, :string, collection: true
     attribute :min_fontist, :string
     attribute :digest, :string
@@ -84,6 +85,7 @@ module Fontist
       map "requires_license_agreement", to: :requires_license_agreement
       map "license_url", to: :license_url
       map "open_license", to: :open_license
+      map "spdx_license", to: :spdx_license
       map "command", to: :command
       map "import_source", to: :import_source, polymorphic: {
         attribute: :type,
@@ -452,6 +454,59 @@ module Fontist
 
     def license_required?
       requires_license_agreement ? true : false
+    end
+
+    # License classification for selection and display (fontist/fontist#337).
+    # v5 formulas carry either open_license (openly licensed) or
+    # requires_license_agreement (the user accepts the license, typically
+    # proprietary); spdx_license names the license when known.
+    def open_licensed?
+      !open_license.to_s.strip.empty?
+    end
+
+    def proprietary?
+      !requires_license_agreement.to_s.strip.empty?
+    end
+
+    def license_type
+      return :open if open_licensed?
+      return :proprietary if proprietary?
+
+      :unknown
+    end
+
+    # Whether a requested license selector matches this formula: "open",
+    # "proprietary" (or "restricted"/"commercial"), or an SPDX identifier.
+    # An SPDX identifier without the -RFN/-no-RFN suffix matches both.
+    def matches_license?(requested)
+      wanted = requested.to_s.strip.downcase
+      return false if wanted.empty?
+      return open_licensed? if wanted == "open"
+      if %w[proprietary restricted commercial].include?(wanted)
+        return proprietary?
+      end
+      return false unless spdx_license
+
+      spdx_names.include?(wanted)
+    end
+
+    def spdx_names
+      base = spdx_license.to_s.strip.downcase
+      return [] if base.empty?
+
+      stripped = base.sub(/-no-rfn\z/, "").sub(/-rfn\z/, "")
+      [base, stripped].uniq
+    end
+
+    def license_label
+      case license_type
+      when :open
+        spdx_license ? "open (#{spdx_license})" : "open"
+      when :proprietary
+        "proprietary"
+      else
+        "unknown"
+      end
     end
 
     def licensed_for_current_platform?

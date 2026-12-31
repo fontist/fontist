@@ -26,6 +26,8 @@ fontist install FONT... [options]
 | `--version` | `-V` | string | Specify particular version of a font |
 | `--smallest` | `-s` | boolean | Install the smallest font by file size if several |
 | `--newest` | `-n` | boolean | Install the newest version of a font if several |
+| `--license TYPE` | | string | Only use formulas matching this license: `open`, `proprietary`, or an SPDX identifier (e.g. `OFL-1.1`, `MIT`) |
+| `--choose-formula` | | boolean | Choose interactively among matching formulas |
 | `--size-limit` | `-S` | numeric | Specify upper limit for file size of a formula to be installed (default: 500 MB) |
 | `--update-fontconfig` | `-u` | boolean | Update fontconfig |
 | `--location` | `-l` | string | Install location: `fontist` (default), `user`, `system` |
@@ -64,6 +66,15 @@ fontist install "Roboto" --version 2.0
 
 # Install whole formula
 fontist install "Roboto" --formula
+
+# Only use an openly licensed formula
+fontist install "Garamond" --license open
+
+# Match an SPDX identifier (OFL-1.1 matches both RFN and no-RFN variants)
+fontist install "Garamond" --license OFL-1.1
+
+# Choose among several matching formulas interactively
+fontist install "Garamond" --choose-formula
 ```
 
 

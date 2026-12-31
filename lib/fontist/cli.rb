@@ -42,6 +42,7 @@ module Fontist
       ],
       Fontist::Errors::ManualFontError => [STATUS_MANUAL_FONT_ERROR],
       Fontist::Errors::LicensingError => [STATUS_LICENSING_ERROR],
+      Fontist::Errors::LicenseNotAvailableError => [STATUS_FORMULA_NOT_FOUND],
       Fontist::Errors::ManifestCouldNotBeFoundError => [STATUS_MANIFEST_COULD_NOT_BE_FOUND_ERROR,
                                                         :overwrite,
                                                         "Manifest could not be found."],
@@ -111,6 +112,12 @@ module Fontist
                       desc: "Install the smallest font by file size if several"
     option :newest, type: :boolean, aliases: :n,
                     desc: "Install the newest version of a font if several"
+    option :license,
+           type: :string,
+           desc: "Only formulas matching this license: open, proprietary, " \
+                 "or an SPDX identifier (e.g. OFL-1.1, MIT)"
+    option :choose_formula, type: :boolean,
+                            desc: "Choose interactively among matching formulas"
     option :size_limit,
            type: :numeric, aliases: :S,
            desc: "Specify upper limit for file size of a formula to be installed" \
@@ -275,10 +282,21 @@ module Fontist
     end
 
     desc "list [FONT]", "List installation status of FONT or fonts in fontist"
+    option :license, type: :string,
+                     desc: "Only formulas matching this license: open, " \
+                           "proprietary, or an SPDX identifier"
+    option :details, type: :boolean,
+                     desc: "Show license, size and version details per formula"
     def list(font = nil)
       handle_class_options(options)
       formulas = Fontist::Font.list(font)
-      print_list(formulas)
+      if options[:license]
+        formulas = formulas.select do |formula, _|
+          formula.matches_license?(options[:license])
+        end
+        return list_license_empty(font) if formulas.empty?
+      end
+      print_list(formulas, details: options[:details])
       success
     rescue Fontist::Errors::GeneralError => e
       handle_error(e)
@@ -574,9 +592,10 @@ module Fontist
     end
 
     # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
-    def print_list(formulas)
+    def print_list(formulas, details: false)
       formulas.each do |formula, fonts|
         Fontist.ui.say(formula.key)
+        print_formula_details(formula) if details
 
         fonts.each do |font, styles|
           Fontist.ui.say(" #{font.name}")
@@ -597,6 +616,21 @@ module Fontist
       end
     end
     # rubocop:enable Metrics/AbcSize, Metrics/MethodLength
+
+    def list_license_empty(font)
+      subject = font ? "for '#{font}' " : ""
+      error("No formulas #{subject}match license '#{options[:license]}'.",
+            STATUS_FORMULA_NOT_FOUND)
+    end
+
+    def print_formula_details(formula)
+      Fontist.ui.say("  License: #{formula.license_label}")
+      versions = formula.all_fonts.flat_map(&:styles)
+        .filter_map(&:version).uniq
+      Fontist.ui.say("  Version: #{versions.join(', ')}") if versions.any?
+      size = formula.file_size
+      Fontist.ui.say("  Size: #{format_bytes(size)}") if size
+    end
 
     def install_label(status)
       case status

@@ -15,6 +15,8 @@ module Fontist
       @by_formula = options[:formula]
       @update_fontconfig = options[:update_fontconfig]
       @install_location = options[:location] || options[:install_location]
+      @license = options[:license]
+      @choose_formula = options[:choose_formula]
 
       # Accept FormatSpec or create from options
       @format_spec = options[:format_spec] || FormatSpec.from_options(options)
@@ -349,8 +351,24 @@ module Fontist
                           version: @version,
                           smallest: @smallest,
                           newest: @newest,
-                          format_spec: @format_spec)
-          .call(downloadable_formulas)
+                          format_spec: @format_spec,
+                          license: @license)
+          .call(choose_formula_if_requested(downloadable_formulas))
+    end
+
+    def choose_formula_if_requested(formulas)
+      return formulas unless @choose_formula && Fontist.interactive?
+
+      candidates =
+        if @license
+          formulas.select { |f| f.matches_license?(@license) }
+        else
+          formulas
+        end
+      return formulas if candidates.size <= 1
+
+      chosen = FormulaChoice.new(@name, candidates).call
+      chosen ? [chosen] : formulas
     end
 
     def downloadable_formulas

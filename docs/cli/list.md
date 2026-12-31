@@ -5,7 +5,7 @@ List installation status of fonts available in Fontist.
 ## Syntax
 
 ```sh
-fontist list [FONT]
+fontist list [FONT] [options]
 ```
 
 ## Arguments
@@ -13,6 +13,13 @@ fontist list [FONT]
 | Name | Required | Description |
 |------|----------|-------------|
 | `FONT` | No | Optional font name to filter results |
+
+## Options
+
+| Option | Type | Description |
+|--------|------|-------------|
+| `--license TYPE` | string | Only formulas matching this license: `open`, `proprietary`, or an SPDX identifier |
+| `--details` | boolean | Show license, version and file size details per formula |
 
 ## Examples
 
@@ -22,6 +29,12 @@ fontist list
 
 # Check status of a specific font
 fontist list "Fira Mono"
+
+# Show license, version and size details
+fontist list "Garamond" --details
+
+# List only open-licensed formulas
+fontist list "Garamond" --license open
 ```
 
 ## Output Format
