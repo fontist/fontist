@@ -4,6 +4,7 @@ module Fontist
       def initialize(url, options = {})
         @url = url
         @options = options
+        @headers = parse_headers
       end
 
       def call
@@ -184,7 +185,7 @@ module Fontist
       end
 
       def resource_options_without_sha
-        { urls: [@url] + mirrors, file_size: file_size }
+        { urls: url_entries([@url] + mirrors), file_size: file_size }
       end
 
       def resource_options_with_sha
@@ -197,7 +198,61 @@ module Fontist
 
         sha = prepare_sha256(sha)
 
-        { urls: urls, sha256: sha, file_size: file_size }
+        { urls: url_entries(urls), sha256: sha, file_size: file_size }
+      end
+
+      # Downloaded URLs without headers stay plain strings. The primary URL
+      # carries the --header map in the formula's `url` + `headers` shape when
+      # one was given; mirrors stay bare so credentials are never sent to a
+      # host the user did not name.
+      def url_entries(urls)
+        urls.each_with_index.map do |url, index|
+          if index.zero? && !@headers.empty?
+            { "url" => url, "headers" => @headers }
+          else
+            url
+          end
+        end
+      end
+
+      # Headers apply to the URL the user named and not to --mirror URLs.
+      def download_request(url)
+        return url if @headers.empty? || url != @url
+
+        Fontist::Utils::RequestUrl.new(url, @headers)
+      end
+
+      # Accepted forms: --header "Name: Value" (repeatable), a hash under
+      # :header, or a name => value hash under :headers.
+      def parse_headers
+        headers = hash_headers
+        header_entries.each do |entry|
+          name, value = entry.to_s.split(":", 2)
+          if name.to_s.strip.empty? || value.nil?
+            raise ArgumentError,
+                  "Invalid header #{entry.inspect}: use 'Name: Value'."
+          end
+
+          headers[name.strip] = value.strip
+        end
+        headers
+      end
+
+      def hash_headers
+        return {} unless @options[:headers].is_a?(Hash)
+
+        @options[:headers].to_h { |name, value| [name.to_s, value.to_s] }
+      end
+
+      def header_entries
+        option = @options[:header]
+        return [] if option.nil?
+
+        if option.is_a?(Hash)
+          return option.map { |name, value| "#{name}: #{value}" }
+        end
+
+        Array(option).flatten
       end
 
       def downloads
@@ -257,8 +312,9 @@ module Fontist
         progress_bar = @options.fetch(:verbose, false) ? :verbose : true
         cache_path = @options[:import_cache] || Fontist.import_cache_path
         cache_path = Pathname.new(cache_path) if cache_path.is_a?(String)
-        Fontist::Utils::Downloader.download(url, progress_bar: progress_bar,
-                                                 cache_path: cache_path).path
+        Fontist::Utils::Downloader.download(download_request(url),
+                                            progress_bar: progress_bar,
+                                            cache_path: cache_path).path
       end
     end
   end

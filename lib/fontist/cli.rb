@@ -416,6 +416,9 @@ module Fontist
                                 "Uses `fnmatch` patterns."
     option :name_prefix, desc: "Prefix to add to all font family names, " \
                                "e.g. 'Wine ' for compatibility fonts"
+    option :header, repeatable: true,
+                    desc: "HTTP header for the URL, as 'Name: Value' " \
+                          "(repeatable, e.g. 'Authorization: token ...')"
     option :schema_version, type: :numeric, default: 5,
                             desc: "Formula schema version (default: 5)"
     def create_formula(url)

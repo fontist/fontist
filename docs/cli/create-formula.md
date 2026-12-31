@@ -23,7 +23,8 @@ fontist create-formula URL [options]
 | `--subdir` | string | Subdirectory to extract fonts from |
 | `--file-pattern` | string | File pattern to match (e.g., "*.otf") |
 | `--name-prefix` | string | Prefix for font family names |
-| `--schema-version N | numeric | Formula schema version (default: 5) |
+| `--header` | array | HTTP header for the URL as `Name: Value` (can be repeated). Sent when downloading and recorded on the formula's primary URL |
+| `--schema-version N` | numeric | Formula schema version (default: 5) |
 
 ## Examples
 
@@ -48,7 +49,30 @@ fontist create-formula https://dl.winehq.org/wine/source/10.x/wine-10.18.tar.xz 
   --subdir fonts \
   --file-pattern "*.ttf" \
   --name-prefix "Wine "
+
+# Authenticated URL: send headers and record them in the formula
+fontist create-formula \
+  --header "Accept: application/octet-stream" \
+  --header "Authorization: token ghp_my_github_token" \
+  https://example.com/private/font-archive.zip
 ```
+
+The generated formula records the headers on the primary URL:
+
+```yaml
+resources:
+  font-archive.zip:
+    urls:
+      - url: https://example.com/private/font-archive.zip
+        headers:
+          Accept: application/octet-stream
+          Authorization: token ghp_my_github_token
+    sha256: "..."
+    file_size: 345678
+```
+
+Headers apply only to the URL you name (not to `--mirror` URLs), so
+credentials are never sent to a mirror host.
 
 ## How It Works
 
