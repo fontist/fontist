@@ -120,6 +120,26 @@ license:
 
 ---
 
+### Choosing a Formula by License
+
+When several formulas provide the same font, `--license` restricts the choice:
+
+```bash
+fontist install "Garamond" --license open
+fontist install "Garamond" --license proprietary
+fontist install "Garamond" --license OFL-1.1
+```
+
+Selectors are `open`, `proprietary` (also `restricted` or `commercial`), or
+an SPDX identifier from the formula's `spdx_license`. An SPDX identifier
+without its `-RFN`/`-no-RFN` suffix matches both variants. If no formula
+matches, the command fails with the available formulas and their licenses.
+
+`--choose-formula` lists the matching formulas with their license and version
+and lets you pick one interactively. `fontist list FONT --details` shows each
+formula's license, version and size, and `fontist list --license open` filters
+the listing.
+
 ## Fontist License Error Handling
 
 ### Exit Code 4: Licensing Error

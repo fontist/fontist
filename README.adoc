@@ -353,6 +353,20 @@ older version, then the formula is avoided to use. In order to see which
 formulas were excluded from the search, the `-v, --verbose` option can be
 specified.
 
+When the same font is provided by several formulas, use `--license` to restrict
+the choice to formulas matching a license: `open`, `proprietary` (also
+`restricted` or `commercial`), or an SPDX identifier such as `OFL-1.1`,
+`MIT`, or `Apache-2.0` (an identifier without its `-RFN`/`-no-RFN` suffix
+matches both variants). `--choose-formula` lists the matching formulas
+(license and version) and lets you pick one interactively.
+
+[source,sh]
+----
+$ fontist install "Garamond" --license open
+$ fontist install "Garamond" --license OFL-1.1
+$ fontist install "Garamond" --choose-formula
+----
+
 Supported options:
 
 `-l, --location=LOCATION`:: Specify installation location: `fontist` (default),
@@ -368,6 +382,9 @@ Supported options:
 `-n, [--newest]`:: Install the newest version of a font if several
 `-S, [--size-limit=N]`:: Specify upper limit for file size of a formula to be installed
                        (default is 300 MB)
+`--license=TYPE`:: Only install from formulas matching this license: `open`,
+                   `proprietary`, or an SPDX identifier (e.g. `OFL-1.1`, `MIT`)
+`--choose-formula`:: Choose interactively among matching formulas
 `-u, [--update-fontconfig]`:: Update Fontconfig
 `--collection-index=N`, `--format=FORMAT`, `--fallback-to-original`,
 `--subset-unicodes=LIST`, `--subset-text=TEXT`:: See <<Font operations>>
@@ -681,6 +698,22 @@ google/roboto_mono
   Regular (not installed)
   Italic (not installed)
 ----
+
+`--details` adds the formula's license, version and file size:
+
+[source,sh]
+----
+$ fontist list "segoe ui" --details
+segoe_ui
+  License: proprietary
+  Version: 5.00, 5.01
+  Size: 1.2 MB
+ Segoe UI
+  Regular (installed)
+----
+
+`--license` filters the listed formulas by license, using the same selectors
+as `fontist install --license` (`open`, `proprietary`, or an SPDX identifier).
 
 === List installed font paths: `fontist manifest locations`
 

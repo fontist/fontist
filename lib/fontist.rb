@@ -40,6 +40,7 @@ module Fontist
   autoload :FormatSpec, "#{__dir__}/fontist/format_spec"
   autoload :Formula, "#{__dir__}/fontist/formula"
   autoload :FormulaCollection, "#{__dir__}/fontist/formula"
+  autoload :FormulaChoice, "#{__dir__}/fontist/formula_choice"
   autoload :FormulaPicker, "#{__dir__}/fontist/formula_picker"
   autoload :FormulaSuggestion, "#{__dir__}/fontist/formula_suggestion"
   autoload :Helpers, "#{__dir__}/fontist/helpers"

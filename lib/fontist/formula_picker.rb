@@ -4,10 +4,11 @@ module Fontist
   class FormulaPicker
     def initialize(font_name,
                    size_limit: nil, version: nil, smallest: nil, newest: nil,
-                   format_spec: nil)
+                   format_spec: nil, license: nil)
       @font_name = font_name
       @size_limit = size_limit || Fontist.formula_size_limit_in_megabytes
       @format_spec = format_spec
+      @license = license
 
       @options = {}
       @version = @options[:version] = version if version
@@ -28,20 +29,41 @@ module Fontist
         list = filtered
       end
 
-      choose(list)
+      chosen = choose(list)
+      debug_other_formula_options(formulas, chosen)
+      chosen
     end
 
     private
 
     def filter(formulas)
-      list = formulas
-
-      list = filter_by_passed_version(formulas) if @version
+      list = @license ? filter_by_license(formulas) : formulas
+      list = filter_by_passed_version(list) if @version
       return [] if list.empty?
 
       list = ensure_size_limit(list) if @options.empty?
 
       ensure_fontist_version(list)
+    end
+
+    def filter_by_license(formulas)
+      matching = formulas.select { |formula| formula.matches_license?(@license) }
+      return matching if matching.any?
+
+      raise Errors::LicenseNotAvailableError.new(@font_name, @license, formulas)
+    end
+
+    def debug_other_formula_options(formulas, chosen)
+      return unless Fontist.ui.debug?
+
+      keys = chosen.map(&:key)
+      others = formulas.reject { |formula| keys.include?(formula.key) }
+      return if others.empty?
+
+      options = others.map do |formula|
+        "#{formula.key} (#{formula.license_label})"
+      end
+      Fontist.ui.debug("Other formulas for #{@font_name}: #{options.join(', ')}")
     end
 
     # Formulas offering the requested format come first. When none does, a

@@ -74,6 +74,19 @@ module Fontist
 
     class LicensingError < GeneralError; end
 
+    # No formula for a font matches the requested --license selector.
+    class LicenseNotAvailableError < GeneralError
+      def initialize(font_name, license, formulas = [])
+        available = Array(formulas).map do |formula|
+          "#{formula.key} (#{formula.license_label})"
+        end
+        message = "No formula for '#{font_name}' matches license " \
+                  "'#{license}'."
+        message += " Available: #{available.join(', ')}." if available.any?
+        super(message)
+      end
+    end
+
     class ManifestCouldNotBeFoundError < GeneralError; end
 
     class ManifestCouldNotBeReadError < GeneralError; end
