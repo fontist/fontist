@@ -1,5 +1,43 @@
+require "cgi"
+
 module Fontist
   class Fontconfig
+    class << self
+      # XML alias rules for the font relationships declared by +formulas+:
+      # requesting a target family accepts the related font
+      # (fontist/fontist#336).
+      def alias_rules(formulas)
+        alias_pairs(formulas).map do |target, family|
+          <<~XML.chomp
+            <alias binding="same">
+              <family>#{escape_xml(target)}</family>
+              <accept>
+                <family>#{escape_xml(family)}</family>
+              </accept>
+            </alias>
+          XML
+        end
+      end
+
+      # [target_family, related_family] pairs, deduplicated.
+      def alias_pairs(formulas)
+        Array(formulas).flat_map do |formula|
+          formula.all_fonts.flat_map do |font|
+            rel = font.relationships
+            next [] if rel.nil? || rel.empty?
+
+            rel.target_families.filter_map do |target|
+              [target, font.name] unless target.casecmp?(font.name.to_s)
+            end
+          end
+        end.uniq
+      end
+
+      def escape_xml(value)
+        CGI.escapeHTML(value.to_s)
+      end
+    end
+
     def self.update
       Fontist::RactorSupport.assert_main_ractor!("Fontconfig update")
       new.update
@@ -37,9 +75,9 @@ module Fontist
       Utils::System.fontconfig_installed?
     end
 
+    # Rewritten on every update so installed formulas' substitution
+    # aliases stay current.
     def create_config
-      return if File.exist?(config_path)
-
       FileUtils.mkdir_p(File.dirname(config_path))
       File.write(config_path, config_content)
     end
@@ -53,13 +91,29 @@ module Fontist
     end
 
     def config_content
+      rules = self.class.alias_rules(installed_formulas)
+      alias_block = rules.map { |rule| indent_xml(rule) }.join("\n")
+      alias_block = "\n#{alias_block}" unless alias_block.empty?
+
       <<~CONTENT
         <?xml version='1.0'?>
         <!DOCTYPE fontconfig SYSTEM 'fonts.dtd'>
         <fontconfig>
-          <dir>#{Fontist.fonts_path}</dir>
+          <dir>#{self.class.escape_xml(Fontist.fonts_path)}</dir>#{alias_block}
         </fontconfig>
       CONTENT
+    end
+
+    def indent_xml(xml)
+      xml.lines.map { |line| "  #{line}" }.join
+    end
+
+    def installed_formulas
+      Indexes::FontistIndex.instance.fonts.filter_map do |font|
+        Formula.for_installed_path(font.path)
+      end.uniq(&:key)
+    rescue StandardError
+      []
     end
 
     def regenerate_fontconfig_cache

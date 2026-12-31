@@ -871,7 +871,48 @@ $ fontist fontconfig update
 This command will create a Fontist-specific `fontconfig` config file at
 `~/.config/fontconfig/conf.d/10-fontist.conf`.
 
-To remove it, please use:
+When installed formulas declare font relationships (`substitutes_for`,
+`compatible_with`, `style_of`), `fontist fontconfig update` also writes
+fontconfig `<alias>` rules so that requesting a family a font can stand in for
+also accepts that font. For example, a formula declaring that `D050000L`
+substitutes for `Zapf Dingbats` produces:
+
+[source,xml]
+----
+<alias binding="same">
+  <family>Zapf Dingbats</family>
+  <accept>
+    <family>D050000L</family>
+  </accept>
+</alias>
+----
+
+Fontist never swaps fonts silently: relationships are metadata for an explicit
+choice and for fontconfig. To inspect them:
+
+[source,sh]
+----
+$ fontist relationships "Zapf Dingbats"
+Relationships for 'Zapf Dingbats':
+  Fonts that can substitute for 'Zapf Dingbats':
+    D050000L [urw-base35-fonts; open (OFL-1.1-RFN)]
+----
+
+`fontist relationships FONT` also shows the relationships declared by `FONT`
+itself (`Substitutes for`, `Compatible with`, `Style of`). In formulas, they
+live on the font:
+
+[source,yaml]
+----
+fonts:
+- name: D050000L
+  relationships:
+    substitutes_for:
+    - ITC Zapf Dingbats
+    - Zapf Dingbats
+----
+
+To remove the fontconfig file, please use:
 
 [source,sh]
 ----

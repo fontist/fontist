@@ -236,6 +236,30 @@ module Fontist
         end
       end
 
+      # The formula owning a font path inside the fontist library: the key is
+      # the longest directory prefix of the path that resolves to a formula
+      # (fontist/fontist#585).
+      def for_installed_path(path, context: nil)
+        Fontist.with_context(context) do
+          prefix = "#{Fontist.fonts_path}#{File::SEPARATOR}"
+          full = path.to_s
+          next unless full.start_with?(prefix)
+
+          parts = full.delete_prefix(prefix).split(File::SEPARATOR)
+          found = nil
+          (parts.size - 1).downto(1) do |depth|
+            formula = find_by_key(parts[0, depth].join(File::SEPARATOR))
+            if formula
+              found = formula
+              break
+            end
+          end
+          found
+        end
+      rescue StandardError
+        nil
+      end
+
       def from_file(path, cache: true, context: nil)
         Fontist.with_context(context) do
           unless File.exist?(path)
@@ -536,6 +560,17 @@ module Fontist
 
     def all_fonts
       Array(fonts) + collection_fonts
+    end
+
+    # Declared font relationships in this formula:
+    # [{ family: "D050000L", relationships: FontRelationships }]
+    def font_relationships
+      all_fonts.filter_map do |font|
+        rel = font.relationships
+        next if rel.nil? || rel.empty?
+
+        { family: font.name, relationships: rel }
+      end
     end
 
     def collection_fonts

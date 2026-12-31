@@ -362,6 +362,29 @@ module Fontist
       handle_error(e)
     end
 
+    desc "relationships FONT", "Show declared font relationships"
+    long_desc <<-LONGDESC
+      Shows the relationships declared for FONT by the formulas (families it
+      substitutes for, metric-compatible families, style-of) and the fonts
+      that declare they can substitute for FONT.
+    LONGDESC
+    option :json, type: :boolean, desc: "Output as JSON"
+    def relationships(font)
+      handle_class_options(options)
+      declared = Fontist::Relationships.declared(font)
+      providers = Fontist::Relationships.substitutes(font)
+      if options[:json]
+        Fontist.ui.say(
+          Fontist::JSON.pretty(relationships_payload(font, declared, providers)),
+        )
+      else
+        print_relationships(font, declared, providers)
+      end
+      success
+    rescue Fontist::Errors::GeneralError => e
+      handle_error(e)
+    end
+
     desc "css FAMILY", "Print a Google Fonts CSS URL, or build local CSS"
     long_desc <<-LONGDESC
       Prints the Google Fonts CSS2 URL for FAMILY (no network, no install).
@@ -656,6 +679,44 @@ module Fontist
       when true then "installed"
       when false then "not installed"
       else "installed (system)"
+      end
+    end
+
+    def relationships_payload(font, declared, providers)
+      {
+        font: font,
+        substitutes_for: Array(declared.substitutes_for),
+        compatible_with: Array(declared.compatible_with),
+        style_of: declared.style_of,
+        substitutes: providers.map do |match|
+          { family: match.family, formula: match.formula,
+            license: match.license_label }
+        end,
+      }
+    end
+
+    def print_relationships(font, declared, providers)
+      Fontist.ui.say("Relationships for '#{font}':")
+      if declared.empty? && providers.empty?
+        Fontist.ui.say("  (none declared)")
+        return
+      end
+
+      if Array(declared.substitutes_for).any?
+        Fontist.ui.say("  Substitutes for: " \
+                       "#{declared.substitutes_for.join(', ')}")
+      end
+      if Array(declared.compatible_with).any?
+        Fontist.ui.say("  Compatible with: " \
+                       "#{declared.compatible_with.join(', ')}")
+      end
+      Fontist.ui.say("  Style of: #{declared.style_of}") if declared.style_of
+      return if providers.empty?
+
+      Fontist.ui.say("  Fonts that can substitute for '#{font}':")
+      providers.each do |match|
+        Fontist.ui.say("    #{match.family} [#{match.formula}; " \
+                       "#{match.license_label}]")
       end
     end
 
