@@ -1,0 +1,94 @@
+# Shipped artifact audit, the parsanol-ruby way: install the gem PUBLISHED
+# on rubygems — not the repo — on every supported platform and run the
+# installed-gem smoke (the native magnus tier and the FFI cdylib tier both
+# load and answer, the pure-Ruby tier agrees). Repo CI tests the checkout;
+# this tests the registry, where a partial platform publish, a source gem
+# resolving where the platform gem should, or a missing cdylib would
+# otherwise be invisible.
+#
+# Runs after each successful release run (and on demand).
+name: shipped-audit
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Release"]
+    types: [completed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shipped-audit
+  cancel-in-progress: false
+
+jobs:
+  gem:
+    name: Audit gem on ${{ matrix.platform }}
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: x86_64-linux, os: ubuntu-22.04 }
+          - { platform: aarch64-linux, os: ubuntu-22.04-arm }
+          - { platform: arm64-darwin, os: macos-15 }
+          - { platform: x86_64-darwin, os: macos-15-intel }
+          - { platform: x64-mingw-ucrt, os: windows-2025 }
+          - { platform: aarch64-mingw-ucrt, os: windows-11-arm }
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+
+      # From rubygems, no --platform pin: resolution must land on the
+      # precompiled gem for this runner all by itself.
+      - name: Install the published gem
+        shell: bash
+        run: gem install --no-document fontist
+
+      - name: Assert a precompiled gem was selected
+        shell: bash
+        run: |
+          platform=$(ruby -e 'require "fontist"; puts Gem::Specification.find_by_name("fontist").platform')
+          version=$(ruby -e 'require "fontist"; puts Fontist::VERSION')
+          echo "auditing fontist $version ($platform) installed from rubygems"
+          if [ "$platform" = "ruby" ]; then
+            echo "::error::rubygems resolved the source gem; the platform gem is missing or unruly"
+            exit 1
+          fi
+
+      # Outside the checkout, so the installed gem is the one loaded.
+      - name: Run the installed-gem tier smoke
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP"
+          ruby "$GITHUB_WORKSPACE/.github/scripts/test_installed_gem.rb"
+
+  # No musl runner: audit in the Alpine container by exact platform file.
+  gem-musl:
+    name: Audit gem on x86_64-linux-musl
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the published musl gem and run the smoke (Alpine)
+        shell: bash
+        run: |
+          docker run --rm -v "$PWD:/w:ro" ruby:3.4-alpine sh -ec '
+            apk add --no-cache build-base git
+            gem fetch fontist --platform=x86_64-linux-musl
+            gem install --no-document fontist-*x86_64-linux-musl.gem
+            platform=$(ruby -e "require \"fontist\"; puts Gem::Specification.find_by_name(\"fontist\").platform")
+            echo "auditing fontist on musl ($platform)"
+            case "$platform" in
+              *musl*) ;;
+              *) echo "::error::the musl gem did not install (got $platform)"; exit 1;;
+            esac
+            cd /tmp
+            ruby /w/.github/scripts/test_installed_gem.rb
+          '

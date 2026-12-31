@@ -5,9 +5,8 @@ module Fontist
   # declares a `weight:`. A declaration belongs to the style that made it —
   # its family name and style type, both lowercased (fontist/formulas#327).
   #
-  # Built by Fontist::Native.declared_weights_from_yaml on the Rust tier and
-  # directly from the formula's styles on the Ruby tier; both return this
-  # same type.
+  # Built by the selected product-kernel tier (Fontist::Engine) and directly
+  # from the formula's styles on the Ruby tier; all return this same type.
   class DeclaredWeights
     include Enumerable
 

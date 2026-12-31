@@ -1,0 +1,284 @@
+---
+schema_version: 5
+name: Overpass
+description: Overpass Font
+homepage: http://overpassfont.org
+resources:
+  overpass.zip:
+    urls:
+    - https://github.com/RedHatOfficial/Overpass/releases/download/3.0.2/overpass-desktop-fonts.zip
+    sha256: 10d2186ad1e1e628122f2e4ea0bbde16438e34a0068c35190d41626d89bb64e4
+    file_size: 911249
+    format: otf
+fonts:
+- name: Overpass
+  styles:
+  - family_name: Overpass
+    type: Bold
+    full_name: Overpass Bold
+    post_script_name: Overpass-Bold
+    version: 3.000;DELV;Overpass
+    description: Copyright (c) 2011-2016 by Red Hat, Inc. All rights reserved.
+    copyright: Copyright © 2016 by Red Hat, Inc. All rights reserved.
+    font: overpass-bold.otf
+    formats:
+    - otf
+  - family_name: Overpass
+    type: Bold Italic
+    full_name: Overpass Bold Italic
+    post_script_name: Overpass-BoldItalic
+    version: 3.000;DELV;Overpass
+    description: Overpass is an open source webfont family inspired by Highway Gothic.
+      Sponsored by Red Hat and created by Delve Fonts.
+    copyright: Copyright (c) 2016 by Red Hat, Inc. All rights reserved.
+    font: overpass-bold-italic.otf
+    formats:
+    - otf
+  - family_name: Overpass
+    type: Italic
+    full_name: Overpass Italic
+    post_script_name: Overpass-Italic
+    version: 3.000;DELV;Overpass
+    description: Overpass is an open source webfont family inspired by Highway Gothic.
+      Sponsored by Red Hat and created by Delve Fonts.
+    copyright: Copyright (c) 2016 by Red Hat, Inc. All rights reserved.
+    font: overpass-italic.otf
+    formats:
+    - otf
+  - family_name: Overpass
+    type: Regular
+    full_name: Overpass Regular
+    post_script_name: Overpass-Regular
+    version: 3.000;DELV;Overpass
+    description: Copyright (c) 2011-2016 by Red Hat, Inc. All rights reserved.
+    copyright: Copyright © 2016 by Red Hat, Inc. All rights reserved.
+    font: overpass-regular.otf
+    formats:
+    - otf
+- name: Overpass ExtraBold
+  styles:
+  - family_name: Overpass ExtraBold
+    type: Italic
+    preferred_family_name: Overpass
+    preferred_type: ExtraBold Italic
+    full_name: Overpass ExtraBold Italic
+    post_script_name: Overpass-ExtraBoldItalic
+    version: 3.000;DELV;Overpass
+    description: Overpass is an open source webfont family inspired by Highway Gothic.
+      Sponsored by Red Hat and created by Delve Fonts.
+    copyright: Copyright (c) 2016 by Red Hat, Inc. All rights reserved.
+    font: overpass-extrabold-italic.otf
+    formats:
+    - otf
+  - family_name: Overpass ExtraBold
+    type: Regular
+    preferred_family_name: Overpass
+    preferred_type: ExtraBold
+    full_name: Overpass ExtraBold
+    post_script_name: Overpass-ExtraBold
+    version: 3.000;DELV;Overpass
+    description: Copyright (c) 2011-2016 by Red Hat, Inc. All rights reserved.
+    copyright: Copyright © 2016 by Red Hat, Inc. All rights reserved.
+    font: overpass-extrabold.otf
+    formats:
+    - otf
+- name: Overpass ExtraLight
+  styles:
+  - family_name: Overpass ExtraLight
+    type: Italic
+    preferred_family_name: Overpass
+    preferred_type: ExtraLight Italic
+    full_name: Overpass ExtraLight Italic
+    post_script_name: Overpass-ExtraLightItalic
+    version: 3.000;DELV;Overpass
+    description: Overpass is an open source webfont family inspired by Highway Gothic.
+      Sponsored by Red Hat and created by Delve Fonts.
+    copyright: Copyright (c) 2016 by Red Hat, Inc. All rights reserved.
+    font: overpass-extralight-italic.otf
+    formats:
+    - otf
+  - family_name: Overpass ExtraLight
+    type: Regular
+    preferred_family_name: Overpass
+    preferred_type: ExtraLight
+    full_name: Overpass ExtraLight
+    post_script_name: Overpass-ExtraLight
+    version: 3.000;DELV;Overpass
+    description: Copyright (c) 2011-2016 by Red Hat, Inc. All rights reserved.
+    copyright: Copyright © 2016 by Red Hat, Inc. All rights reserved.
+    font: overpass-extralight.otf
+    formats:
+    - otf
+- name: Overpass Heavy
+  styles:
+  - family_name: Overpass Heavy
+    type: Italic
+    preferred_family_name: Overpass
+    preferred_type: Heavy Italic
+    full_name: Overpass Heavy Italic
+    post_script_name: Overpass-HeavyItalic
+    version: 3.000;DELV;Overpass
+    description: Overpass is an open source webfont family inspired by Highway Gothic.
+      Sponsored by Red Hat and created by Delve Fonts.
+    copyright: Copyright (c) 2016 by Red Hat, Inc. All rights reserved.
+    font: overpass-heavy-italic.otf
+    formats:
+    - otf
+  - family_name: Overpass Heavy
+    type: Regular
+    preferred_family_name: Overpass
+    preferred_type: Heavy
+    full_name: Overpass Heavy
+    post_script_name: Overpass-Heavy
+    version: 3.000;DELV;Overpass
+    description: Copyright (c) 2011-2016 by Red Hat, Inc. All rights reserved.
+    copyright: Copyright © 2016 by Red Hat, Inc. All rights reserved.
+    font: overpass-heavy.otf
+    formats:
+    - otf
+- name: Overpass Light
+  styles:
+  - family_name: Overpass Light
+    type: Bold
+    weight: 700    # fontist/fontist#575: legacy file ships usWeightClass=600
+    preferred_family_name: Overpass
+    preferred_type: SemiBold
+    full_name: Overpass SemiBold
+    post_script_name: Overpass-SemiBold
+    version: 3.000;DELV;Overpass
+    description: Copyright (c) 2011-2016 by Red Hat, Inc. All rights reserved.
+    copyright: Copyright © 2016 by Red Hat, Inc. All rights reserved.
+    font: overpass-semibold.otf
+    formats:
+    - otf
+  - family_name: Overpass Light
+    type: Italic
+    preferred_family_name: Overpass
+    preferred_type: Light Italic
+    full_name: Overpass Light Italic
+    post_script_name: Overpass-LightItalic
+    version: 3.000;DELV;Overpass
+    description: Overpass is an open source webfont family inspired by Highway Gothic.
+      Sponsored by Red Hat and created by Delve Fonts.
+    copyright: Copyright (c) 2016 by Red Hat, Inc. All rights reserved.
+    font: overpass-light-italic.otf
+    formats:
+    - otf
+  - family_name: Overpass Light
+    type: Regular
+    preferred_family_name: Overpass
+    preferred_type: Light
+    full_name: Overpass Light
+    post_script_name: Overpass-Light
+    version: 3.000;DELV;Overpass
+    description: Copyright (c) 2011-2016 by Red Hat, Inc. All rights reserved.
+    copyright: Copyright © 2016 by Red Hat, Inc. All rights reserved.
+    font: overpass-light.otf
+    formats:
+    - otf
+- name: Overpass Mono
+  styles:
+  - family_name: Overpass Mono
+    type: Bold
+    full_name: Overpass Mono Bold
+    post_script_name: OverpassMono-Bold
+    version: 1.000;DELV;Overpass
+    description: Overpass is an open source webfont family inspired by Highway Gothic.
+      Sponsored by Red Hat and created by Delve Fonts.
+    copyright: Copyright (c) 2016 by Red Hat, Inc. All rights reserved.
+    font: overpass-mono-bold.otf
+    formats:
+    - otf
+  - family_name: Overpass Mono
+    type: Regular
+    full_name: Overpass Mono Regular
+    post_script_name: OverpassMono-Regular
+    version: 1.000;DELV;Overpass
+    description: Overpass is an open source webfont family inspired by Highway Gothic.
+      Sponsored by Red Hat and created by Delve Fonts.
+    copyright: Copyright (c) 2016 by Red Hat, Inc. All rights reserved.
+    font: overpass-mono-regular.otf
+    formats:
+    - otf
+- name: Overpass Mono Light
+  styles:
+  - family_name: Overpass Mono Light
+    type: Bold
+    weight: 700    # fontist/fontist#575: legacy file ships usWeightClass=600
+    preferred_family_name: Overpass Mono
+    preferred_type: SemiBold
+    full_name: Overpass Mono SemiBold
+    post_script_name: OverpassMono-SemiBold
+    version: 1.000;DELV;Overpass
+    description: Overpass is an open source webfont family inspired by Highway Gothic.
+      Sponsored by Red Hat and created by Delve Fonts.
+    copyright: Copyright (c) 2016 by Red Hat, Inc. All rights reserved.
+    font: overpass-mono-semibold.otf
+    formats:
+    - otf
+  - family_name: Overpass Mono Light
+    type: Regular
+    preferred_family_name: Overpass Mono
+    preferred_type: Light
+    full_name: Overpass Mono Light
+    post_script_name: OverpassMono-Light
+    version: 1.000;DELV;Overpass
+    description: Overpass is an open source webfont family inspired by Highway Gothic.
+      Sponsored by Red Hat and created by Delve Fonts.
+    copyright: Copyright (c) 2016 by Red Hat, Inc. All rights reserved.
+    font: overpass-mono-light.otf
+    formats:
+    - otf
+- name: Overpass SemiBold
+  styles:
+  - family_name: Overpass SemiBold
+    type: Italic
+    preferred_family_name: Overpass
+    preferred_type: SemiBold Italic
+    full_name: Overpass SemiBold Italic
+    post_script_name: Overpass-SemiBoldItalic
+    version: 3.000;DELV;Overpass
+    description: Overpass is an open source webfont family inspired by Highway Gothic.
+      Sponsored by Red Hat and created by Delve Fonts.
+    copyright: Copyright (c) 2016 by Red Hat, Inc. All rights reserved.
+    font: overpass-semibold-italic.otf
+    formats:
+    - otf
+- name: Overpass Thin
+  styles:
+  - family_name: Overpass Thin
+    type: Italic
+    preferred_family_name: Overpass
+    preferred_type: Thin Italic
+    full_name: Overpass Thin Italic
+    post_script_name: Overpass-ThinItalic
+    version: 3.000;DELV;Overpass
+    description: Overpass is an open source webfont family inspired by Highway Gothic.
+      Sponsored by Red Hat and created by Delve Fonts.
+    copyright: Copyright (c) 2016 by Red Hat, Inc. All rights reserved.
+    font: overpass-thin-italic.otf
+    formats:
+    - otf
+  - family_name: Overpass Thin
+    type: Regular
+    preferred_family_name: Overpass
+    preferred_type: Thin
+    full_name: Overpass Thin
+    post_script_name: Overpass-Thin
+    version: 3.000;DELV;Overpass
+    description: Copyright (c) 2011-2016 by Red Hat, Inc. All rights reserved.
+    copyright: Copyright © 2016 by Red Hat, Inc. All rights reserved.
+    font: overpass-thin.otf
+    formats:
+    - otf
+extract: {}
+copyright: Copyright (c) 2016 by Red Hat, Inc. All rights reserved.
+spdx_license: OFL-1.1-no-RFN
+license_url: http://scripts.sil.org/cms/scripts/page.php?item_id=OFL_web  https://www.gnu.org/copyleft/lesser.html
+open_license: |+
+  Copyright 2016 Red Hat, Inc.,
+
+  This Font Software is dual licensed under the SIL Open Font License and the GNU Lesser General Public License, LGPL 2.1 : http://www.gnu.org/licenses/old-licenses/lgpl-2.1.en.html OFL 1.1 : http://scripts.sil.org/OFL
+
+command: create-formula https://github.com/RedHatOfficial/Overpass/releases/download/3.0.2/overpass-desktop-fonts.zip
+...

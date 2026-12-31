@@ -4,14 +4,14 @@ version = "0.1.0"
 edition = "2021"
 rust-version = "1.75"
 license = "BSD-3-Clause"
-description = "Rust extension for the fontist gem: declared-weight parsing + canonical weight lookup (magnus over fontist-rs)"
+description = "Rust extension for the fontist gem: the fontist-rs product kernel through magnus (native tier) and its JSON dispatcher (shared with the ffi tier)"
 
 [lib]
 crate-type = ["cdylib"]
 
 [dependencies]
 magnus = { version = "0.9", features = ["bytes"] }
-fontist = { git = "https://github.com/fontist/fontist-rs", rev = "25352bb73dd261f6674385a218f2df1abb90610a" }
+fontist_kernel = { path = "../fontist_kernel" }
 # 0.9.127 is the version of the workspace-patched rb-sys git rev (abec4877),
 # which carries Ruby 4.1 support; crates.io's 0.9.130 predates it.
 # stable-api-compiled-fallback: the cross build's explicit --target keeps

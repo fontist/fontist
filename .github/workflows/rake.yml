@@ -346,3 +346,53 @@ jobs:
 
       - name: Test
         run: PATH="$(ruby -e 'puts Gem.user_dir')/bin:$PATH" bundle exec rake
+
+  # fontist/fontist#548/#540: the engine tiers are forced in CI — each
+  # matrix cell selects one fontisan engine tier and one product-kernel tier
+  # (FONTISAN_ENGINE / FONTIST_ENGINE, strict so a missing tier fails instead
+  # of silently falling back). The ruby cell is the mandatory full validator
+  # + font spec run with the engine forced to Ruby.
+  engine-tiers:
+    name: Engine tier ${{ matrix.tier }} (forced)
+    needs: prepare
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        tier: [ruby, native, ffi]
+    env:
+      FONTISAN_ENGINE: ${{ matrix.tier }}
+      FONTISAN_ENGINE_STRICT: "1"
+      FONTIST_ENGINE: ${{ matrix.tier }}
+      FONTIST_ENGINE_STRICT: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+
+      - name: Build the native product tier
+        if: matrix.tier != 'ruby'
+        run: bundle exec rake compile
+
+      - name: Build the FFI product tier cdylib
+        if: matrix.tier == 'ffi'
+        run: bundle exec rake cdylib:build
+
+      - name: Run the validator, font and tier regression specs
+        run: |
+          bundle exec rspec \
+            spec/fontist/validator_spec.rb \
+            spec/fontist/font_spec.rb \
+            spec/fontist/font_operations_engine_spec.rb \
+            spec/fontist/native_routing_spec.rb \
+            spec/fontist/conformance_goldens_spec.rb \
+            spec/fontist/engine_spec.rb \
+            spec/fontist/css_styles_spec.rb \
+            spec/fontist/system_index_batch_scan_spec.rb

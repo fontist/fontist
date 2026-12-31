@@ -1,16 +1,43 @@
-//! Magnus binding: fontist-rs's declared-weight parsing and canonical
-//! weight lookup as `Fontist::Native`. The Ruby implementations in
-//! lib/fontist/weights.rb and lib/fontist/font.rb remain the reference
-//! and the fallback; the Rust is ported from them (fontist-rs
-//! crates/fontist) and must produce identical results.
+//! Magnus binding: the fontist-rs product kernel as `Fontist::Native`, the
+//! `:native` tier of the Ruby gem. The old product surfaces (weights
+//! canonical/declared weights/formula index/style faces) are bound as typed
+//! magnus functions; the rest of the kernel (weights_for, manifest locate,
+//! install planning, FormatSpec) shares the JSON operation protocol
+//! `fontist_kernel::call` with the `:ffi` tier (lib/fontist/ffi.rb).
+//!
+//! The Ruby reference implementations (lib/fontist/ruby_tier.rb) remain the
+//! floor; every tier must answer identically on the conformance corpus.
 #![forbid(unsafe_code)]
 
-use fontist::formulas::Formula;
-use fontist::index::build_indexes as rust_build_indexes;
-use fontist::styles::faces as rust_css_faces;
-use fontist::weights::canonical_for as rust_canonical_for;
+use fontist_kernel::fontist::formulas::Formula;
+use fontist_kernel::fontist::index::build_indexes as rust_build_indexes;
+use fontist_kernel::fontist::styles::faces as rust_css_faces;
+use fontist_kernel::fontist::weights::canonical_for as rust_canonical_for;
 use magnus::r_hash::ForEach;
 use magnus::{function, kwargs, prelude::*, Error, RArray, RClass, RModule, RString, Ruby, Value};
+
+/// The fontist-rs rev this extension was compiled against (see
+/// ext/fontist_kernel/build.rs). The Ruby side refuses an extension built
+/// from an older pin.
+fn kernel_rev() -> String {
+    fontist_kernel::KERNEL_REV.to_string()
+}
+
+/// One kernel operation from the shared JSON protocol
+/// (fontist_kernel::OP_*); the request and response are UTF-8 JSON.
+fn kernel_dispatch(ruby: &Ruby, op: i64, input: RString) -> Result<RString, Error> {
+    let op = u32::try_from(op).map_err(|_| {
+        Error::new(ruby.exception_arg_error(), "kernel op must be a positive integer")
+    })?;
+    let bytes = input.to_bytes();
+    match fontist_kernel::call(op, &bytes) {
+        Ok(output) => Ok(ruby.str_new(&String::from_utf8_lossy(&output))),
+        Err(failure) => Err(Error::new(
+            ruby.exception_runtime_error(),
+            failure.message().to_string(),
+        )),
+    }
+}
 
 /// Canonical CSS number for a style name, or nil.
 fn canonical_for(style_name: RString) -> Option<i32> {
@@ -22,43 +49,8 @@ fn canonical_for(style_name: RString) -> Option<i32> {
 /// ("Light" -> true, "Condensed Light" -> false). Mirrors
 /// Weights.pure_weight_name? in Ruby.
 fn pure_weight_name(suffix: RString) -> bool {
-    const NON_WEIGHT_TOKENS: [&str; 2] = ["italic", "oblique"];
     let lowered = String::from_utf8_lossy(suffix.to_bytes().as_ref()).into_owned();
-    let lowered = lowered.to_lowercase();
-    let words: Vec<&str> = lowered
-        .split_whitespace()
-        .filter(|w| !NON_WEIGHT_TOKENS.contains(w))
-        .collect();
-    let joined = words.join(" ");
-    canonical_table_key(&joined)
-}
-
-fn canonical_table_key(name: &str) -> bool {
-    // The CANONICAL table's keys, exactly as in lib/fontist/weights.rb.
-    matches!(
-        name,
-        "thin"
-            | "hairline"
-            | "extra light"
-            | "extralight"
-            | "ultra light"
-            | "ultralight"
-            | "light"
-            | "regular"
-            | "normal"
-            | "medium"
-            | "semi bold"
-            | "semibold"
-            | "demi bold"
-            | "demibold"
-            | "bold"
-            | "extra bold"
-            | "extrabold"
-            | "ultra bold"
-            | "ultrabold"
-            | "black"
-            | "heavy"
-    )
+    fontist_kernel::fontist::weights::pure_weight_name(&lowered)
 }
 
 /// Declared weight per `[family, style-type]` (both lowercased) from one
@@ -73,21 +65,29 @@ fn declared_weights_from_yaml(ruby: &Ruby, yaml: RString) -> Result<Value, Error
             format!("invalid formula: {e}"),
         )
     })?;
-    let rows = ruby.ary_new();
-    for ((family, style_type), weight) in formula.declared_weights() {
+    let rows: Vec<((String, String), i32)> = formula
+        .declared()
+        .entries()
+        .iter()
+        .map(|(family, style_type, weight)| {
+            ((family.clone(), style_type.clone()), *weight)
+        })
+        .collect();
+    let out = ruby.ary_new();
+    for ((family, style_type), weight) in rows {
         let row = ruby.ary_new_capa(3);
         row.push(ruby.str_new(&family))?;
         row.push(ruby.str_new(&style_type))?;
         row.push(i64::from(weight))?;
-        rows.push(row)?;
+        out.push(row)?;
     }
     let fontist = ruby.define_module("Fontist")?;
     let klass: RClass = fontist.const_get("DeclaredWeights")?;
-    klass.funcall("new", (rows,))
+    klass.funcall("new", (out,))
 }
 
 /// A Ruby Hash of key => [path, ...]: the index files' serialized shape.
-fn index_map(ruby: &Ruby, entries: &fontist::index::IndexEntries) -> Result<magnus::RHash, Error> {
+fn index_map(ruby: &Ruby, entries: &fontist_kernel::fontist::index::IndexEntries) -> Result<magnus::RHash, Error> {
     let map = ruby.hash_new();
     for (key, paths) in entries {
         let arr = ruby.ary_new();
@@ -173,6 +173,8 @@ fn css_faces(ruby: &Ruby, names: RArray) -> Result<RArray, Error> {
 fn init(ruby: &Ruby) -> Result<(), Error> {
     let module = ruby.define_module("Fontist")?;
     let native = module.define_module("Native")?;
+    native.define_module_function("kernel_rev", function!(kernel_rev, 0))?;
+    native.define_module_function("kernel_dispatch", function!(kernel_dispatch, 2))?;
     native.define_module_function("canonical_for", function!(canonical_for, 1))?;
     native.define_module_function("pure_weight_name", function!(pure_weight_name, 1))?;
     native.define_module_function(

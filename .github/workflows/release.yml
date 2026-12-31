@@ -404,6 +404,10 @@ jobs:
           if printf '%s\n' "$listing" | grep -Eq '(^|/)lib/.*/4\.1/[^/]+\.(so|bundle|dll)$'; then
             has_41=1
           fi
+          if ! printf '%s\n' "$listing" | grep -Eq '(^|/)lib/fontist/ffi/(lib)?fontist_cdylib\.(so|dylib|dll)$'; then
+            echo "::error::The gem carries no FFI cdylib (lib/fontist/ffi/libfontist_cdylib.*); the ffi product tier cannot load."
+            exit 1
+          fi
           if [ "$WITHHELD" = "true" ] && [ "$has_41" = "1" ]; then
             echo "::error::The Windows gem carries a Ruby 4.1 native binary, which is withheld until magnus handles the 64-bit rb_len_t ABI."
             exit 1

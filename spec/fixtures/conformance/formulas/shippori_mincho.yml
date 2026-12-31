@@ -1,0 +1,234 @@
+---
+schema_version: 5
+description: Shippori Mincho
+homepage: http://fontdasu.com
+resources:
+  Shippori_Mincho.zip:
+    urls:
+    - https://fontdasu.com/download/shippori3.zip
+    - https://web.archive.org/web/20260504065613/https://fontdasu.com/download/shippori3.zip
+    sha256: dbdcab920d82238bda26296bccd9630906b427ee91b31f5da2dde8e47b0b202e
+    file_size: 59496028
+    format: otf
+fonts:
+- name: Shippori Mincho B1 OTF
+  styles:
+  - family_name: Shippori Mincho B1 OTF
+    type: Bold
+    weight: 700    # fontist/fontist#575: legacy file ships usWeightClass=800
+    full_name: Shippori Mincho B1 OTF Bold
+    post_script_name: ShipporiMinchoB1-OTF-Bold
+    version: 3.300;hotconv 1.0.109;makeotfexe 2.5.65596
+    copyright: Copyright 2021 The Shippori Min Project Authors (https://github.com/fontdasu/ShipporiMincho)
+    font: ShipporiMinchoB1-OTF-Bold.otf
+    formats:
+    - otf
+- name: Shippori Mincho B1 OTF ExBold
+  styles:
+  - family_name: Shippori Mincho B1 OTF ExBold
+    type: Regular
+    preferred_family_name: Shippori Mincho B1 OTF
+    preferred_type: ExtraBold
+    full_name: Shippori Mincho B1 OTF ExBold
+    post_script_name: ShipporiMinchoB1-OTF-ExtraBold
+    version: 3.300;hotconv 1.0.109;makeotfexe 2.5.65596
+    copyright: Copyright 2021 The Shippori Min Project Authors (https://github.com/fontdasu/ShipporiMincho)
+    font: ShipporiMinchoB1-OTF-ExtraBold.otf
+    formats:
+    - otf
+- name: Shippori Mincho B1 OTF Medium
+  styles:
+  - family_name: Shippori Mincho B1 OTF Medium
+    type: Regular
+    preferred_family_name: Shippori Mincho B1 OTF
+    preferred_type: Medium
+    full_name: Shippori Mincho B1 OTF Medium
+    post_script_name: ShipporiMinchoB1-OTF-Medium
+    version: 3.300;hotconv 1.0.109;makeotfexe 2.5.65596
+    copyright: Copyright 2021 The Shippori Min Project Authors (https://github.com/fontdasu/ShipporiMincho)
+    font: ShipporiMinchoB1-OTF-Medium.otf
+    formats:
+    - otf
+- name: Shippori Mincho B1 OTF SemiBold
+  styles:
+  - family_name: Shippori Mincho B1 OTF SemiBold
+    type: Regular
+    preferred_family_name: Shippori Mincho B1 OTF
+    preferred_type: SemiBold
+    full_name: Shippori Mincho B1 OTF SemiBold
+    post_script_name: ShipporiMinchoB1-OTF-SemiBold
+    version: 3.300;hotconv 1.0.109;makeotfexe 2.5.65596
+    copyright: Copyright 2021 The Shippori Min Project Authors (https://github.com/fontdasu/ShipporiMincho)
+    font: ShipporiMinchoB1-OTF-SemiBold.otf
+    formats:
+    - otf
+- name: Shippori Mincho B1 OTTF
+  styles:
+  - family_name: Shippori Mincho B1 OTTF
+    type: Regular
+    full_name: Shippori Mincho B1 OTTF
+    post_script_name: ShipporiMinchoB1-OTF-Regular
+    version: 3.300;hotconv 1.0.109;makeotfexe 2.5.65596
+    copyright: Copyright 2021 The Shippori Min Project Authors (https://github.com/fontdasu/ShipporiMincho)
+    font: ShipporiMinchoB1-OTF-Regular.otf
+    formats:
+    - otf
+- name: Shippori Mincho OTF
+  styles:
+  - family_name: Shippori Mincho OTF
+    type: Bold
+    weight: 700    # fontist/fontist#575: legacy file ships usWeightClass=800
+    full_name: Shippori Mincho OTF Bold
+    post_script_name: ShipporiMincho-OTF-Bold
+    version: 3.300;hotconv 1.0.109;makeotfexe 2.5.65596
+    copyright: Copyright 2021 The Shippori Min Project Authors (https://github.com/fontdasu/ShipporiMincho)
+    font: ShipporiMincho-OTF-Bold.otf
+    formats:
+    - otf
+  - family_name: Shippori Mincho OTF
+    type: Regular
+    full_name: Shippori Mincho OTF
+    post_script_name: ShipporiMincho-OTF-Regular
+    version: 3.300;hotconv 1.0.109;makeotfexe 2.5.65596
+    copyright: Copyright 2021 The Shippori Min Project Authors (https://github.com/fontdasu/ShipporiMincho)
+    font: ShipporiMincho-OTF-Regular.otf
+    formats:
+    - otf
+- name: Shippori Mincho OTF ExtraBold
+  styles:
+  - family_name: Shippori Mincho OTF ExtraBold
+    type: Regular
+    preferred_family_name: Shippori Mincho OTF
+    preferred_type: ExtraBold
+    full_name: Shippori Mincho OTF ExtraBold
+    post_script_name: ShipporiMincho-OTF-ExtraBold
+    version: 3.300;hotconv 1.0.109;makeotfexe 2.5.65596
+    copyright: Copyright 2021 The Shippori Min Project Authors (https://github.com/fontdasu/ShipporiMincho)
+    font: ShipporiMincho-OTF-ExtraBold.otf
+    formats:
+    - otf
+- name: Shippori Mincho OTF Medium
+  styles:
+  - family_name: Shippori Mincho OTF Medium
+    type: Regular
+    preferred_family_name: Shippori Mincho OTF
+    preferred_type: Medium
+    full_name: Shippori Mincho OTF Medium
+    post_script_name: ShipporiMincho-OTF-Medium
+    version: 3.300;hotconv 1.0.109;makeotfexe 2.5.65596
+    copyright: Copyright 2021 The Shippori Min Project Authors (https://github.com/fontdasu/ShipporiMincho)
+    font: ShipporiMincho-OTF-Medium.otf
+    formats:
+    - otf
+- name: Shippori Mincho OTF SemiBold
+  styles:
+  - family_name: Shippori Mincho OTF SemiBold
+    type: Regular
+    preferred_family_name: Shippori Mincho OTF
+    preferred_type: SemiBold
+    full_name: Shippori Mincho OTF SemiBold
+    post_script_name: ShipporiMincho-OTF-SemiBold
+    version: 3.300;hotconv 1.0.109;makeotfexe 2.5.65596
+    copyright: Copyright 2021 The Shippori Min Project Authors (https://github.com/fontdasu/ShipporiMincho)
+    font: ShipporiMincho-OTF-SemiBold.otf
+    formats:
+    - otf
+extract: {}
+copyright: Copyright 2021 The Shippori Min Project Authors (https://github.com/fontdasu/ShipporiMincho)
+spdx_license: OFL-1.1-no-RFN
+license_url: https://scripts.sil.org/OFL
+open_license: |-
+  Copyright (c) 2021, The Shippori Mincho Project Authors (https://github.com/fontdasu/ShipporiMincho),
+
+  This Font Software is licensed under the SIL Open Font License, Version 1.1.
+  This license is copied below, and is also available with a FAQ at:
+  http://scripts.sil.org/OFL
+
+
+  -----------------------------------------------------------
+  SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+  -----------------------------------------------------------
+
+  PREAMBLE
+  The goals of the Open Font License (OFL) are to stimulate worldwide
+  development of collaborative font projects, to support the font creation
+  efforts of academic and linguistic communities, and to provide a free and
+  open framework in which fonts may be shared and improved in partnership
+  with others.
+
+  The OFL allows the licensed fonts to be used, studied, modified and
+  redistributed freely as long as they are not sold by themselves. The
+  fonts, including any derivative works, can be bundled, embedded,
+  redistributed and/or sold with any software provided that any reserved
+  names are not used by derivative works. The fonts and derivatives,
+  however, cannot be released under any other type of license. The
+  requirement for fonts to remain under this license does not apply
+  to any document created using the fonts or their derivatives.
+
+  DEFINITIONS
+  "Font Software" refers to the set of files released by the Copyright
+  Holder(s) under this license and clearly marked as such. This may
+  include source files, build scripts and documentation.
+
+  "Reserved Font Name" refers to any names specified as such after the
+  copyright statement(s).
+
+  "Original Version" refers to the collection of Font Software components as
+  distributed by the Copyright Holder(s).
+
+  "Modified Version" refers to any derivative made by adding to, deleting,
+  or substituting -- in part or in whole -- any of the components of the
+  Original Version, by changing formats or by porting the Font Software to a
+  new environment.
+
+  "Author" refers to any designer, engineer, programmer, technical
+  writer or other person who contributed to the Font Software.
+
+  PERMISSION & CONDITIONS
+  Permission is hereby granted, free of charge, to any person obtaining
+  a copy of the Font Software, to use, study, copy, merge, embed, modify,
+  redistribute, and sell modified and unmodified copies of the Font
+  Software, subject to the following conditions:
+
+  1) Neither the Font Software nor any of its individual components,
+  in Original or Modified Versions, may be sold by itself.
+
+  2) Original or Modified Versions of the Font Software may be bundled,
+  redistributed and/or sold with any software, provided that each copy
+  contains the above copyright notice and this license. These can be
+  included either as stand-alone text files, human-readable headers or
+  in the appropriate machine-readable metadata fields within text or
+  binary files as long as those fields can be easily viewed by the user.
+
+  3) No Modified Version of the Font Software may use the Reserved Font
+  Name(s) unless explicit written permission is granted by the corresponding
+  Copyright Holder. This restriction only applies to the primary font name as
+  presented to the users.
+
+  4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+  Software shall not be used to promote, endorse or advertise any
+  Modified Version, except to acknowledge the contribution(s) of the
+  Copyright Holder(s) and the Author(s) or with their explicit written
+  permission.
+
+  5) The Font Software, modified or unmodified, in part or in whole,
+  must be distributed entirely under this license, and must not be
+  distributed under any other license. The requirement for fonts to
+  remain under this license does not apply to any document created
+  using the Font Software.
+
+  TERMINATION
+  This license becomes null and void if any of the above conditions are
+  not met.
+
+  DISCLAIMER
+  THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+  EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+  MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+  OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+  COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+  INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+  DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+  FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+  OTHER DEALINGS IN THE FONT SOFTWARE.
+command: create-formula https://fontdasu.com/download/shippori3.zip

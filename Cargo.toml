@@ -1,5 +1,5 @@
 [workspace]
-members = ["ext/fontist_native"]
+members = ["ext/fontist_native", "ext/fontist_kernel"]
 resolver = "2"
 
 # rb-sys is pinned to a git rev (abec4877) that includes fixes not yet on

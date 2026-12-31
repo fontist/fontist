@@ -38,7 +38,7 @@ module Fontist
     end
 
     def self.rebuild
-      return rebuild_native if Fontist::Native.available?
+      return rebuild_native if Fontist::Engine.available?
 
       # Load formulas once and share across all indexes
       formulas = Formula.all
@@ -53,11 +53,11 @@ module Fontist
     end
 
     # The native rebuild: the collection scan and the key normalization run
-    # in the extension (Fontist::Native.build_indexes) over the raw YAML
-    # documents — the Lutaml model construction, which dominates the
-    # rebuild, never happens. The returned hashes feed the same index
-    # classes, so the written files are byte-identical to the Ruby
-    # rebuild's (the corpus parity spec pins it).
+    # in the selected Rust kernel tier (Fontist::Engine.build_indexes) over
+    # the raw YAML documents — the Lutaml model construction, which dominates
+    # the rebuild, never happens. The returned hashes feed the same index
+    # classes, so the written files are byte-identical to the Ruby rebuild's
+    # (the corpus parity spec pins it).
     def self.rebuild_native
       prefix = File.join(Fontist.formulas_path.to_s, "")
       paths = Dir[Fontist.formulas_path.join("**/*.yml").to_s]
@@ -66,7 +66,7 @@ module Fontist
         files[path.delete_prefix(prefix)] = File.read(path)
       end
 
-      result = Fontist::Native.build_indexes(files, prefix)
+      result = Fontist::Engine.build_indexes(files, prefix)
       result.unreadable.each do |entry|
         Fontist.ui.debug("Index: skipped #{entry.path} (#{entry.message})")
       end

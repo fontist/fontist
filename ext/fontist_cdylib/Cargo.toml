@@ -1,0 +1,19 @@
+[package]
+name = "fontist_cdylib"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "BSD-3-Clause"
+description = "C ABI of the fontist product kernel (fontist-rs) as a shared library for the Ruby `ffi` tier (no magnus)"
+
+[lib]
+name = "fontist_cdylib"
+crate-type = ["cdylib"]
+
+# Standalone: not a member of the gem's root workspace (the magnus extension's
+# lock). Its own Cargo.lock pins the kernel crate by path and the fontist-rs
+# rev through it.
+[workspace]
+
+[dependencies]
+fontist_kernel = { path = "../fontist_kernel" }

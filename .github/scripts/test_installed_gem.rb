@@ -2,8 +2,9 @@
 # frozen_string_literal: true
 
 # Smoke test for an installed fontist gem — runs AFTER `gem install`, never
-# against the source tree. The magnus extension is a hard requirement on the
-# platform gems: the whole product is the Rust weight-resolution path.
+# against the source tree. The magnus extension and the FFI cdylib are both
+# hard requirements on the platform gems: the whole product kernel runs on
+# the Rust tiers.
 
 def pass(msg)
   puts "  PASS: #{msg}"
@@ -25,6 +26,12 @@ else
   fail "Fontist::Native is not available — the engine did not load"
 end
 
+if Fontist::Engine.tier == :native
+  pass "the native tier is selected by default"
+else
+  fail "default tier is #{Fontist::Engine.tier.inspect}, expected :native"
+end
+
 puts "Test 3: The weight paths serve through the engine..."
 bold = Fontist::Weights.canonical_for("Bold Italic")
 fail "canonical_for('Bold Italic') returned #{bold.inspect}, expected 700" unless bold == 700
@@ -38,15 +45,16 @@ pass "canonical_for and pure_weight_name answer natively"
 # is chosen when the gem loads.
 puts "Test 4: Native and pure-Ruby tiers agree..."
 require "tempfile"
+require "open3"
 child = Tempfile.new(["fontist_pure", ".rb"])
 child.write(<<~RUBY)
   require "fontist"
   abort "FAIL: the engine loaded under FONTIST_PURE_RUBY=1" if Fontist::Native.available?
+  abort "FAIL: tier is \#{Fontist::Engine.tier.inspect}" unless Fontist::Engine.tier == :ruby
   puts Fontist::Weights.canonical_for("SemiBold Italic")
   puts Fontist::Weights.canonical_for("Black Italic")
 RUBY
 child.close
-require "open3"
 stdout, stderr, status = Open3.capture3({ "FONTIST_PURE_RUBY" => "1" }, RbConfig.ruby, child.path)
 unless status.success?
   fail "the pure-Ruby tier failed (#{status.exitstatus}): #{stdout}#{stderr}"
@@ -58,6 +66,30 @@ if ruby_values == native_values && native_values == [600, 900]
   pass "both tiers answer identically (#{native_values.inspect})"
 else
   fail "tiers disagree: native=#{native_values.inspect} pure-Ruby=#{ruby_values.inspect}"
+end
+
+puts "Test 5: FFI tier..."
+if Fontist::Ffi.available?
+  ffi_child = Tempfile.new(["fontist_ffi", ".rb"])
+  ffi_child.write(<<~RUBY)
+    require "fontist"
+    abort "FAIL: tier is \#{Fontist::Engine.tier.inspect}" unless Fontist::Engine.tier == :ffi
+    abort "FAIL: canonical_for mismatch" unless Fontist::Weights.canonical_for("SemiBold Italic") == 600
+    abort "FAIL: weights_for mismatch" unless Fontist::Font.weights_for("No Such Family").empty?
+    puts "ok"
+  RUBY
+  ffi_child.close
+  stdout, stderr, status = Open3.capture3(
+    { "FONTIST_ENGINE" => "ffi", "FONTIST_ENGINE_STRICT" => "1" },
+    RbConfig.ruby, ffi_child.path,
+  )
+  if status.success? && stdout.include?("ok")
+    pass "the ffi tier loads and answers (tiers: #{Fontist::Engine.available_tiers.join(', ')})"
+  else
+    fail "the FFI tier failed (#{status.exitstatus}): #{stdout}#{stderr}"
+  end
+else
+  fail "Fontist::Ffi is not available — the FFI cdylib did not ship or load"
 end
 
 puts ""

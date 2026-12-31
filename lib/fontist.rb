@@ -68,6 +68,15 @@ module Fontist
   autoload :CollectionFile, "#{__dir__}/fontist/collection_file"
   autoload :ScanRowFonts, "#{__dir__}/fontist/scan_row_fonts"
   autoload :DeclaredWeights, "#{__dir__}/fontist/declared_weights"
+  autoload :WeightCut, "#{__dir__}/fontist/kernel_types"
+  autoload :ManifestCut, "#{__dir__}/fontist/kernel_types"
+  autoload :PlanStyle, "#{__dir__}/fontist/kernel_types"
+  autoload :InstancingRequest, "#{__dir__}/fontist/kernel_types"
+  autoload :InstallPlan, "#{__dir__}/fontist/kernel_types"
+  autoload :KernelSurface, "#{__dir__}/fontist/kernel_surface"
+  autoload :Engine, "#{__dir__}/fontist/engine"
+  autoload :Ffi, "#{__dir__}/fontist/ffi"
+  autoload :RubyTier, "#{__dir__}/fontist/ruby_tier"
   autoload :Extract, "#{__dir__}/fontist/extract"
   autoload :ExtractOptions, "#{__dir__}/fontist/extract"
   autoload :Resource, "#{__dir__}/fontist/resource"
@@ -390,7 +399,9 @@ module Fontist
 
   def self.worker_path_models
     [Manifest, ManifestRequest, ManifestResponse, Formula, Font, Weights,
-     DeclaredWeights, FormatSpec, FormatMatcher]
+     DeclaredWeights, FormatSpec, FormatMatcher, Engine, RubyTier,
+     KernelSurface, WeightCut, ManifestCut, PlanStyle, InstancingRequest,
+     InstallPlan]
   end
   private_class_method :worker_path_models
   private_class_method :load_ractor_worker_path!

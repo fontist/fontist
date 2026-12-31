@@ -81,23 +81,20 @@ RSpec.describe Fontist::ManifestFont do
 
   # A variable file's own weight is one point on its axis range, not the
   # weight of the cut it sits beside: a user-installed variable font whose
-  # OS/2 says 100 must not answer for the static Regular 400
+  # OS/2 says 800 must not answer for the static Regular 400
   # (fontist/fontist#601).
   context "when the variable font reports a different weight than the static" do
-    before do
-      allow(Fontist::Weights).to receive(:file_weight).and_call_original
-      allow(Fontist::Weights).to receive(:file_weight)
-        .with(vf_regular, font_index: nil).and_return(100)
-      allow(Fontist::Weights).to receive(:file_weight)
-        .with(vf_italic, font_index: nil).and_return(100)
-    end
+    # The variable copy carries OS/2.usWeightClass 800 (Lato-Heavy.ttf), a
+    # different weight than the static Regular (400).
+    let(:vf_regular) { font_copy("inter/Inter[opsz,wght].ttf", "Lato-Heavy.ttf") }
+    let(:vf_italic) { font_copy("inter/Inter-Italic[opsz,wght].ttf", "Lato-Heavy.ttf") }
 
     it "keeps the fontist static cut and drops the variable file covering it" do
       font = described_class.new(name: "Inter")
 
       expect(cut(font, "Regular", 400)["paths"]).to eq([fontist_regular])
       expect(font.group_paths(locations: true).keys)
-        .not_to include(["Regular", 100])
+        .not_to include(["Regular", 800])
     end
 
     it "reports the style from the static file" do
@@ -111,7 +108,7 @@ RSpec.describe Fontist::ManifestFont do
     it "still serves a label that has no static from the variable file" do
       font = described_class.new(name: "Inter")
 
-      expect(cut(font, "Italic", 100)["paths"]).to eq([vf_italic])
+      expect(cut(font, "Italic", 800)["paths"]).to eq([vf_italic])
     end
   end
 
