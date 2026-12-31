@@ -19,6 +19,7 @@ Gemfile.lock
 /spec/fixtures/*
 !/spec/fixtures/system.yml
 !/spec/fixtures/fonts/corrupt/*
+!/spec/fixtures/conformance/
 
 # rspec failure tracking
 .rspec_status
@@ -51,3 +52,9 @@ CLAUDE.md
 /lib/fontist/*.so
 # Per-ABI staging dirs the cross gems carry (lib/fontist/3.4/…)
 /lib/fontist/[0-9]*/
+
+# :ffi tier build output
+/ext/fontist_cdylib/target/
+/lib/fontist/ffi/*.so
+/lib/fontist/ffi/*.dylib
+/lib/fontist/ffi/*.dll

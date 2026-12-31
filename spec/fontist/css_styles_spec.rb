@@ -7,15 +7,14 @@ RSpec.describe Fontist::Css::Styles do
     Fontist::Formula.from_file(path, cache: false)
   end
 
-  it "resolves a formula's faces through the native tier like the Ruby tier" do
-    skip "fontist native extension has no css_faces" unless
-      Fontist::Native.available? && Fontist::Native.respond_to?(:css_faces)
+  it "resolves a formula's faces like the Ruby reference tier" do
+    styles = formula.all_fonts.flat_map(&:styles)
+    names = styles.map { |s| (s.preferred_type || s.type).to_s }
+    reference = Fontist::RubyTier.css_faces(names)
 
-    native = described_class.faces(formula)
-    allow(Fontist::Native).to receive(:available?).and_return(false)
-    ruby = described_class.faces(formula)
+    faces = described_class.faces(formula)
 
-    expect(native.map(&:tuple)).to eq(ruby.map(&:tuple))
-    expect(native.map(&:style)).to eq(ruby.map(&:style))
+    expect(faces.map { |face| [face.weight, face.italic, face.style.object_id] })
+      .to eq(reference.map { |weight, italic, index| [weight, italic, styles[index].object_id] })
   end
 end

@@ -1,0 +1,4381 @@
+{
+  "schema": 2,
+  "corpus": "spec/fixtures/conformance/formulas",
+  "formulas": [
+    "andale.yml",
+    "cinderella.yml",
+    "cleartype.yml",
+    "eb_garamond.yml",
+    "lato.yml",
+    "monoid.yml",
+    "new_computer_modern.yml",
+    "noto_sans_cjk.yml",
+    "oradano_mincho_gsrr.yml",
+    "overpass.yml",
+    "roboto_v5.yml",
+    "shiasatte_bold.yml",
+    "shippori_mincho.yml",
+    "source_code_pro.yml",
+    "stix.yml",
+    "tex_gyre_chorus.yml",
+    "work_sans.yml"
+  ],
+  "canonical_for": {
+    "08 Italic": null,
+    "08 Regular": 400,
+    "12 Italic": null,
+    "12 Regular": 400,
+    "AllSC": null,
+    "Black": 900,
+    "Black Italic": 900,
+    "Bold": 700,
+    "Bold Italic": 700,
+    "BoldItalic": null,
+    "BoldOblique": null,
+    "Book": null,
+    "BookItalic": null,
+    "BookOblique": null,
+    "DemiLight": null,
+    "ExtraBold": 800,
+    "ExtraBold Italic": 800,
+    "ExtraLight": 200,
+    "ExtraLight Italic": 200,
+    "Hairline": 100,
+    "Hairline Italic": 100,
+    "Heavy": 900,
+    "Heavy Italic": 900,
+    "Italic": null,
+    "Light": 300,
+    "Light Italic": 300,
+    "Medium": 500,
+    "Medium Italic": 500,
+    "Oblique": null,
+    "Regular": 400,
+    "Retina": null,
+    "SemiBold": 600,
+    "SemiBold Italic": 600,
+    "Semibold": 600,
+    "Semibold Italic": 600,
+    "Thin": 100,
+    "Thin Italic": 100,
+    "mincho-GSRR": null
+  },
+  "pure_weight_name": {
+    "08": false,
+    "10 Devanagari": false,
+    "12": false,
+    "12 All SC": false,
+    "All SC": false,
+    "Andale Mono": false,
+    "B1 OTF": false,
+    "B1 OTF ExBold": false,
+    "B1 OTF Medium": false,
+    "B1 OTF SemiBold": false,
+    "B1 OTTF": false,
+    "Black": true,
+    "Book": false,
+    "CJK HK": false,
+    "CJK HK Black": false,
+    "CJK HK DemiLight": false,
+    "CJK HK Light": false,
+    "CJK HK Medium": false,
+    "CJK HK Thin": false,
+    "CJK JP": false,
+    "CJK JP Black": false,
+    "CJK JP DemiLight": false,
+    "CJK JP Light": false,
+    "CJK JP Medium": false,
+    "CJK JP Thin": false,
+    "CJK KR": false,
+    "CJK KR Black": false,
+    "CJK KR DemiLight": false,
+    "CJK KR Light": false,
+    "CJK KR Medium": false,
+    "CJK KR Thin": false,
+    "CJK SC": false,
+    "CJK SC Black": false,
+    "CJK SC DemiLight": false,
+    "CJK SC Light": false,
+    "CJK SC Medium": false,
+    "CJK SC Thin": false,
+    "CJK TC": false,
+    "CJK TC Black": false,
+    "CJK TC DemiLight": false,
+    "CJK TC Light": false,
+    "CJK TC Medium": false,
+    "CJK TC Thin": false,
+    "Calibri": false,
+    "Cambria": false,
+    "Cambria Math": false,
+    "Candara": false,
+    "Cinderella": false,
+    "Cinderella-Bold": false,
+    "Code Pro": false,
+    "Code Pro Black": false,
+    "Code Pro ExtraBold": false,
+    "Code Pro ExtraLight": false,
+    "Code Pro Light": false,
+    "Code Pro Medium": false,
+    "Code Pro SemiBold": false,
+    "Condensed": false,
+    "Consola": false,
+    "Consolas": false,
+    "Constantia": false,
+    "Corbel": false,
+    "DemiLight": false,
+    "Devanagari": false,
+    "EB Garamond 08": false,
+    "EB Garamond 12": false,
+    "EB Garamond 12 All SC": false,
+    "EB Garamond Initials": false,
+    "EB Garamond Initials Fill1": false,
+    "EB Garamond Initials Fill2": false,
+    "EB Garamond SC 08": false,
+    "EB Garamond SC 12": false,
+    "ExBold": false,
+    "ExtraBold": true,
+    "ExtraLight": true,
+    "Fill1": false,
+    "Fill2": false,
+    "Garamond 08": false,
+    "Garamond 12": false,
+    "Garamond 12 All SC": false,
+    "Garamond Initials": false,
+    "Garamond Initials Fill1": false,
+    "Garamond Initials Fill2": false,
+    "Garamond SC 08": false,
+    "Garamond SC 12": false,
+    "HK": false,
+    "HK Black": false,
+    "HK DemiLight": false,
+    "HK Light": false,
+    "HK Medium": false,
+    "HK Thin": false,
+    "Hairline": true,
+    "Heavy": true,
+    "Initials": false,
+    "Initials Fill1": false,
+    "Initials Fill2": false,
+    "Italic": false,
+    "JP": false,
+    "JP Black": false,
+    "JP DemiLight": false,
+    "JP Light": false,
+    "JP Medium": false,
+    "JP Thin": false,
+    "KR": false,
+    "KR Black": false,
+    "KR DemiLight": false,
+    "KR Light": false,
+    "KR Medium": false,
+    "KR Thin": false,
+    "Lato": false,
+    "Lato Black": false,
+    "Lato Hairline": false,
+    "Lato Heavy": false,
+    "Lato Light": false,
+    "Lato Medium": false,
+    "Lato Semibold": false,
+    "Lato Thin": false,
+    "Light": true,
+    "Math": false,
+    "Medium": true,
+    "Mincho B1 OTF": false,
+    "Mincho B1 OTF ExBold": false,
+    "Mincho B1 OTF Medium": false,
+    "Mincho B1 OTF SemiBold": false,
+    "Mincho B1 OTTF": false,
+    "Mincho OTF": false,
+    "Mincho OTF ExtraBold": false,
+    "Mincho OTF Medium": false,
+    "Mincho OTF SemiBold": false,
+    "Mono": false,
+    "Mono CJK HK": false,
+    "Mono CJK JP": false,
+    "Mono CJK KR": false,
+    "Mono CJK SC": false,
+    "Mono CJK TC": false,
+    "Mono Light": false,
+    "Monoid": false,
+    "NewCM08Devanagari": false,
+    "NewCMUncial08": false,
+    "NewCMUncial10": false,
+    "NewComputerModern 10 Devanagari": false,
+    "NewComputerModern08": false,
+    "NewComputerModern10": false,
+    "NewComputerModernMath": false,
+    "NewComputerModernMono10": false,
+    "NewComputerModernSans08": false,
+    "NewComputerModernSans10": false,
+    "NewComputerModernSansMath": false,
+    "NewComputerModernUncial10": false,
+    "Noto Sans CJK HK": false,
+    "Noto Sans CJK HK Black": false,
+    "Noto Sans CJK HK DemiLight": false,
+    "Noto Sans CJK HK Light": false,
+    "Noto Sans CJK HK Medium": false,
+    "Noto Sans CJK HK Thin": false,
+    "Noto Sans CJK JP": false,
+    "Noto Sans CJK JP Black": false,
+    "Noto Sans CJK JP DemiLight": false,
+    "Noto Sans CJK JP Light": false,
+    "Noto Sans CJK JP Medium": false,
+    "Noto Sans CJK JP Thin": false,
+    "Noto Sans CJK KR": false,
+    "Noto Sans CJK KR Black": false,
+    "Noto Sans CJK KR DemiLight": false,
+    "Noto Sans CJK KR Light": false,
+    "Noto Sans CJK KR Medium": false,
+    "Noto Sans CJK KR Thin": false,
+    "Noto Sans CJK SC": false,
+    "Noto Sans CJK SC Black": false,
+    "Noto Sans CJK SC DemiLight": false,
+    "Noto Sans CJK SC Light": false,
+    "Noto Sans CJK SC Medium": false,
+    "Noto Sans CJK SC Thin": false,
+    "Noto Sans CJK TC": false,
+    "Noto Sans CJK TC Black": false,
+    "Noto Sans CJK TC DemiLight": false,
+    "Noto Sans CJK TC Light": false,
+    "Noto Sans CJK TC Medium": false,
+    "Noto Sans CJK TC Thin": false,
+    "Noto Sans Mono CJK HK": false,
+    "Noto Sans Mono CJK JP": false,
+    "Noto Sans Mono CJK KR": false,
+    "Noto Sans Mono CJK SC": false,
+    "Noto Sans Mono CJK TC": false,
+    "OTF": false,
+    "OTF ExBold": false,
+    "OTF ExtraBold": false,
+    "OTF Medium": false,
+    "OTF SemiBold": false,
+    "OTTF": false,
+    "Oblique": false,
+    "Oradano-mincho-GSRR": false,
+    "Overpass": false,
+    "Overpass ExtraBold": false,
+    "Overpass ExtraLight": false,
+    "Overpass Heavy": false,
+    "Overpass Light": false,
+    "Overpass Mono": false,
+    "Overpass Mono Light": false,
+    "Overpass SemiBold": false,
+    "Overpass Thin": false,
+    "Pro": false,
+    "Pro Black": false,
+    "Pro ExtraBold": false,
+    "Pro ExtraLight": false,
+    "Pro Light": false,
+    "Pro Medium": false,
+    "Pro SemiBold": false,
+    "Roboto": false,
+    "SC": false,
+    "SC 08": false,
+    "SC 12": false,
+    "SC Black": false,
+    "SC DemiLight": false,
+    "SC Light": false,
+    "SC Medium": false,
+    "SC Thin": false,
+    "SHIASATTE": false,
+    "STIX Two Math": false,
+    "STIX Two Text": false,
+    "STIX Two Text Medium": false,
+    "STIX Two Text SemiBold": false,
+    "Sans": false,
+    "Sans Black": false,
+    "Sans CJK HK": false,
+    "Sans CJK HK Black": false,
+    "Sans CJK HK DemiLight": false,
+    "Sans CJK HK Light": false,
+    "Sans CJK HK Medium": false,
+    "Sans CJK HK Thin": false,
+    "Sans CJK JP": false,
+    "Sans CJK JP Black": false,
+    "Sans CJK JP DemiLight": false,
+    "Sans CJK JP Light": false,
+    "Sans CJK JP Medium": false,
+    "Sans CJK JP Thin": false,
+    "Sans CJK KR": false,
+    "Sans CJK KR Black": false,
+    "Sans CJK KR DemiLight": false,
+    "Sans CJK KR Light": false,
+    "Sans CJK KR Medium": false,
+    "Sans CJK KR Thin": false,
+    "Sans CJK SC": false,
+    "Sans CJK SC Black": false,
+    "Sans CJK SC DemiLight": false,
+    "Sans CJK SC Light": false,
+    "Sans CJK SC Medium": false,
+    "Sans CJK SC Thin": false,
+    "Sans CJK TC": false,
+    "Sans CJK TC Black": false,
+    "Sans CJK TC DemiLight": false,
+    "Sans CJK TC Light": false,
+    "Sans CJK TC Medium": false,
+    "Sans CJK TC Thin": false,
+    "Sans ExtraBold": false,
+    "Sans ExtraLight": false,
+    "Sans Light": false,
+    "Sans Medium": false,
+    "Sans Mono CJK HK": false,
+    "Sans Mono CJK JP": false,
+    "Sans Mono CJK KR": false,
+    "Sans Mono CJK SC": false,
+    "Sans Mono CJK TC": false,
+    "Sans SemiBold": false,
+    "Sans Thin": false,
+    "SemiBold": true,
+    "Semibold": true,
+    "Shippori Mincho B1 OTF": false,
+    "Shippori Mincho B1 OTF ExBold": false,
+    "Shippori Mincho B1 OTF Medium": false,
+    "Shippori Mincho B1 OTF SemiBold": false,
+    "Shippori Mincho B1 OTTF": false,
+    "Shippori Mincho OTF": false,
+    "Shippori Mincho OTF ExtraBold": false,
+    "Shippori Mincho OTF Medium": false,
+    "Shippori Mincho OTF SemiBold": false,
+    "Source Code Pro": false,
+    "Source Code Pro Black": false,
+    "Source Code Pro ExtraBold": false,
+    "Source Code Pro ExtraLight": false,
+    "Source Code Pro Light": false,
+    "Source Code Pro Medium": false,
+    "Source Code Pro SemiBold": false,
+    "TC": false,
+    "TC Black": false,
+    "TC DemiLight": false,
+    "TC Light": false,
+    "TC Medium": false,
+    "TC Thin": false,
+    "TeXGyreChorus": false,
+    "Text": false,
+    "Text Medium": false,
+    "Text SemiBold": false,
+    "Thin": true,
+    "Two Math": false,
+    "Two Text": false,
+    "Two Text Medium": false,
+    "Two Text SemiBold": false,
+    "Work Sans": false,
+    "Work Sans Black": false,
+    "Work Sans ExtraBold": false,
+    "Work Sans ExtraLight": false,
+    "Work Sans Light": false,
+    "Work Sans Medium": false,
+    "Work Sans SemiBold": false,
+    "Work Sans Thin": false,
+    "black": true,
+    "bold": true,
+    "demi bold": true,
+    "demibold": true,
+    "extra bold": true,
+    "extra light": true,
+    "extrabold": true,
+    "extralight": true,
+    "hairline": true,
+    "heavy": true,
+    "light": true,
+    "medium": true,
+    "normal": true,
+    "regular": true,
+    "semi bold": true,
+    "semibold": true,
+    "thin": true,
+    "ultra bold": true,
+    "ultra light": true,
+    "ultrabold": true,
+    "ultralight": true
+  },
+  "declared_weights": {
+    "andale.yml": [],
+    "cinderella.yml": [
+      [
+        "cinderella-bold",
+        "bold",
+        700
+      ]
+    ],
+    "cleartype.yml": [],
+    "eb_garamond.yml": [
+      [
+        "eb garamond 12 all sc",
+        "allsc",
+        400
+      ]
+    ],
+    "lato.yml": [],
+    "monoid.yml": [
+      [
+        "monoid",
+        "retina",
+        300
+      ]
+    ],
+    "new_computer_modern.yml": [
+      [
+        "newcm08devanagari",
+        "book",
+        400
+      ],
+      [
+        "newcmuncial08",
+        "book",
+        400
+      ],
+      [
+        "newcmuncial10",
+        "book",
+        400
+      ],
+      [
+        "newcomputermodern 10 devanagari",
+        "bold",
+        700
+      ],
+      [
+        "newcomputermodern 10 devanagari",
+        "book",
+        400
+      ],
+      [
+        "newcomputermodern08",
+        "book",
+        400
+      ],
+      [
+        "newcomputermodern08",
+        "bookitalic",
+        400
+      ],
+      [
+        "newcomputermodern10",
+        "bolditalic",
+        700
+      ],
+      [
+        "newcomputermodern10",
+        "book",
+        400
+      ],
+      [
+        "newcomputermodern10",
+        "bookitalic",
+        400
+      ],
+      [
+        "newcomputermodernmath",
+        "book",
+        400
+      ],
+      [
+        "newcomputermodernmono10",
+        "boldoblique",
+        700
+      ],
+      [
+        "newcomputermodernmono10",
+        "book",
+        400
+      ],
+      [
+        "newcomputermodernmono10",
+        "bookitalic",
+        400
+      ],
+      [
+        "newcomputermodernsans08",
+        "book",
+        400
+      ],
+      [
+        "newcomputermodernsans08",
+        "bookoblique",
+        400
+      ],
+      [
+        "newcomputermodernsans10",
+        "boldoblique",
+        700
+      ],
+      [
+        "newcomputermodernsans10",
+        "book",
+        400
+      ],
+      [
+        "newcomputermodernsans10",
+        "bookoblique",
+        400
+      ]
+    ],
+    "noto_sans_cjk.yml": [],
+    "oradano_mincho_gsrr.yml": [
+      [
+        "oradano-mincho-gsrr",
+        "mincho-gsrr",
+        400
+      ]
+    ],
+    "overpass.yml": [
+      [
+        "overpass light",
+        "bold",
+        700
+      ],
+      [
+        "overpass mono light",
+        "bold",
+        700
+      ]
+    ],
+    "roboto_v5.yml": [],
+    "shiasatte_bold.yml": [
+      [
+        "shiasatte",
+        "bold",
+        700
+      ]
+    ],
+    "shippori_mincho.yml": [
+      [
+        "shippori mincho b1 otf",
+        "bold",
+        700
+      ],
+      [
+        "shippori mincho otf",
+        "bold",
+        700
+      ]
+    ],
+    "source_code_pro.yml": [],
+    "stix.yml": [],
+    "tex_gyre_chorus.yml": [],
+    "work_sans.yml": []
+  },
+  "css_faces": {
+    "andale.yml": [
+      [
+        400,
+        false,
+        0
+      ]
+    ],
+    "cinderella.yml": [
+      [
+        400,
+        false,
+        0
+      ],
+      [
+        700,
+        false,
+        1
+      ]
+    ],
+    "cleartype.yml": [
+      [
+        400,
+        false,
+        3
+      ],
+      [
+        700,
+        false,
+        0
+      ],
+      [
+        400,
+        true,
+        1
+      ],
+      [
+        700,
+        true,
+        2
+      ]
+    ],
+    "eb_garamond.yml": [
+      [
+        400,
+        false,
+        10
+      ]
+    ],
+    "lato.yml": [
+      [
+        100,
+        false,
+        9
+      ],
+      [
+        300,
+        false,
+        24
+      ],
+      [
+        400,
+        false,
+        7
+      ],
+      [
+        500,
+        false,
+        28
+      ],
+      [
+        600,
+        false,
+        32
+      ],
+      [
+        700,
+        false,
+        0
+      ],
+      [
+        900,
+        false,
+        12
+      ],
+      [
+        100,
+        true,
+        4
+      ],
+      [
+        300,
+        true,
+        22
+      ],
+      [
+        400,
+        true,
+        5
+      ],
+      [
+        500,
+        true,
+        26
+      ],
+      [
+        600,
+        true,
+        30
+      ],
+      [
+        700,
+        true,
+        2
+      ],
+      [
+        900,
+        true,
+        10
+      ]
+    ],
+    "monoid.yml": [
+      [
+        400,
+        false,
+        2
+      ],
+      [
+        700,
+        false,
+        0
+      ],
+      [
+        400,
+        true,
+        1
+      ]
+    ],
+    "new_computer_modern.yml": [
+      [
+        400,
+        false,
+        0
+      ],
+      [
+        700,
+        false,
+        2
+      ],
+      [
+        400,
+        true,
+        11
+      ],
+      [
+        700,
+        true,
+        15
+      ]
+    ],
+    "noto_sans_cjk.yml": [
+      [
+        100,
+        false,
+        6
+      ],
+      [
+        300,
+        false,
+        4
+      ],
+      [
+        400,
+        false,
+        1
+      ],
+      [
+        500,
+        false,
+        5
+      ],
+      [
+        700,
+        false,
+        0
+      ],
+      [
+        900,
+        false,
+        2
+      ]
+    ],
+    "oradano_mincho_gsrr.yml": [],
+    "overpass.yml": [
+      [
+        100,
+        false,
+        19
+      ],
+      [
+        200,
+        false,
+        7
+      ],
+      [
+        300,
+        false,
+        12
+      ],
+      [
+        400,
+        false,
+        3
+      ],
+      [
+        600,
+        false,
+        10
+      ],
+      [
+        700,
+        false,
+        0
+      ],
+      [
+        800,
+        false,
+        5
+      ],
+      [
+        900,
+        false,
+        9
+      ],
+      [
+        100,
+        true,
+        18
+      ],
+      [
+        200,
+        true,
+        6
+      ],
+      [
+        300,
+        true,
+        11
+      ],
+      [
+        400,
+        true,
+        2
+      ],
+      [
+        600,
+        true,
+        17
+      ],
+      [
+        700,
+        true,
+        1
+      ],
+      [
+        800,
+        true,
+        4
+      ],
+      [
+        900,
+        true,
+        8
+      ]
+    ],
+    "roboto_v5.yml": [
+      [
+        400,
+        false,
+        0
+      ],
+      [
+        700,
+        false,
+        1
+      ]
+    ],
+    "shiasatte_bold.yml": [
+      [
+        700,
+        false,
+        0
+      ]
+    ],
+    "shippori_mincho.yml": [
+      [
+        400,
+        false,
+        4
+      ],
+      [
+        500,
+        false,
+        2
+      ],
+      [
+        600,
+        false,
+        3
+      ],
+      [
+        700,
+        false,
+        0
+      ],
+      [
+        800,
+        false,
+        1
+      ]
+    ],
+    "source_code_pro.yml": [
+      [
+        200,
+        false,
+        9
+      ],
+      [
+        300,
+        false,
+        11
+      ],
+      [
+        400,
+        false,
+        3
+      ],
+      [
+        500,
+        false,
+        13
+      ],
+      [
+        600,
+        false,
+        15
+      ],
+      [
+        700,
+        false,
+        0
+      ],
+      [
+        800,
+        false,
+        7
+      ],
+      [
+        900,
+        false,
+        5
+      ],
+      [
+        200,
+        true,
+        8
+      ],
+      [
+        300,
+        true,
+        10
+      ],
+      [
+        400,
+        true,
+        2
+      ],
+      [
+        500,
+        true,
+        12
+      ],
+      [
+        600,
+        true,
+        14
+      ],
+      [
+        700,
+        true,
+        1
+      ],
+      [
+        800,
+        true,
+        6
+      ],
+      [
+        900,
+        true,
+        4
+      ]
+    ],
+    "stix.yml": [
+      [
+        400,
+        false,
+        0
+      ],
+      [
+        500,
+        false,
+        6
+      ],
+      [
+        600,
+        false,
+        8
+      ],
+      [
+        700,
+        false,
+        1
+      ],
+      [
+        400,
+        true,
+        3
+      ],
+      [
+        500,
+        true,
+        5
+      ],
+      [
+        600,
+        true,
+        7
+      ],
+      [
+        700,
+        true,
+        2
+      ]
+    ],
+    "tex_gyre_chorus.yml": [
+      [
+        400,
+        false,
+        0
+      ]
+    ],
+    "work_sans.yml": [
+      [
+        100,
+        false,
+        17
+      ],
+      [
+        200,
+        false,
+        9
+      ],
+      [
+        300,
+        false,
+        11
+      ],
+      [
+        400,
+        false,
+        3
+      ],
+      [
+        500,
+        false,
+        13
+      ],
+      [
+        600,
+        false,
+        15
+      ],
+      [
+        700,
+        false,
+        0
+      ],
+      [
+        800,
+        false,
+        7
+      ],
+      [
+        900,
+        false,
+        5
+      ],
+      [
+        100,
+        true,
+        16
+      ],
+      [
+        200,
+        true,
+        8
+      ],
+      [
+        300,
+        true,
+        10
+      ],
+      [
+        400,
+        true,
+        2
+      ],
+      [
+        500,
+        true,
+        12
+      ],
+      [
+        600,
+        true,
+        14
+      ],
+      [
+        700,
+        true,
+        1
+      ],
+      [
+        800,
+        true,
+        6
+      ],
+      [
+        900,
+        true,
+        4
+      ]
+    ]
+  },
+  "indexes": {
+    "default_family": [
+      [
+        "andale mono",
+        [
+          "andale.yml"
+        ]
+      ],
+      [
+        "cinderella",
+        [
+          "cinderella.yml"
+        ]
+      ],
+      [
+        "cinderella-bold",
+        [
+          "cinderella.yml"
+        ]
+      ],
+      [
+        "cambria",
+        [
+          "cleartype.yml"
+        ]
+      ],
+      [
+        "calibri",
+        [
+          "cleartype.yml"
+        ]
+      ],
+      [
+        "candara",
+        [
+          "cleartype.yml"
+        ]
+      ],
+      [
+        "consolas",
+        [
+          "cleartype.yml"
+        ]
+      ],
+      [
+        "constantia",
+        [
+          "cleartype.yml"
+        ]
+      ],
+      [
+        "corbel",
+        [
+          "cleartype.yml"
+        ]
+      ],
+      [
+        "cambria math",
+        [
+          "cleartype.yml"
+        ]
+      ],
+      [
+        "eb garamond 08",
+        [
+          "eb_garamond.yml"
+        ]
+      ],
+      [
+        "eb garamond 12",
+        [
+          "eb_garamond.yml"
+        ]
+      ],
+      [
+        "eb garamond 12 all sc",
+        [
+          "eb_garamond.yml"
+        ]
+      ],
+      [
+        "eb garamond initials",
+        [
+          "eb_garamond.yml"
+        ]
+      ],
+      [
+        "eb garamond initials fill1",
+        [
+          "eb_garamond.yml"
+        ]
+      ],
+      [
+        "eb garamond initials fill2",
+        [
+          "eb_garamond.yml"
+        ]
+      ],
+      [
+        "eb garamond sc 08",
+        [
+          "eb_garamond.yml"
+        ]
+      ],
+      [
+        "eb garamond sc 12",
+        [
+          "eb_garamond.yml"
+        ]
+      ],
+      [
+        "lato",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "lato black",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "lato hairline",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "lato heavy",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "lato light",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "lato medium",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "lato semibold",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "lato thin",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "monoid",
+        [
+          "monoid.yml"
+        ]
+      ],
+      [
+        "newcm08devanagari",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "newcmuncial08",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "newcmuncial10",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "newcomputermodern 10 devanagari",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "newcomputermodern08",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "newcomputermodern10",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "newcomputermodernmath",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "newcomputermodernmono10",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "newcomputermodernsans08",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "newcomputermodernsans10",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "newcomputermodernsansmath",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "newcomputermodernuncial10",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "noto sans cjk hk",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans cjk hk black",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans cjk hk demilight",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans cjk hk light",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans cjk hk medium",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans cjk hk thin",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans cjk jp",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans cjk jp black",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans cjk jp demilight",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans cjk jp light",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans cjk jp medium",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans cjk jp thin",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans cjk kr",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans cjk kr black",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans cjk kr demilight",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans cjk kr light",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans cjk kr medium",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans cjk kr thin",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans cjk sc",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans cjk sc black",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans cjk sc demilight",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans cjk sc light",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans cjk sc medium",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans cjk sc thin",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans cjk tc",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans cjk tc black",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans cjk tc demilight",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans cjk tc light",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans cjk tc medium",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans cjk tc thin",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans mono cjk hk",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans mono cjk jp",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans mono cjk kr",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans mono cjk sc",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans mono cjk tc",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "oradano-mincho-gsrr",
+        [
+          "oradano_mincho_gsrr.yml"
+        ]
+      ],
+      [
+        "overpass",
+        [
+          "overpass.yml"
+        ]
+      ],
+      [
+        "overpass extrabold",
+        [
+          "overpass.yml"
+        ]
+      ],
+      [
+        "overpass extralight",
+        [
+          "overpass.yml"
+        ]
+      ],
+      [
+        "overpass heavy",
+        [
+          "overpass.yml"
+        ]
+      ],
+      [
+        "overpass light",
+        [
+          "overpass.yml"
+        ]
+      ],
+      [
+        "overpass mono",
+        [
+          "overpass.yml"
+        ]
+      ],
+      [
+        "overpass mono light",
+        [
+          "overpass.yml"
+        ]
+      ],
+      [
+        "overpass semibold",
+        [
+          "overpass.yml"
+        ]
+      ],
+      [
+        "overpass thin",
+        [
+          "overpass.yml"
+        ]
+      ],
+      [
+        "roboto",
+        [
+          "roboto_v5.yml"
+        ]
+      ],
+      [
+        "shiasatte",
+        [
+          "shiasatte_bold.yml"
+        ]
+      ],
+      [
+        "shippori mincho b1 otf",
+        [
+          "shippori_mincho.yml"
+        ]
+      ],
+      [
+        "shippori mincho b1 otf exbold",
+        [
+          "shippori_mincho.yml"
+        ]
+      ],
+      [
+        "shippori mincho b1 otf medium",
+        [
+          "shippori_mincho.yml"
+        ]
+      ],
+      [
+        "shippori mincho b1 otf semibold",
+        [
+          "shippori_mincho.yml"
+        ]
+      ],
+      [
+        "shippori mincho b1 ottf",
+        [
+          "shippori_mincho.yml"
+        ]
+      ],
+      [
+        "shippori mincho otf",
+        [
+          "shippori_mincho.yml"
+        ]
+      ],
+      [
+        "shippori mincho otf extrabold",
+        [
+          "shippori_mincho.yml"
+        ]
+      ],
+      [
+        "shippori mincho otf medium",
+        [
+          "shippori_mincho.yml"
+        ]
+      ],
+      [
+        "shippori mincho otf semibold",
+        [
+          "shippori_mincho.yml"
+        ]
+      ],
+      [
+        "source code pro",
+        [
+          "source_code_pro.yml"
+        ]
+      ],
+      [
+        "source code pro black",
+        [
+          "source_code_pro.yml"
+        ]
+      ],
+      [
+        "source code pro extrabold",
+        [
+          "source_code_pro.yml"
+        ]
+      ],
+      [
+        "source code pro extralight",
+        [
+          "source_code_pro.yml"
+        ]
+      ],
+      [
+        "source code pro light",
+        [
+          "source_code_pro.yml"
+        ]
+      ],
+      [
+        "source code pro medium",
+        [
+          "source_code_pro.yml"
+        ]
+      ],
+      [
+        "source code pro semibold",
+        [
+          "source_code_pro.yml"
+        ]
+      ],
+      [
+        "stix two math",
+        [
+          "stix.yml"
+        ]
+      ],
+      [
+        "stix two text",
+        [
+          "stix.yml"
+        ]
+      ],
+      [
+        "stix two text medium",
+        [
+          "stix.yml"
+        ]
+      ],
+      [
+        "stix two text semibold",
+        [
+          "stix.yml"
+        ]
+      ],
+      [
+        "texgyrechorus",
+        [
+          "tex_gyre_chorus.yml"
+        ]
+      ],
+      [
+        "work sans",
+        [
+          "work_sans.yml"
+        ]
+      ],
+      [
+        "work sans black",
+        [
+          "work_sans.yml"
+        ]
+      ],
+      [
+        "work sans extrabold",
+        [
+          "work_sans.yml"
+        ]
+      ],
+      [
+        "work sans extralight",
+        [
+          "work_sans.yml"
+        ]
+      ],
+      [
+        "work sans light",
+        [
+          "work_sans.yml"
+        ]
+      ],
+      [
+        "work sans medium",
+        [
+          "work_sans.yml"
+        ]
+      ],
+      [
+        "work sans semibold",
+        [
+          "work_sans.yml"
+        ]
+      ],
+      [
+        "work sans thin",
+        [
+          "work_sans.yml"
+        ]
+      ]
+    ],
+    "preferred_family": [
+      [
+        "andale mono",
+        [
+          "andale.yml"
+        ]
+      ],
+      [
+        "cinderella",
+        [
+          "cinderella.yml"
+        ]
+      ],
+      [
+        "cinderella-bold",
+        [
+          "cinderella.yml"
+        ]
+      ],
+      [
+        "cambria",
+        [
+          "cleartype.yml"
+        ]
+      ],
+      [
+        "calibri",
+        [
+          "cleartype.yml"
+        ]
+      ],
+      [
+        "candara",
+        [
+          "cleartype.yml"
+        ]
+      ],
+      [
+        "consolas",
+        [
+          "cleartype.yml"
+        ]
+      ],
+      [
+        "constantia",
+        [
+          "cleartype.yml"
+        ]
+      ],
+      [
+        "corbel",
+        [
+          "cleartype.yml"
+        ]
+      ],
+      [
+        "cambria math",
+        [
+          "cleartype.yml"
+        ]
+      ],
+      [
+        "eb garamond",
+        [
+          "eb_garamond.yml"
+        ]
+      ],
+      [
+        "eb garamond 12 all sc",
+        [
+          "eb_garamond.yml"
+        ]
+      ],
+      [
+        "eb garamond initials",
+        [
+          "eb_garamond.yml"
+        ]
+      ],
+      [
+        "eb garamond initials fill1",
+        [
+          "eb_garamond.yml"
+        ]
+      ],
+      [
+        "eb garamond initials fill2",
+        [
+          "eb_garamond.yml"
+        ]
+      ],
+      [
+        "eb garamond sc",
+        [
+          "eb_garamond.yml"
+        ]
+      ],
+      [
+        "lato",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "monoid",
+        [
+          "monoid.yml"
+        ]
+      ],
+      [
+        "newcm08devanagari",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "newcmuncial08",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "newcmuncial10",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "newcomputermodern 10 devanagari",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "newcomputermodern08",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "newcomputermodern10",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "newcomputermodernmath",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "newcomputermodernmono10",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "newcomputermodernsans08",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "newcomputermodernsans10",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "newcomputermodernsansmath",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "newcomputermodernuncial10",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "noto sans cjk hk",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans cjk jp",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans cjk kr",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans cjk sc",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans cjk tc",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans mono cjk hk",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans mono cjk jp",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans mono cjk kr",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans mono cjk sc",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "noto sans mono cjk tc",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "oradano-mincho-gsrr",
+        [
+          "oradano_mincho_gsrr.yml"
+        ]
+      ],
+      [
+        "overpass",
+        [
+          "overpass.yml"
+        ]
+      ],
+      [
+        "overpass mono",
+        [
+          "overpass.yml"
+        ]
+      ],
+      [
+        "roboto",
+        [
+          "roboto_v5.yml"
+        ]
+      ],
+      [
+        "shiasatte",
+        [
+          "shiasatte_bold.yml"
+        ]
+      ],
+      [
+        "shippori mincho b1 otf",
+        [
+          "shippori_mincho.yml"
+        ]
+      ],
+      [
+        "shippori mincho b1 ottf",
+        [
+          "shippori_mincho.yml"
+        ]
+      ],
+      [
+        "shippori mincho otf",
+        [
+          "shippori_mincho.yml"
+        ]
+      ],
+      [
+        "source code pro",
+        [
+          "source_code_pro.yml"
+        ]
+      ],
+      [
+        "stix two math",
+        [
+          "stix.yml"
+        ]
+      ],
+      [
+        "stix two text",
+        [
+          "stix.yml"
+        ]
+      ],
+      [
+        "tex gyre chorus",
+        [
+          "tex_gyre_chorus.yml"
+        ]
+      ],
+      [
+        "work sans",
+        [
+          "work_sans.yml"
+        ]
+      ]
+    ],
+    "filename": [
+      [
+        "AndaleMo.TTF",
+        [
+          "andale.yml"
+        ]
+      ],
+      [
+        "Cinderella.otf",
+        [
+          "cinderella.yml"
+        ]
+      ],
+      [
+        "Cinderella-Bold.otf",
+        [
+          "cinderella.yml"
+        ]
+      ],
+      [
+        "CAMBRIAB.TTF",
+        [
+          "cleartype.yml"
+        ]
+      ],
+      [
+        "CAMBRIAI.TTF",
+        [
+          "cleartype.yml"
+        ]
+      ],
+      [
+        "CAMBRIAZ.TTF",
+        [
+          "cleartype.yml"
+        ]
+      ],
+      [
+        "CALIBRI.TTF",
+        [
+          "cleartype.yml"
+        ]
+      ],
+      [
+        "CALIBRIB.TTF",
+        [
+          "cleartype.yml"
+        ]
+      ],
+      [
+        "CALIBRII.TTF",
+        [
+          "cleartype.yml"
+        ]
+      ],
+      [
+        "CALIBRIZ.TTF",
+        [
+          "cleartype.yml"
+        ]
+      ],
+      [
+        "CANDARA.TTF",
+        [
+          "cleartype.yml"
+        ]
+      ],
+      [
+        "CANDARAB.TTF",
+        [
+          "cleartype.yml"
+        ]
+      ],
+      [
+        "CANDARAI.TTF",
+        [
+          "cleartype.yml"
+        ]
+      ],
+      [
+        "CANDARAZ.TTF",
+        [
+          "cleartype.yml"
+        ]
+      ],
+      [
+        "CONSOLA.TTF",
+        [
+          "cleartype.yml"
+        ]
+      ],
+      [
+        "CONSOLAB.TTF",
+        [
+          "cleartype.yml"
+        ]
+      ],
+      [
+        "CONSOLAI.TTF",
+        [
+          "cleartype.yml"
+        ]
+      ],
+      [
+        "CONSOLAZ.TTF",
+        [
+          "cleartype.yml"
+        ]
+      ],
+      [
+        "CONSTAN.TTF",
+        [
+          "cleartype.yml"
+        ]
+      ],
+      [
+        "CONSTANB.TTF",
+        [
+          "cleartype.yml"
+        ]
+      ],
+      [
+        "CONSTANI.TTF",
+        [
+          "cleartype.yml"
+        ]
+      ],
+      [
+        "CONSTANZ.TTF",
+        [
+          "cleartype.yml"
+        ]
+      ],
+      [
+        "CORBEL.TTF",
+        [
+          "cleartype.yml"
+        ]
+      ],
+      [
+        "CORBELB.TTF",
+        [
+          "cleartype.yml"
+        ]
+      ],
+      [
+        "CORBELI.TTF",
+        [
+          "cleartype.yml"
+        ]
+      ],
+      [
+        "CORBELZ.TTF",
+        [
+          "cleartype.yml"
+        ]
+      ],
+      [
+        "CAMBRIA.TTC",
+        [
+          "cleartype.yml"
+        ]
+      ],
+      [
+        "EBGaramond08-Italic.ttf",
+        [
+          "eb_garamond.yml"
+        ]
+      ],
+      [
+        "EBGaramond08-Italic.otf",
+        [
+          "eb_garamond.yml"
+        ]
+      ],
+      [
+        "EBGaramond08-Regular.ttf",
+        [
+          "eb_garamond.yml"
+        ]
+      ],
+      [
+        "EBGaramond08-Regular.otf",
+        [
+          "eb_garamond.yml"
+        ]
+      ],
+      [
+        "EBGaramond12-Italic.ttf",
+        [
+          "eb_garamond.yml"
+        ]
+      ],
+      [
+        "EBGaramond12-Italic.otf",
+        [
+          "eb_garamond.yml"
+        ]
+      ],
+      [
+        "EBGaramond12-Regular.ttf",
+        [
+          "eb_garamond.yml"
+        ]
+      ],
+      [
+        "EBGaramond12-Regular.otf",
+        [
+          "eb_garamond.yml"
+        ]
+      ],
+      [
+        "EBGaramond12-AllSC.ttf",
+        [
+          "eb_garamond.yml"
+        ]
+      ],
+      [
+        "EBGaramond12-AllSC.otf",
+        [
+          "eb_garamond.yml"
+        ]
+      ],
+      [
+        "EBGaramond-Initials.ttf",
+        [
+          "eb_garamond.yml"
+        ]
+      ],
+      [
+        "EBGaramond-Initials.otf",
+        [
+          "eb_garamond.yml"
+        ]
+      ],
+      [
+        "EBGaramond-InitialsF1.ttf",
+        [
+          "eb_garamond.yml"
+        ]
+      ],
+      [
+        "EBGaramond-InitialsF1.otf",
+        [
+          "eb_garamond.yml"
+        ]
+      ],
+      [
+        "EBGaramond-InitialsF2.ttf",
+        [
+          "eb_garamond.yml"
+        ]
+      ],
+      [
+        "EBGaramond-InitialsF2.otf",
+        [
+          "eb_garamond.yml"
+        ]
+      ],
+      [
+        "EBGaramondSC08-Regular.ttf",
+        [
+          "eb_garamond.yml"
+        ]
+      ],
+      [
+        "EBGaramondSC08-Regular.otf",
+        [
+          "eb_garamond.yml"
+        ]
+      ],
+      [
+        "EBGaramondSC12-Regular.ttf",
+        [
+          "eb_garamond.yml"
+        ]
+      ],
+      [
+        "EBGaramondSC12-Regular.otf",
+        [
+          "eb_garamond.yml"
+        ]
+      ],
+      [
+        "Lato-Bold.ttf",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "Lato-Bold.otf",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "Lato-BoldItalic.otf",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "Lato-BoldItalic.ttf",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "Lato-HairlineItalic.ttf",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "Lato-Italic.ttf",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "Lato-Italic.otf",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "Lato-Regular.otf",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "Lato-Regular.ttf",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "Lato-Hairline.ttf",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "Lato-BlackItalic.otf",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "Lato-BlackItalic.ttf",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "Lato-Black.otf",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "Lato-Black.ttf",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "Lato-HairlineItalic.otf",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "Lato-Hairline.otf",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "Lato-HeavyItalic.otf",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "Lato-HeavyItalic.ttf",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "Lato-Heavy.otf",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "Lato-Heavy.ttf",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "Lato-LightItalic.otf",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "Lato-LightItalic.ttf",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "Lato-Light.otf",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "Lato-Light.ttf",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "Lato-MediumItalic.otf",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "Lato-MediumItalic.ttf",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "Lato-Medium.otf",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "Lato-Medium.ttf",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "Lato-SemiboldItalic.otf",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "Lato-SemiboldItalic.ttf",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "Lato-Semibold.otf",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "Lato-Semibold.ttf",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "Lato-ThinItalic.otf",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "Lato-ThinItalic.ttf",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "Lato-Thin.otf",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "Lato-Thin.ttf",
+        [
+          "lato.yml"
+        ]
+      ],
+      [
+        "Monoid-Bold.ttf",
+        [
+          "monoid.yml"
+        ]
+      ],
+      [
+        "Monoid-Italic.ttf",
+        [
+          "monoid.yml"
+        ]
+      ],
+      [
+        "Monoid-Regular.ttf",
+        [
+          "monoid.yml"
+        ]
+      ],
+      [
+        "Monoid-Retina.ttf",
+        [
+          "monoid.yml"
+        ]
+      ],
+      [
+        "NewCM08Devanagari-Book.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCM08Devanagari-Regular.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCMUncial08-Bold.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCMUncial08-Book.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCMUncial08-Regular.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCMUncial10-Bold.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCMUncial10-Book.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCM10Devanagari-Bold.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCM10Devanagari-Book.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCM10Devanagari-Regular.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCM08-Book.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCM08-BookItalic.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCM08-Italic.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCM08-Regular.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCM10-Bold.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCM10-BoldItalic.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCM10-Book.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCM10-BookItalic.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCM10-Italic.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCM10-Regular.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCMMath-Bold.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCMMath-Book.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCMMath-Regular.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCMMono10-Bold.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCMMono10-BoldOblique.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCMMono10-Book.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCMMono10-BookItalic.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCMMono10-Italic.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCMMono10-Regular.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCMSans08-Book.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCMSans08-BookOblique.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCMSans08-Oblique.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCMSans08-Regular.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCMSans10-Bold.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCMSans10-BoldOblique.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCMSans10-Book.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCMSans10-BookOblique.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCMSans10-Oblique.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCMSans10-Regular.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCMSansMath-Regular.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NewCMUncial10-Regular.otf",
+        [
+          "new_computer_modern.yml"
+        ]
+      ],
+      [
+        "NotoSansCJK.ttc",
+        [
+          "noto_sans_cjk.yml"
+        ]
+      ],
+      [
+        "OradanoGSRR.ttf",
+        [
+          "oradano_mincho_gsrr.yml"
+        ]
+      ],
+      [
+        "overpass-bold.otf",
+        [
+          "overpass.yml"
+        ]
+      ],
+      [
+        "overpass-bold-italic.otf",
+        [
+          "overpass.yml"
+        ]
+      ],
+      [
+        "overpass-italic.otf",
+        [
+          "overpass.yml"
+        ]
+      ],
+      [
+        "overpass-regular.otf",
+        [
+          "overpass.yml"
+        ]
+      ],
+      [
+        "overpass-extrabold-italic.otf",
+        [
+          "overpass.yml"
+        ]
+      ],
+      [
+        "overpass-extrabold.otf",
+        [
+          "overpass.yml"
+        ]
+      ],
+      [
+        "overpass-extralight-italic.otf",
+        [
+          "overpass.yml"
+        ]
+      ],
+      [
+        "overpass-extralight.otf",
+        [
+          "overpass.yml"
+        ]
+      ],
+      [
+        "overpass-heavy-italic.otf",
+        [
+          "overpass.yml"
+        ]
+      ],
+      [
+        "overpass-heavy.otf",
+        [
+          "overpass.yml"
+        ]
+      ],
+      [
+        "overpass-semibold.otf",
+        [
+          "overpass.yml"
+        ]
+      ],
+      [
+        "overpass-light-italic.otf",
+        [
+          "overpass.yml"
+        ]
+      ],
+      [
+        "overpass-light.otf",
+        [
+          "overpass.yml"
+        ]
+      ],
+      [
+        "overpass-mono-bold.otf",
+        [
+          "overpass.yml"
+        ]
+      ],
+      [
+        "overpass-mono-regular.otf",
+        [
+          "overpass.yml"
+        ]
+      ],
+      [
+        "overpass-mono-semibold.otf",
+        [
+          "overpass.yml"
+        ]
+      ],
+      [
+        "overpass-mono-light.otf",
+        [
+          "overpass.yml"
+        ]
+      ],
+      [
+        "overpass-semibold-italic.otf",
+        [
+          "overpass.yml"
+        ]
+      ],
+      [
+        "overpass-thin-italic.otf",
+        [
+          "overpass.yml"
+        ]
+      ],
+      [
+        "overpass-thin.otf",
+        [
+          "overpass.yml"
+        ]
+      ],
+      [
+        "Roboto-Regular.ttf",
+        [
+          "roboto_v5.yml"
+        ]
+      ],
+      [
+        "Roboto-Bold.ttf",
+        [
+          "roboto_v5.yml"
+        ]
+      ],
+      [
+        "shiasatte.otf",
+        [
+          "shiasatte_bold.yml"
+        ]
+      ],
+      [
+        "ShipporiMinchoB1-OTF-Bold.otf",
+        [
+          "shippori_mincho.yml"
+        ]
+      ],
+      [
+        "ShipporiMinchoB1-OTF-ExtraBold.otf",
+        [
+          "shippori_mincho.yml"
+        ]
+      ],
+      [
+        "ShipporiMinchoB1-OTF-Medium.otf",
+        [
+          "shippori_mincho.yml"
+        ]
+      ],
+      [
+        "ShipporiMinchoB1-OTF-SemiBold.otf",
+        [
+          "shippori_mincho.yml"
+        ]
+      ],
+      [
+        "ShipporiMinchoB1-OTF-Regular.otf",
+        [
+          "shippori_mincho.yml"
+        ]
+      ],
+      [
+        "ShipporiMincho-OTF-Bold.otf",
+        [
+          "shippori_mincho.yml"
+        ]
+      ],
+      [
+        "ShipporiMincho-OTF-Regular.otf",
+        [
+          "shippori_mincho.yml"
+        ]
+      ],
+      [
+        "ShipporiMincho-OTF-ExtraBold.otf",
+        [
+          "shippori_mincho.yml"
+        ]
+      ],
+      [
+        "ShipporiMincho-OTF-Medium.otf",
+        [
+          "shippori_mincho.yml"
+        ]
+      ],
+      [
+        "ShipporiMincho-OTF-SemiBold.otf",
+        [
+          "shippori_mincho.yml"
+        ]
+      ],
+      [
+        "HI_diYsKILxRpg3hIP6sJ7fM7PqPMcMnZFqUwX28DCuXhM5hTXUcdJg.ttf",
+        [
+          "source_code_pro.yml"
+        ]
+      ],
+      [
+        "HI_jiYsKILxRpg3hIP6sJ7fM7PqlOPHYvDP_W9O7GQTTi4prSVcZZJiGpw.ttf",
+        [
+          "source_code_pro.yml"
+        ]
+      ],
+      [
+        "HI_jiYsKILxRpg3hIP6sJ7fM7PqlOPHYvDP_W9O7GQTTbI1rSVcZZJiGpw.ttf",
+        [
+          "source_code_pro.yml"
+        ]
+      ],
+      [
+        "HI_diYsKILxRpg3hIP6sJ7fM7PqPMcMnZFqUwX28DMyQhM5hTXUcdJg.ttf",
+        [
+          "source_code_pro.yml"
+        ]
+      ],
+      [
+        "HI_jiYsKILxRpg3hIP6sJ7fM7PqlOPHYvDP_W9O7GQTTxYprSVcZZJiGpw.ttf",
+        [
+          "source_code_pro.yml"
+        ]
+      ],
+      [
+        "HI_diYsKILxRpg3hIP6sJ7fM7PqPMcMnZFqUwX28DGWXhM5hTXUcdJg.ttf",
+        [
+          "source_code_pro.yml"
+        ]
+      ],
+      [
+        "HI_jiYsKILxRpg3hIP6sJ7fM7PqlOPHYvDP_W9O7GQTT7IprSVcZZJiGpw.ttf",
+        [
+          "source_code_pro.yml"
+        ]
+      ],
+      [
+        "HI_diYsKILxRpg3hIP6sJ7fM7PqPMcMnZFqUwX28DEyXhM5hTXUcdJg.ttf",
+        [
+          "source_code_pro.yml"
+        ]
+      ],
+      [
+        "HI_jiYsKILxRpg3hIP6sJ7fM7PqlOPHYvDP_W9O7GQTT7I1rSVcZZJiGpw.ttf",
+        [
+          "source_code_pro.yml"
+        ]
+      ],
+      [
+        "HI_diYsKILxRpg3hIP6sJ7fM7PqPMcMnZFqUwX28DEyQhM5hTXUcdJg.ttf",
+        [
+          "source_code_pro.yml"
+        ]
+      ],
+      [
+        "HI_jiYsKILxRpg3hIP6sJ7fM7PqlOPHYvDP_W9O7GQTTMo1rSVcZZJiGpw.ttf",
+        [
+          "source_code_pro.yml"
+        ]
+      ],
+      [
+        "HI_diYsKILxRpg3hIP6sJ7fM7PqPMcMnZFqUwX28DJKQhM5hTXUcdJg.ttf",
+        [
+          "source_code_pro.yml"
+        ]
+      ],
+      [
+        "HI_jiYsKILxRpg3hIP6sJ7fM7PqlOPHYvDP_W9O7GQTTXo1rSVcZZJiGpw.ttf",
+        [
+          "source_code_pro.yml"
+        ]
+      ],
+      [
+        "HI_diYsKILxRpg3hIP6sJ7fM7PqPMcMnZFqUwX28DP6QhM5hTXUcdJg.ttf",
+        [
+          "source_code_pro.yml"
+        ]
+      ],
+      [
+        "HI_jiYsKILxRpg3hIP6sJ7fM7PqlOPHYvDP_W9O7GQTTsoprSVcZZJiGpw.ttf",
+        [
+          "source_code_pro.yml"
+        ]
+      ],
+      [
+        "HI_diYsKILxRpg3hIP6sJ7fM7PqPMcMnZFqUwX28DBKXhM5hTXUcdJg.ttf",
+        [
+          "source_code_pro.yml"
+        ]
+      ],
+      [
+        "STIXTwoMath-Regular.otf",
+        [
+          "stix.yml"
+        ]
+      ],
+      [
+        "STIXTwoText-Bold.otf",
+        [
+          "stix.yml"
+        ]
+      ],
+      [
+        "STIXTwoText-BoldItalic.otf",
+        [
+          "stix.yml"
+        ]
+      ],
+      [
+        "STIXTwoText-Italic.otf",
+        [
+          "stix.yml"
+        ]
+      ],
+      [
+        "STIXTwoText-Regular.otf",
+        [
+          "stix.yml"
+        ]
+      ],
+      [
+        "STIXTwoText-MediumItalic.otf",
+        [
+          "stix.yml"
+        ]
+      ],
+      [
+        "STIXTwoText-Medium.otf",
+        [
+          "stix.yml"
+        ]
+      ],
+      [
+        "STIXTwoText-SemiBoldItalic.otf",
+        [
+          "stix.yml"
+        ]
+      ],
+      [
+        "STIXTwoText-SemiBold.otf",
+        [
+          "stix.yml"
+        ]
+      ],
+      [
+        "texgyrechorus-mediumitalic.otf",
+        [
+          "tex_gyre_chorus.yml"
+        ]
+      ],
+      [
+        "WorkSans-Bold.ttf",
+        [
+          "work_sans.yml"
+        ]
+      ],
+      [
+        "WorkSans-BoldItalic.ttf",
+        [
+          "work_sans.yml"
+        ]
+      ],
+      [
+        "WorkSans-Italic.ttf",
+        [
+          "work_sans.yml"
+        ]
+      ],
+      [
+        "WorkSans-Regular.ttf",
+        [
+          "work_sans.yml"
+        ]
+      ],
+      [
+        "WorkSans-BlackItalic.ttf",
+        [
+          "work_sans.yml"
+        ]
+      ],
+      [
+        "WorkSans-Black.ttf",
+        [
+          "work_sans.yml"
+        ]
+      ],
+      [
+        "WorkSans-ExtraBoldItalic.ttf",
+        [
+          "work_sans.yml"
+        ]
+      ],
+      [
+        "WorkSans-ExtraBold.ttf",
+        [
+          "work_sans.yml"
+        ]
+      ],
+      [
+        "WorkSans-ExtraLightItalic.ttf",
+        [
+          "work_sans.yml"
+        ]
+      ],
+      [
+        "WorkSans-ExtraLight.ttf",
+        [
+          "work_sans.yml"
+        ]
+      ],
+      [
+        "WorkSans-LightItalic.ttf",
+        [
+          "work_sans.yml"
+        ]
+      ],
+      [
+        "WorkSans-Light.ttf",
+        [
+          "work_sans.yml"
+        ]
+      ],
+      [
+        "WorkSans-MediumItalic.ttf",
+        [
+          "work_sans.yml"
+        ]
+      ],
+      [
+        "WorkSans-Medium.ttf",
+        [
+          "work_sans.yml"
+        ]
+      ],
+      [
+        "WorkSans-SemiBoldItalic.ttf",
+        [
+          "work_sans.yml"
+        ]
+      ],
+      [
+        "WorkSans-SemiBold.ttf",
+        [
+          "work_sans.yml"
+        ]
+      ],
+      [
+        "WorkSans-ThinItalic.ttf",
+        [
+          "work_sans.yml"
+        ]
+      ],
+      [
+        "WorkSans-Thin.ttf",
+        [
+          "work_sans.yml"
+        ]
+      ]
+    ],
+    "unreadable": []
+  },
+  "file_weight": [
+    {
+      "path": "spec/examples/fonts/overpass-regular.otf",
+      "font_index": null,
+      "weight": 400
+    },
+    {
+      "path": "spec/fixtures/fonts/overpass-bold.otf",
+      "font_index": null,
+      "weight": 700
+    },
+    {
+      "path": "spec/fixtures/fonts/DejaVuSerif.ttf",
+      "font_index": null,
+      "weight": 400
+    },
+    {
+      "path": "spec/examples/fonts/Lato-Heavy.ttf",
+      "font_index": null,
+      "weight": 800
+    },
+    {
+      "path": "spec/fixtures/fonts/MonaSansVF/MonaSansMonoVF[wght].ttf",
+      "font_index": null,
+      "weight": 200
+    },
+    {
+      "path": "spec/examples/fonts/NotoSansOriya.ttc",
+      "font_index": 0,
+      "weight": 400
+    },
+    {
+      "path": "spec/examples/fonts/NotoSansOriya.ttc",
+      "font_index": 1,
+      "weight": 700
+    },
+    {
+      "path": "spec/examples/fonts/NotoSansOriya.ttc",
+      "font_index": 2,
+      "weight": null
+    },
+    {
+      "path": "spec/examples/fonts/Times.ttc",
+      "font_index": 0,
+      "weight": 400
+    },
+    {
+      "path": "spec/examples/fonts/Times.ttc",
+      "font_index": 1,
+      "weight": 700
+    },
+    {
+      "path": "spec/fixtures/fonts/corrupt/Rupali_0.72.ttf",
+      "font_index": null,
+      "weight": 400
+    },
+    {
+      "path": "/nonexistent/NoSuchFont.ttf",
+      "font_index": null,
+      "weight": null
+    },
+    {
+      "path": "",
+      "font_index": null,
+      "weight": null
+    }
+  ],
+  "weights_for": {
+    "static and variable of one label": [
+      [
+        "Overpass",
+        "Regular",
+        "spec/examples/fonts/overpass-regular.otf",
+        400
+      ]
+    ],
+    "declared weight overrides the file": [
+      [
+        "Overpass",
+        "Regular",
+        "spec/examples/fonts/overpass-regular.otf",
+        450
+      ]
+    ],
+    "folded named-instance cut": [
+      [
+        "Nacelle",
+        "Regular",
+        "/nonexistent/Nacelle-Regular.otf",
+        400
+      ],
+      [
+        "Nacelle SemiBold",
+        "SemiBold",
+        "/nonexistent/Nacelle-SemiBold.otf",
+        600
+      ]
+    ],
+    "width-combined sibling family": [
+      [
+        "Noto Sans Condensed Light",
+        "Condensed Light",
+        "/nonexistent/NotoSans-CondensedLight.ttf",
+        300
+      ]
+    ],
+    "collection faces read per-face OS/2": [
+      [
+        "Noto Sans Oriya",
+        "Regular",
+        "spec/examples/fonts/NotoSansOriya.ttc",
+        400
+      ],
+      [
+        "Noto Sans Oriya",
+        "Bold",
+        "spec/examples/fonts/NotoSansOriya.ttc",
+        700
+      ]
+    ],
+    "uninstalled family": []
+  },
+  "manifest": {
+    "static default per label": [
+      {
+        "type": "Regular",
+        "full_name": "Inter Regular",
+        "weight": 400,
+        "paths": [
+          "spec/examples/fonts/overpass-regular.otf"
+        ]
+      },
+      {
+        "type": "Italic",
+        "full_name": "Inter Italic",
+        "weight": 800,
+        "paths": [
+          "spec/examples/fonts/Lato-Heavy.ttf"
+        ]
+      }
+    ],
+    "variable request": [
+      {
+        "type": "Regular",
+        "full_name": "Inter Regular",
+        "weight": 400,
+        "paths": [
+          "spec/examples/fonts/overpass-regular.otf"
+        ]
+      },
+      {
+        "type": "Regular",
+        "full_name": "Inter Regular",
+        "weight": 200,
+        "paths": [
+          "spec/fixtures/fonts/MonaSansVF/MonaSansMonoVF[wght].ttf"
+        ]
+      },
+      {
+        "type": "Italic",
+        "full_name": "Inter Italic",
+        "weight": 800,
+        "paths": [
+          "spec/examples/fonts/Lato-Heavy.ttf"
+        ]
+      }
+    ],
+    "all variants": [
+      {
+        "type": "Regular",
+        "full_name": "Inter Regular",
+        "weight": 400,
+        "paths": [
+          "spec/examples/fonts/overpass-regular.otf"
+        ]
+      },
+      {
+        "type": "Regular",
+        "full_name": "Inter Regular",
+        "weight": 200,
+        "paths": [
+          "spec/fixtures/fonts/MonaSansVF/MonaSansMonoVF[wght].ttf"
+        ]
+      },
+      {
+        "type": "Italic",
+        "full_name": "Inter Italic",
+        "weight": 800,
+        "paths": [
+          "spec/examples/fonts/Lato-Heavy.ttf"
+        ]
+      }
+    ],
+    "collection faces per weight": [
+      {
+        "type": "Regular",
+        "full_name": "Noto Sans Oriya Regular",
+        "weight": 400,
+        "paths": [
+          "spec/examples/fonts/NotoSansOriya.ttc"
+        ]
+      },
+      {
+        "type": "Bold",
+        "full_name": "Noto Sans Oriya Bold",
+        "weight": 700,
+        "paths": [
+          "spec/examples/fonts/NotoSansOriya.ttc"
+        ]
+      }
+    ],
+    "collection faces narrowed to one style": [
+      {
+        "type": "Bold",
+        "full_name": "Noto Sans Oriya Bold",
+        "weight": 700,
+        "paths": [
+          "spec/examples/fonts/NotoSansOriya.ttc"
+        ]
+      }
+    ],
+    "folded named-instance cut": [
+      {
+        "type": "Regular",
+        "full_name": "Inter Regular",
+        "weight": 400,
+        "paths": [
+          "spec/examples/fonts/overpass-regular.otf"
+        ]
+      },
+      {
+        "type": "Heavy",
+        "full_name": "Inter Heavy Regular",
+        "weight": 800,
+        "paths": [
+          "spec/examples/fonts/Lato-Heavy.ttf"
+        ]
+      }
+    ],
+    "width-combined sibling family": [
+      {
+        "type": "Condensed Light",
+        "full_name": "Noto Sans Condensed Light Regular",
+        "weight": 300,
+        "paths": [
+          "/nonexistent/NotoSans-CondensedLight.ttf"
+        ]
+      }
+    ],
+    "width token does not join a plain family": [
+      {
+        "type": "Condensed Light",
+        "full_name": "Noto Sans Condensed Light Regular",
+        "weight": 300,
+        "paths": [
+          "/nonexistent/NotoSans-CondensedLight.ttf"
+        ]
+      }
+    ],
+    "missing style returns empty": []
+  },
+  "manifest_select_located": {
+    "static default per label": [
+      {
+        "path": "spec/examples/fonts/overpass-regular.otf",
+        "full_name": "Inter Regular",
+        "family_name": "Inter",
+        "type": "Regular",
+        "preferred_family_name": null,
+        "preferred_subfamily_name": null,
+        "collection_index": null,
+        "variable_font": false,
+        "variable_axes": [],
+        "format": "otf"
+      },
+      {
+        "path": "spec/examples/fonts/Lato-Heavy.ttf",
+        "full_name": "Inter Italic",
+        "family_name": "Inter",
+        "type": "Italic",
+        "preferred_family_name": null,
+        "preferred_subfamily_name": null,
+        "collection_index": null,
+        "variable_font": true,
+        "variable_axes": [],
+        "format": "ttf"
+      }
+    ],
+    "variable request": [
+      {
+        "path": "spec/examples/fonts/overpass-regular.otf",
+        "full_name": "Inter Regular",
+        "family_name": "Inter",
+        "type": "Regular",
+        "preferred_family_name": null,
+        "preferred_subfamily_name": null,
+        "collection_index": null,
+        "variable_font": false,
+        "variable_axes": [],
+        "format": "otf"
+      },
+      {
+        "path": "spec/fixtures/fonts/MonaSansVF/MonaSansMonoVF[wght].ttf",
+        "full_name": "Inter Regular",
+        "family_name": "Inter",
+        "type": "Regular",
+        "preferred_family_name": null,
+        "preferred_subfamily_name": null,
+        "collection_index": null,
+        "variable_font": true,
+        "variable_axes": [],
+        "format": "ttf"
+      },
+      {
+        "path": "spec/examples/fonts/Lato-Heavy.ttf",
+        "full_name": "Inter Italic",
+        "family_name": "Inter",
+        "type": "Italic",
+        "preferred_family_name": null,
+        "preferred_subfamily_name": null,
+        "collection_index": null,
+        "variable_font": true,
+        "variable_axes": [],
+        "format": "ttf"
+      }
+    ],
+    "all variants": [
+      {
+        "path": "spec/examples/fonts/overpass-regular.otf",
+        "full_name": "Inter Regular",
+        "family_name": "Inter",
+        "type": "Regular",
+        "preferred_family_name": null,
+        "preferred_subfamily_name": null,
+        "collection_index": null,
+        "variable_font": false,
+        "variable_axes": [],
+        "format": "otf"
+      },
+      {
+        "path": "spec/fixtures/fonts/MonaSansVF/MonaSansMonoVF[wght].ttf",
+        "full_name": "Inter Regular",
+        "family_name": "Inter",
+        "type": "Regular",
+        "preferred_family_name": null,
+        "preferred_subfamily_name": null,
+        "collection_index": null,
+        "variable_font": true,
+        "variable_axes": [],
+        "format": "ttf"
+      },
+      {
+        "path": "spec/examples/fonts/Lato-Heavy.ttf",
+        "full_name": "Inter Italic",
+        "family_name": "Inter",
+        "type": "Italic",
+        "preferred_family_name": null,
+        "preferred_subfamily_name": null,
+        "collection_index": null,
+        "variable_font": true,
+        "variable_axes": [],
+        "format": "ttf"
+      }
+    ],
+    "collection faces per weight": [
+      {
+        "path": "spec/examples/fonts/NotoSansOriya.ttc",
+        "full_name": "Noto Sans Oriya Regular",
+        "family_name": "Noto Sans Oriya",
+        "type": "Regular",
+        "preferred_family_name": null,
+        "preferred_subfamily_name": null,
+        "collection_index": 0,
+        "variable_font": false,
+        "variable_axes": [],
+        "format": "ttf"
+      },
+      {
+        "path": "spec/examples/fonts/NotoSansOriya.ttc",
+        "full_name": "Noto Sans Oriya Bold",
+        "family_name": "Noto Sans Oriya",
+        "type": "Bold",
+        "preferred_family_name": null,
+        "preferred_subfamily_name": null,
+        "collection_index": 1,
+        "variable_font": false,
+        "variable_axes": [],
+        "format": "ttf"
+      }
+    ],
+    "collection faces narrowed to one style": [
+      {
+        "path": "spec/examples/fonts/NotoSansOriya.ttc",
+        "full_name": "Noto Sans Oriya Regular",
+        "family_name": "Noto Sans Oriya",
+        "type": "Regular",
+        "preferred_family_name": null,
+        "preferred_subfamily_name": null,
+        "collection_index": 0,
+        "variable_font": false,
+        "variable_axes": [],
+        "format": "ttf"
+      },
+      {
+        "path": "spec/examples/fonts/NotoSansOriya.ttc",
+        "full_name": "Noto Sans Oriya Bold",
+        "family_name": "Noto Sans Oriya",
+        "type": "Bold",
+        "preferred_family_name": null,
+        "preferred_subfamily_name": null,
+        "collection_index": 1,
+        "variable_font": false,
+        "variable_axes": [],
+        "format": "ttf"
+      }
+    ],
+    "folded named-instance cut": [
+      {
+        "path": "spec/examples/fonts/overpass-regular.otf",
+        "full_name": "Inter Regular",
+        "family_name": "Inter",
+        "type": "Regular",
+        "preferred_family_name": null,
+        "preferred_subfamily_name": null,
+        "collection_index": null,
+        "variable_font": false,
+        "variable_axes": [],
+        "format": "otf"
+      },
+      {
+        "path": "spec/examples/fonts/Lato-Heavy.ttf",
+        "full_name": "Inter Heavy Regular",
+        "family_name": "Inter Heavy",
+        "type": "Regular",
+        "preferred_family_name": "Inter",
+        "preferred_subfamily_name": "Heavy",
+        "collection_index": null,
+        "variable_font": false,
+        "variable_axes": [],
+        "format": "ttf"
+      }
+    ],
+    "width-combined sibling family": [
+      {
+        "path": "/nonexistent/NotoSans-CondensedLight.ttf",
+        "full_name": "Noto Sans Condensed Light Regular",
+        "family_name": "Noto Sans Condensed Light",
+        "type": "Regular",
+        "preferred_family_name": "Noto Sans",
+        "preferred_subfamily_name": "Condensed Light",
+        "collection_index": null,
+        "variable_font": false,
+        "variable_axes": [],
+        "format": "ttf"
+      }
+    ],
+    "width token does not join a plain family": [
+      {
+        "path": "/nonexistent/NotoSans-CondensedLight.ttf",
+        "full_name": "Noto Sans Condensed Light Regular",
+        "family_name": "Noto Sans Condensed Light",
+        "type": "Regular",
+        "preferred_family_name": "Noto Sans",
+        "preferred_subfamily_name": "Condensed Light",
+        "collection_index": null,
+        "variable_font": false,
+        "variable_axes": [],
+        "format": "ttf"
+      }
+    ],
+    "missing style returns empty": [
+      {
+        "path": "spec/examples/fonts/overpass-regular.otf",
+        "full_name": "Inter Regular",
+        "family_name": "Inter",
+        "type": "Regular",
+        "preferred_family_name": null,
+        "preferred_subfamily_name": null,
+        "collection_index": null,
+        "variable_font": false,
+        "variable_axes": [],
+        "format": "otf"
+      },
+      {
+        "path": "spec/examples/fonts/Lato-Heavy.ttf",
+        "full_name": "Inter Italic",
+        "family_name": "Inter",
+        "type": "Italic",
+        "preferred_family_name": null,
+        "preferred_subfamily_name": null,
+        "collection_index": null,
+        "variable_font": true,
+        "variable_axes": [],
+        "format": "ttf"
+      }
+    ]
+  },
+  "manifest_group_paths": {
+    "static default per label": [
+      {
+        "type": "Regular",
+        "full_name": "Inter Regular",
+        "weight": 400,
+        "paths": [
+          "spec/examples/fonts/overpass-regular.otf"
+        ]
+      },
+      {
+        "type": "Italic",
+        "full_name": "Inter Italic",
+        "weight": 800,
+        "paths": [
+          "spec/examples/fonts/Lato-Heavy.ttf"
+        ]
+      }
+    ],
+    "variable request": [
+      {
+        "type": "Regular",
+        "full_name": "Inter Regular",
+        "weight": 400,
+        "paths": [
+          "spec/examples/fonts/overpass-regular.otf"
+        ]
+      },
+      {
+        "type": "Regular",
+        "full_name": "Inter Regular",
+        "weight": 200,
+        "paths": [
+          "spec/fixtures/fonts/MonaSansVF/MonaSansMonoVF[wght].ttf"
+        ]
+      },
+      {
+        "type": "Italic",
+        "full_name": "Inter Italic",
+        "weight": 800,
+        "paths": [
+          "spec/examples/fonts/Lato-Heavy.ttf"
+        ]
+      }
+    ],
+    "all variants": [
+      {
+        "type": "Regular",
+        "full_name": "Inter Regular",
+        "weight": 400,
+        "paths": [
+          "spec/examples/fonts/overpass-regular.otf"
+        ]
+      },
+      {
+        "type": "Regular",
+        "full_name": "Inter Regular",
+        "weight": 200,
+        "paths": [
+          "spec/fixtures/fonts/MonaSansVF/MonaSansMonoVF[wght].ttf"
+        ]
+      },
+      {
+        "type": "Italic",
+        "full_name": "Inter Italic",
+        "weight": 800,
+        "paths": [
+          "spec/examples/fonts/Lato-Heavy.ttf"
+        ]
+      }
+    ],
+    "collection faces per weight": [
+      {
+        "type": "Regular",
+        "full_name": "Noto Sans Oriya Regular",
+        "weight": 400,
+        "paths": [
+          "spec/examples/fonts/NotoSansOriya.ttc"
+        ]
+      },
+      {
+        "type": "Bold",
+        "full_name": "Noto Sans Oriya Bold",
+        "weight": 700,
+        "paths": [
+          "spec/examples/fonts/NotoSansOriya.ttc"
+        ]
+      }
+    ],
+    "collection faces narrowed to one style": [
+      {
+        "type": "Regular",
+        "full_name": "Noto Sans Oriya Regular",
+        "weight": 400,
+        "paths": [
+          "spec/examples/fonts/NotoSansOriya.ttc"
+        ]
+      },
+      {
+        "type": "Bold",
+        "full_name": "Noto Sans Oriya Bold",
+        "weight": 700,
+        "paths": [
+          "spec/examples/fonts/NotoSansOriya.ttc"
+        ]
+      }
+    ],
+    "folded named-instance cut": [
+      {
+        "type": "Regular",
+        "full_name": "Inter Regular",
+        "weight": 400,
+        "paths": [
+          "spec/examples/fonts/overpass-regular.otf"
+        ]
+      },
+      {
+        "type": "Heavy",
+        "full_name": "Inter Heavy Regular",
+        "weight": 800,
+        "paths": [
+          "spec/examples/fonts/Lato-Heavy.ttf"
+        ]
+      }
+    ],
+    "width-combined sibling family": [
+      {
+        "type": "Condensed Light",
+        "full_name": "Noto Sans Condensed Light Regular",
+        "weight": 300,
+        "paths": [
+          "/nonexistent/NotoSans-CondensedLight.ttf"
+        ]
+      }
+    ],
+    "width token does not join a plain family": [
+      {
+        "type": "Condensed Light",
+        "full_name": "Noto Sans Condensed Light Regular",
+        "weight": 300,
+        "paths": [
+          "/nonexistent/NotoSans-CondensedLight.ttf"
+        ]
+      }
+    ],
+    "missing style returns empty": [
+      {
+        "type": "Regular",
+        "full_name": "Inter Regular",
+        "weight": 400,
+        "paths": [
+          "spec/examples/fonts/overpass-regular.otf"
+        ]
+      },
+      {
+        "type": "Italic",
+        "full_name": "Inter Italic",
+        "weight": 800,
+        "paths": [
+          "spec/examples/fonts/Lato-Heavy.ttf"
+        ]
+      }
+    ]
+  },
+  "plan_install": {
+    "named instance families": {
+      "styles": [
+        {
+          "family_name": "Source Sans 3",
+          "type": "Regular",
+          "font": "SourceSans3-Regular.ttf",
+          "source_font": "regular.ttf",
+          "weight": 400
+        },
+        {
+          "family_name": "Source Sans 3 SemiBold",
+          "type": "Regular",
+          "font": "SourceSans3-SemiBold.ttf",
+          "source_font": "semibold.ttf",
+          "weight": 600
+        }
+      ],
+      "instances": [],
+      "unreachable": []
+    },
+    "present weight already installed": {
+      "styles": [
+        {
+          "family_name": "Source Sans 3 SemiBold",
+          "type": "Regular",
+          "font": "SourceSans3-SemiBold.ttf",
+          "source_font": "semibold.ttf",
+          "weight": 600
+        }
+      ],
+      "instances": [],
+      "unreachable": []
+    },
+    "unreachable weight": {
+      "styles": [],
+      "instances": [],
+      "unreachable": [
+        650
+      ]
+    },
+    "width combined sibling": {
+      "styles": [
+        {
+          "family_name": "Noto Sans Condensed Light",
+          "type": "Regular",
+          "font": "NotoSans-CondensedLight.ttf",
+          "source_font": "condensed-light.ttf",
+          "weight": 300
+        }
+      ],
+      "instances": [],
+      "unreachable": []
+    },
+    "width token not a plain family request": {
+      "styles": [],
+      "instances": [],
+      "unreachable": [
+        300
+      ]
+    },
+    "variable instancing requests": {
+      "styles": [],
+      "instances": [
+        {
+          "family_name": "Work Sans",
+          "type": "Regular",
+          "font": "WorkSans[wght].ttf",
+          "source_font": null,
+          "weight": 400
+        },
+        {
+          "family_name": "Work Sans",
+          "type": "Italic",
+          "font": "WorkSans-Italic[wght].ttf",
+          "source_font": null,
+          "weight": 400
+        },
+        {
+          "family_name": "Work Sans",
+          "type": "Regular",
+          "font": "WorkSans[wght].ttf",
+          "source_font": null,
+          "weight": 600
+        },
+        {
+          "family_name": "Work Sans",
+          "type": "Italic",
+          "font": "WorkSans-Italic[wght].ttf",
+          "source_font": null,
+          "weight": 600
+        }
+      ],
+      "unreachable": []
+    },
+    "variable instancing skips present": {
+      "styles": [],
+      "instances": [
+        {
+          "family_name": "Work Sans",
+          "type": "Regular",
+          "font": "WorkSans[wght].ttf",
+          "source_font": null,
+          "weight": 600
+        },
+        {
+          "family_name": "Work Sans",
+          "type": "Italic",
+          "font": "WorkSans-Italic[wght].ttf",
+          "source_font": null,
+          "weight": 600
+        }
+      ],
+      "unreachable": []
+    },
+    "collection styles carry the collection file": {
+      "styles": [
+        {
+          "family_name": "Pack Light",
+          "type": "Regular",
+          "font": "Pack.ttc",
+          "source_font": "pack.zip",
+          "weight": 300
+        }
+      ],
+      "instances": [],
+      "unreachable": []
+    },
+    "empty request": {
+      "styles": [],
+      "instances": [],
+      "unreachable": []
+    }
+  },
+  "format_spec": {
+    "defaults": {
+      "format": null,
+      "variable_axes": null,
+      "prefer_variable": false,
+      "variable": null,
+      "all_variants": false,
+      "prefer_format": null,
+      "transcode_path": null,
+      "keep_original": true,
+      "collection_index": null,
+      "subset_unicodes": null,
+      "subset_text": null,
+      "instance": null,
+      "weights": [],
+      "fallback_to_original": false,
+      "has_constraints": false,
+      "variable_requested": false,
+      "static_requested": false,
+      "axes": [],
+      "subset_requested": false,
+      "instance_requested": false,
+      "specific_collection_index": false
+    },
+    "explicit variable wins over prefer_variable": {
+      "format": null,
+      "variable_axes": null,
+      "prefer_variable": false,
+      "variable": true,
+      "all_variants": false,
+      "prefer_format": null,
+      "transcode_path": null,
+      "keep_original": true,
+      "collection_index": null,
+      "subset_unicodes": null,
+      "subset_text": null,
+      "instance": null,
+      "weights": [],
+      "fallback_to_original": false,
+      "has_constraints": true,
+      "variable_requested": true,
+      "static_requested": false,
+      "axes": [],
+      "subset_requested": false,
+      "instance_requested": false,
+      "specific_collection_index": false
+    },
+    "explicit static wins over prefer_variable": {
+      "format": null,
+      "variable_axes": null,
+      "prefer_variable": false,
+      "variable": false,
+      "all_variants": false,
+      "prefer_format": null,
+      "transcode_path": null,
+      "keep_original": true,
+      "collection_index": null,
+      "subset_unicodes": null,
+      "subset_text": null,
+      "instance": null,
+      "weights": [],
+      "fallback_to_original": false,
+      "has_constraints": true,
+      "variable_requested": false,
+      "static_requested": true,
+      "axes": [],
+      "subset_requested": false,
+      "instance_requested": false,
+      "specific_collection_index": false
+    },
+    "prefer_variable with axes string": {
+      "format": null,
+      "variable_axes": [
+        "wght",
+        "wdth"
+      ],
+      "prefer_variable": true,
+      "variable": null,
+      "all_variants": false,
+      "prefer_format": null,
+      "transcode_path": null,
+      "keep_original": true,
+      "collection_index": null,
+      "subset_unicodes": null,
+      "subset_text": null,
+      "instance": null,
+      "weights": [],
+      "fallback_to_original": false,
+      "has_constraints": true,
+      "variable_requested": true,
+      "static_requested": false,
+      "axes": [
+        "wght",
+        "wdth"
+      ],
+      "subset_requested": false,
+      "instance_requested": false,
+      "specific_collection_index": false
+    },
+    "axes list": {
+      "format": null,
+      "variable_axes": [
+        "wght"
+      ],
+      "prefer_variable": false,
+      "variable": null,
+      "all_variants": false,
+      "prefer_format": null,
+      "transcode_path": null,
+      "keep_original": true,
+      "collection_index": null,
+      "subset_unicodes": null,
+      "subset_text": null,
+      "instance": null,
+      "weights": [],
+      "fallback_to_original": false,
+      "has_constraints": true,
+      "variable_requested": true,
+      "static_requested": false,
+      "axes": [
+        "wght"
+      ],
+      "subset_requested": false,
+      "instance_requested": false,
+      "specific_collection_index": false
+    },
+    "empty axes list": {
+      "format": null,
+      "variable_axes": [],
+      "prefer_variable": false,
+      "variable": null,
+      "all_variants": false,
+      "prefer_format": null,
+      "transcode_path": null,
+      "keep_original": true,
+      "collection_index": null,
+      "subset_unicodes": null,
+      "subset_text": null,
+      "instance": null,
+      "weights": [],
+      "fallback_to_original": false,
+      "has_constraints": false,
+      "variable_requested": false,
+      "static_requested": false,
+      "axes": [],
+      "subset_requested": false,
+      "instance_requested": false,
+      "specific_collection_index": false
+    },
+    "empty axes string": {
+      "format": null,
+      "variable_axes": [],
+      "prefer_variable": false,
+      "variable": null,
+      "all_variants": false,
+      "prefer_format": null,
+      "transcode_path": null,
+      "keep_original": true,
+      "collection_index": null,
+      "subset_unicodes": null,
+      "subset_text": null,
+      "instance": null,
+      "weights": [],
+      "fallback_to_original": false,
+      "has_constraints": false,
+      "variable_requested": false,
+      "static_requested": false,
+      "axes": [],
+      "subset_requested": false,
+      "instance_requested": false,
+      "specific_collection_index": false
+    },
+    "full option bag": {
+      "format": "woff2",
+      "variable_axes": null,
+      "prefer_variable": false,
+      "variable": null,
+      "all_variants": true,
+      "prefer_format": null,
+      "transcode_path": null,
+      "keep_original": false,
+      "collection_index": 2,
+      "subset_unicodes": null,
+      "subset_text": "ab",
+      "instance": "wght=300",
+      "weights": [
+        400,
+        600
+      ],
+      "fallback_to_original": true,
+      "has_constraints": true,
+      "variable_requested": false,
+      "static_requested": false,
+      "axes": [],
+      "subset_requested": true,
+      "instance_requested": true,
+      "specific_collection_index": true
+    }
+  },
+  "instance_coordinates": {
+    "wght=300,wdth=90": {
+      "coordinates": {
+        "wght": 300.0,
+        "wdth": 90.0
+      }
+    },
+    "wght=300,wght=600": {
+      "coordinates": {
+        "wght": 600.0
+      }
+    },
+    "": {
+      "coordinates": {}
+    },
+    "wght": {
+      "error": "Invalid instance 'wght'. Use e.g. wght=300,wdth=90"
+    },
+    "wght=abc": {
+      "error": "Invalid instance 'wght=abc'. Use e.g. wght=300,wdth=90"
+    },
+    "wg=300": {
+      "error": "Invalid instance 'wg=300'. Use e.g. wght=300,wdth=90"
+    }
+  }
+}

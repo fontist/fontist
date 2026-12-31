@@ -1433,6 +1433,50 @@ A lookup in a worker without a published state raises
 silently an empty index. Workers always run the Ruby tier: the Rust
 extension cannot be called from a non-main Ractor.
 
+=== Product kernel tiers (Rust engine)
+
+The product kernel — formula weight declarations, canonical weights, OS/2
+weight reading, `weights_for`, manifest locate selection, install planning
+and the formula index build — is ported from `fontist/fontist-rs` and served
+through three tiers:
+
+* `:native` — the in-gem magnus extension (`ext/fontist_native`, the
+  `:native` tier; the default when it loads);
+* `:ffi` — the same kernel's C ABI cdylib (`ext/fontist_cdylib`, loaded
+  through the optional `ffi` gem). Platform gems bundle it under
+  `lib/fontist/ffi/`;
+* `:ruby` — the pure-Ruby reference implementation
+  (`Fontist::RubyTier`), the floor and the fallback.
+
+`fontist/fontist-rs` stays the single source of the Rust kernel; the Ruby
+gem pins the fontist-rs rev in `ext/fontist_kernel/Cargo.toml` and
+`Fontist::Native::KERNEL_REV` (a binary built from another rev counts as
+unavailable). The three tiers must answer identically on the conformance
+corpus (`spec/fixtures/conformance/`, goldens generated from the Ruby tier
+by `script/generate_conformance_goldens.rb`).
+
+[source,sh]
+----
+FONTIST_ENGINE=ruby    # force the Ruby reference tier
+FONTIST_ENGINE=native  # force the magnus extension
+FONTIST_ENGINE=ffi     # force the C ABI cdylib
+FONTIST_ENGINE=auto    # default: native, ffi, ruby
+FONTIST_ENGINE_STRICT=1 # a forced tier that is unavailable raises
+FONTIST_PURE_RUBY=1    # legacy: the Ruby tier
+FONTIST_NATIVE=0       # legacy: no magnus extension
+FONTIST_FFI=0          # no FFI cdylib
+----
+
+The engine tiers are selected per Ractor; a worker Ractor always runs the
+Ruby tier. The `:native`/`:ffi` kernel is built with
+`bundle exec rake compile` and `bundle exec rake cdylib:build`;
+`FONTIST_NATIVE=1` turns the source-gem extension build into a hard
+failure, otherwise a missing toolchain leaves the gem on the Ruby tier.
+
+The engine the font binaries go through (parse, audit, convert, subset,
+variable instancing) is `fontisan`, selected separately with
+`FONTISAN_ENGINE=ruby|native|ffi|auto`.
+
 
 == Web fonts
 

@@ -58,29 +58,6 @@ module Fontist
       end.compact
     end
 
-    def group_paths(locations: false)
-      style_paths(locations: locations)
-        .group_by { |entry| [style_label(entry), cut_weight(entry)] }
-        .transform_values { |group| style(group) }
-    end
-
-    def style(styles_ary)
-      entry = styles_ary.first
-      { "full_name" => entry.full_name,
-        "weight" => cut_weight(entry),
-        "paths" => styles_ary.filter_map(&:path) }
-    end
-
-    def find_font_with_name(font, style)
-      located = Array(Fontist::SystemFont.find_styles(font, style)) +
-        Fontist::SystemFont.typographic_family_cuts(font, style) +
-        Fontist::SystemFont.sibling_family_cuts(font, style)
-      located = located.uniq { |entry| [entry.path, entry.collection_index] }
-      return if located.empty?
-
-      select_located(located)
-    end
-
     # One file per style and weight for a renderer to use: the indexes are
     # searched fontist, then user, then system, so the first entry of a cut
     # is the fontist-managed file when one exists. A cut's label is its
@@ -91,54 +68,34 @@ module Fontist
     # static cut's, so the static/variable decision is made per label
     # before cuts are grouped (fontist/fontist#601). A variable: request
     # prefers the variable file; all_variants keeps every file
-    # (fontist/fontist#591).
-    def select_located(located)
-      return located if format_spec.all_variants
-
-      if format_spec.variable_requested?
-        select_per_cut(located) do |entries|
-          entries.find(&:variable_font) || entries.first
-        end
-      else
-        select_per_cut(select_static_default_cuts(located), &:first)
+    # (fontist/fontist#591). The selection and grouping run in the selected
+    # product-kernel tier (Fontist::Engine).
+    def group_paths(locations: false)
+      entries = style_paths(locations: locations)
+      rows = entries.map { |entry| Fontist::KernelSurface.located_row(entry) }
+      Fontist::Engine.manifest_group_paths(rows).each_with_object({}) do |cut, groups|
+        groups[[cut.type, cut.weight]] = {
+          "full_name" => cut.full_name,
+          "weight" => cut.weight,
+          "paths" => cut.paths,
+        }
       end
     end
 
-    def select_static_default_cuts(located)
-      static_labels = located.reject(&:variable_font)
-        .map { |entry| style_label(entry) }
-      located.reject do |entry|
-        entry.variable_font && static_labels.include?(style_label(entry))
+    def find_font_with_name(font, style)
+      located = Array(Fontist::SystemFont.find_styles(font, style)) +
+        Fontist::SystemFont.typographic_family_cuts(font, style) +
+        Fontist::SystemFont.sibling_family_cuts(font, style)
+      located = located.uniq { |entry| [entry.path, entry.collection_index] }
+      return if located.empty?
+
+      rows = located.map { |entry| Fontist::KernelSurface.located_row(entry) }
+      by_key = located.to_h do |entry|
+        [[entry.path, entry.collection_index], entry]
       end
-    end
-
-    def select_per_cut(located)
-      located.group_by { |entry| [style_label(entry), cut_weight(entry)] }
-        .map { |_cut, entries| yield entries }
-    end
-
-    # A weight the RIBBI scheme cannot name as a subfamily is folded into
-    # the family name; the typographic subfamily is the style's true label.
-    def style_label(entry)
-      folded = entry.preferred_family_name &&
-        !entry.preferred_family_name.casecmp?(entry.family_name.to_s)
-      folded && entry.preferred_subfamily_name ? entry.preferred_subfamily_name : entry.type
-    end
-
-    # The weight the installed file carries, by the same resolution
-    # weights_for reports; nil when the file does not say. Keyed by the
-    # face (path + collection_index): every face of a font collection
-    # shares the path but carries its own weight
-    # (metanorma/metanorma-pdfa#134).
-    def cut_weight(entry)
-      @cut_weights ||= {}
-      key = [entry.path, entry.collection_index]
-      return @cut_weights[key] if @cut_weights.key?(key)
-
-      @cut_weights[key] =
-        Fontist::Weights.file_weight(entry.path,
-                                     font_index: entry.collection_index) ||
-        Fontist::Weights.canonical_for(style_label(entry))
+      Fontist::Engine.manifest_select_located(rows, format_spec).filter_map do |row|
+        by_key[[row[:path], row[:collection_index]]]
+      end
     end
 
     # True when every located file fails the font's static/variant spec —

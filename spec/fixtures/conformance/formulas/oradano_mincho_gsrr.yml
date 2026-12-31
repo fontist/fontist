@@ -1,0 +1,28 @@
+---
+schema_version: 5
+description: Oradano Mincho GSRR
+homepage: http://www.asahi-net.or.jp/~sd5a-ucd/freefonts/Oradano-Mincho/
+resources:
+  Oradano-mincho-GSRR_mincho-GSRR.zip:
+    urls:
+    - http://www.asahi-net.or.jp/~sd5a-ucd/freefonts/Oradano-Mincho/OradanoGSRR2018.zip
+    sha256: 6981a562be950808b317f6a2acf65fa65bfe970192070c88024e5b46a9ef71a3
+    file_size: 7220297
+    format: ttf
+fonts:
+- name: Oradano-mincho-GSRR
+  styles:
+  - family_name: Oradano-mincho-GSRR
+    type: mincho-GSRR
+    weight: 400    # fontist/fontist#575: vendor style name, OS/2 value recorded
+    full_name: Oradano-mincho-GSRR
+    post_script_name: Oradano-mincho-GSRR
+    version: 0.2018.0101
+    copyright: Public Domain
+    font: OradanoGSRR.ttf
+    formats:
+    - ttf
+extract: {}
+spdx_license: LicenseRef-PublicDomain
+copyright: Public Domain
+command: create-formula http://www.asahi-net.or.jp/\~sd5a-ucd/freefonts/Oradano-Mincho/OradanoGSRR2018.zip

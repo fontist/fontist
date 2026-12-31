@@ -53,6 +53,16 @@ module Fontist
 
     # Convenience constructor for CLI
     def self.from_options(options = {})
+      if Fontist::Engine.available?
+        view = Fontist::Engine.format_spec(options)
+        return new(view.slice(*Fontist::KernelSurface::FORMAT_SPEC_ATTRIBUTES))
+      end
+
+      ruby_from_options(options)
+    end
+
+    # The Ruby reference constructor.
+    def self.ruby_from_options(options = {})
       preference = parse_variable_preference(options)
       new(
         format: options[:format],
@@ -134,6 +144,10 @@ module Fontist
 
     # Axis coordinates of the requested instance: {"wght" => 300.0}
     def instance_coordinates
+      if Fontist::Engine.available?
+        return Fontist::Engine.parse_instance_coordinates(instance)
+      end
+
       FontOperations::Instance.parse(instance)
     end
 

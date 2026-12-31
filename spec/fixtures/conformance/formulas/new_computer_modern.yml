@@ -1,0 +1,518 @@
+---
+schema_version: 5
+name: New Computer Modern
+description: New Computer Modern
+resources:
+  newcm-7.1.1.txz:
+    urls:
+    - https://download.gnu.org.ua/release/newcm/newcm-7.1.1.txz
+    sha256: 27ba53922256ebb339a9b1e4e07252ee8e832738b4be6228e4adcaa9a9a76583
+    file_size: 24096408
+    format: otf
+fonts:
+- name: NewCM08Devanagari
+  styles:
+  - family_name: NewCM08Devanagari
+    type: Book
+    weight: 400    # fontist/fontist#575: vendor style name, OS/2 value recorded
+    full_name: NewCM08Devanagari-Book
+    post_script_name: NewCM08Devanagari-Book
+    version: 7.1.1
+    copyright: "(C) 2023 Antonis Tsolomitis and Niranjan. This work is released under
+      the GUST Font License --  see http://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt
+      for details.\n"
+    font: NewCM08Devanagari-Book.otf
+    formats:
+    - otf
+  - family_name: NewCM08Devanagari
+    type: Regular
+    full_name: NewCM10Devanagari-Regular
+    post_script_name: NewCM08Devanagari-Regular
+    version: 7.1.1
+    copyright: "(C) 2023 Antonis Tsolomitis and Niranjan. This work is released under
+      the GUST Font License --  see http://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt
+      for details.\n"
+    font: NewCM08Devanagari-Regular.otf
+    formats:
+    - otf
+- name: NewCMUncial08
+  styles:
+  - family_name: NewCMUncial08
+    type: Bold
+    full_name: NewCMUncial08-Bold
+    post_script_name: NewCMUncial08-Bold
+    version: 7.1.1
+    copyright: Copyright (c) 2021, Antonis Tsolomitis
+    font: NewCMUncial08-Bold.otf
+    formats:
+    - otf
+  - family_name: NewCMUncial08
+    type: Book
+    weight: 400    # fontist/fontist#575: vendor style name, OS/2 value recorded
+    full_name: NewCMUncial08-Book
+    post_script_name: NewCMUncial08-Book
+    version: 7.1.1
+    copyright: Copyright (c) 2021, Antonis Tsolomitis
+    font: NewCMUncial08-Book.otf
+    formats:
+    - otf
+  - family_name: NewCMUncial08
+    type: Regular
+    full_name: NewCMUncial08-Regular
+    post_script_name: NewCMUncial08-Regular
+    version: 7.1.1
+    copyright: Copyright (c) 2021, Antonis Tsolomitis
+    font: NewCMUncial08-Regular.otf
+    formats:
+    - otf
+- name: NewCMUncial10
+  styles:
+  - family_name: NewCMUncial10
+    type: Bold
+    full_name: NewCMUncial10-Bold
+    post_script_name: NewCMUncial10-Bold
+    version: 7.1.1
+    copyright: Copyright (c) 2021, Antonis Tsolomitis
+    font: NewCMUncial10-Bold.otf
+    formats:
+    - otf
+  - family_name: NewCMUncial10
+    type: Book
+    weight: 400    # fontist/fontist#575: vendor style name, OS/2 value recorded
+    full_name: NewCMUncial10-Book
+    post_script_name: NewCMUncial10-Book
+    version: 7.1.1
+    copyright: Copyright (c) 2021, Antonis Tsolomitis
+    font: NewCMUncial10-Book.otf
+    formats:
+    - otf
+- name: NewComputerModern 10 Devanagari
+  styles:
+  - family_name: NewComputerModern 10 Devanagari
+    type: Bold
+    weight: 700    # fontist/fontist#575: legacy file ships usWeightClass=400
+    full_name: NewComputerModern 10 Bold
+    post_script_name: NewCM10Devanagari-Bold
+    version: 7.1.1
+    copyright: "(C) 2023 Antonis Tsolomitis and Niranjan. This work is released under
+      the GUST Font License --  see http://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt
+      for details.\n"
+    font: NewCM10Devanagari-Bold.otf
+    formats:
+    - otf
+  - family_name: NewComputerModern 10 Devanagari
+    type: Book
+    weight: 400    # fontist/fontist#575: vendor style name, OS/2 value recorded
+    full_name: NewComputerModern 10 Book
+    post_script_name: NewCM10Devanagari-Book
+    version: 7.1.1
+    copyright: "(C) 2023 Antonis Tsolomitis and Niranjan. This work is released under
+      the GUST Font License --  see http://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt
+      for details."
+    font: NewCM10Devanagari-Book.otf
+    formats:
+    - otf
+  - family_name: NewComputerModern 10 Devanagari
+    type: Regular
+    full_name: NewComputerModern 10 Regular
+    post_script_name: NewCM10Devanagari-Regular
+    version: 7.1.1
+    copyright: "(C) 2023 Antonis Tsolomitis and Niranjan. This work is released under
+      the GUST Font License --  see http://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt
+      for details."
+    font: NewCM10Devanagari-Regular.otf
+    formats:
+    - otf
+- name: NewComputerModern08
+  styles:
+  - family_name: NewComputerModern08
+    type: Book
+    weight: 400    # fontist/fontist#575: vendor style name, OS/2 value recorded
+    full_name: NewComputerModern08-Book
+    post_script_name: NewCM08-Book
+    version: 'Version: 7.1.1'
+    copyright: Copyright 2021 A. Tsolomitis
+    font: NewCM08-Book.otf
+    formats:
+    - otf
+  - family_name: NewComputerModern08
+    type: BookItalic
+    weight: 400    # fontist/fontist#575: vendor style name, OS/2 value recorded
+    full_name: NewComputerModern08-BookItalic
+    post_script_name: NewCM08-BookItalic
+    version: 'Version: 7.1.1'
+    copyright: Copyright 2021 A. Tsolomitis
+    font: NewCM08-BookItalic.otf
+    formats:
+    - otf
+  - family_name: NewComputerModern08
+    type: Italic
+    full_name: NewComputerModern08-Italic
+    post_script_name: NewCM08-Italic
+    version: 'Version: 7.1.1'
+    copyright: Copyright 2021 A. Tsolomitis
+    font: NewCM08-Italic.otf
+    formats:
+    - otf
+  - family_name: NewComputerModern08
+    type: Regular
+    full_name: NewComputerModern08-Regular
+    post_script_name: NewCM08-Regular
+    version: 'Version: 7.1.1'
+    copyright: Copyright 2021 A. Tsolomitis
+    font: NewCM08-Regular.otf
+    formats:
+    - otf
+- name: NewComputerModern10
+  styles:
+  - family_name: NewComputerModern10
+    type: Bold
+    full_name: NewComputerModern10-Bold
+    post_script_name: NewCM10-Bold
+    version: 'Version: 7.1.1'
+    copyright: "(C) 2019-2020 Antonis Tsolomitis. This work is released under the
+      GUST Font License --  see http://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt
+      for details."
+    font: NewCM10-Bold.otf
+    formats:
+    - otf
+  - family_name: NewComputerModern10
+    type: BoldItalic
+    weight: 700    # fontist/fontist#575: vendor style name, OS/2 value recorded
+    full_name: NewComputerModern10-BoldItalic
+    post_script_name: NewCM10-BoldItalic
+    version: 'Version: 7.1.1'
+    copyright: Antonis Tsolomitis. This work is released under the GUST Font License
+      --  see http://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt for details.
+    font: NewCM10-BoldItalic.otf
+    formats:
+    - otf
+  - family_name: NewComputerModern10
+    type: Book
+    weight: 400    # fontist/fontist#575: vendor style name, OS/2 value recorded
+    full_name: NewComputerModern10-Book
+    post_script_name: NewCM10-Book
+    version: 'Version: 7.1.1'
+    copyright: "(C) 2019-2020 Antonis Tsolomitis. This work is released under the
+      GUST Font License --  see http://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt
+      for details."
+    font: NewCM10-Book.otf
+    formats:
+    - otf
+  - family_name: NewComputerModern10
+    type: BookItalic
+    weight: 400    # fontist/fontist#575: vendor style name, OS/2 value recorded
+    full_name: NewComputerModern10-BookItalic
+    post_script_name: NewCM10-BookItalic
+    version: 'Version: 7.1.1'
+    copyright: Antonis Tsolomitis. This work is released under the GUST Font License
+      --  see http://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt for details.
+    font: NewCM10-BookItalic.otf
+    formats:
+    - otf
+  - family_name: NewComputerModern10
+    type: Italic
+    full_name: NewComputerModern10-Italic
+    post_script_name: NewCM10-Italic
+    version: 'Version: 7.1.1'
+    copyright: Antonis Tsolomitis. This work is released under the GUST Font License
+      --  see http://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt for details.
+    font: NewCM10-Italic.otf
+    formats:
+    - otf
+  - family_name: NewComputerModern10
+    type: Regular
+    full_name: NewComputerModern10-Regular
+    post_script_name: NewCM10-Regular
+    version: 'Version: 7.1.1'
+    copyright: "(C) 2019-2024 Antonis Tsolomitis. This work is released under the
+      GUST Font License --  see http://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt
+      for details."
+    font: NewCM10-Regular.otf
+    formats:
+    - otf
+- name: NewComputerModernMath
+  styles:
+  - family_name: NewComputerModernMath
+    type: Bold
+    full_name: NewComputerModernMath-Bold
+    post_script_name: NewCMMath-Bold
+    version: 5.3.0
+    copyright: "(C) 2019-2021 Antonis Tsolomitis. \nThis work is released under the
+      GUST Font License -- see http://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt
+      for details."
+    font: NewCMMath-Bold.otf
+    formats:
+    - otf
+  - family_name: NewComputerModernMath
+    type: Book
+    weight: 400    # fontist/fontist#575: vendor style name, OS/2 value recorded
+    full_name: NewComputerModernMath-Book
+    post_script_name: NewCMMath-Book
+    version: '4.0'
+    copyright: "(C) 2019-2021 Antonis Tsolomitis. \nThis work is released under the
+      GUST Font License -- see http://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt
+      for details."
+    font: NewCMMath-Book.otf
+    formats:
+    - otf
+  - family_name: NewComputerModernMath
+    type: Regular
+    full_name: NewComputerModernMath-Regular
+    post_script_name: NewCMMath-Regular
+    version: '4.0'
+    copyright: "(C) 2019-2021 Antonis Tsolomitis. \nThis work is released under the
+      GUST Font License -- see http://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt
+      for details."
+    font: NewCMMath-Regular.otf
+    formats:
+    - otf
+- name: NewComputerModernMono10
+  styles:
+  - family_name: NewComputerModernMono10
+    type: Bold
+    full_name: NewComputerModernMono10-Bold
+    post_script_name: NewCMMono10-Bold
+    version: 'Version: 7.1.1'
+    copyright: "(C) 2019-2021 Antonis Tsolomitis. This work is released under the
+      GUST Font License --  see http://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt
+      for details."
+    font: NewCMMono10-Bold.otf
+    formats:
+    - otf
+  - family_name: NewComputerModernMono10
+    type: BoldOblique
+    weight: 700    # fontist/fontist#575: vendor style name, OS/2 value recorded
+    full_name: NewComputerModernMono10-BoldOblique
+    post_script_name: NewCMMono10-BoldOblique
+    version: 'Version: 7.1.1'
+    copyright: "(C) 2019-2021 Antonis Tsolomitis. This work is released under the
+      GUST Font License --  see http://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt
+      for details."
+    font: NewCMMono10-BoldOblique.otf
+    formats:
+    - otf
+  - family_name: NewComputerModernMono10
+    type: Book
+    weight: 400    # fontist/fontist#575: vendor style name, OS/2 value recorded
+    full_name: NewComputerModernMono10-Book
+    post_script_name: NewCMMono10-Book
+    version: 'Version: 7.1.1'
+    copyright: "(C) 2019-2021 Antonis Tsolomitis. This work is released under the
+      GUST Font License --  see http://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt
+      for details."
+    font: NewCMMono10-Book.otf
+    formats:
+    - otf
+  - family_name: NewComputerModernMono10
+    type: BookItalic
+    weight: 400    # fontist/fontist#575: vendor style name, OS/2 value recorded
+    full_name: NewComputerModernMono10-BookItalic
+    post_script_name: NewCMMono10-BookItalic
+    version: 'Version: 7.1.1'
+    copyright: "(C) 2019-2021 Antonis Tsolomitis. This work is released under the
+      GUST Font License --  see http://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt
+      for details."
+    font: NewCMMono10-BookItalic.otf
+    formats:
+    - otf
+  - family_name: NewComputerModernMono10
+    type: Italic
+    full_name: NewComputerModernMono10-Italic
+    post_script_name: NewCMMono10-Italic
+    version: 'Version: 7.1.1'
+    copyright: "(C) 2019-2021 Antonis Tsolomitis. This work is released under the
+      GUST Font License --  see http://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt
+      for details."
+    font: NewCMMono10-Italic.otf
+    formats:
+    - otf
+  - family_name: NewComputerModernMono10
+    type: Regular
+    full_name: NewComputerModernMono10-Regular
+    post_script_name: NewCMMono10-Regular
+    version: 'Version: 7.1.1'
+    copyright: "(C) 2019-2021 Antonis Tsolomitis. This work is released under the
+      GUST Font License --  see http://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt
+      for details."
+    font: NewCMMono10-Regular.otf
+    formats:
+    - otf
+- name: NewComputerModernSans08
+  styles:
+  - family_name: NewComputerModernSans08
+    type: Book
+    weight: 400    # fontist/fontist#575: vendor style name, OS/2 value recorded
+    full_name: NewComputerModernSans08-Book
+    post_script_name: NewCMSans08-Book
+    version: 'Version: 7.1.1'
+    copyright: "(C) 2019-2021 Antonis Tsolomitis. This work is released under the
+      GUST Font License --  see http://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt
+      for details."
+    font: NewCMSans08-Book.otf
+    formats:
+    - otf
+  - family_name: NewComputerModernSans08
+    type: BookOblique
+    weight: 400    # fontist/fontist#575: vendor style name, OS/2 value recorded
+    full_name: NewComputerModernSans08-BookOblique
+    post_script_name: NewCMSans08-BookOblique
+    version: 'Version: 7.1.1'
+    copyright: "(C) 2019-2021 Antonis Tsolomitis. This work is released under the
+      GUST Font License --  see http://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt
+      for details."
+    font: NewCMSans08-BookOblique.otf
+    formats:
+    - otf
+  - family_name: NewComputerModernSans08
+    type: Oblique
+    full_name: NewComputerModernSans08-Oblique
+    post_script_name: NewCMSans08-Oblique
+    version: 'Version: 7.1.1'
+    copyright: "(C) 2019-2021 Antonis Tsolomitis. This work is released under the
+      GUST Font License --  see http://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt
+      for details."
+    font: NewCMSans08-Oblique.otf
+    formats:
+    - otf
+  - family_name: NewComputerModernSans08
+    type: Regular
+    full_name: NewComputerModernSans08-Regular
+    post_script_name: NewCMSans08-Regular
+    version: 'Version: 7.1.1'
+    copyright: "(C) 2019-2021 Antonis Tsolomitis. This work is released under the
+      GUST Font License --  see http://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt
+      for details."
+    font: NewCMSans08-Regular.otf
+    formats:
+    - otf
+- name: NewComputerModernSans10
+  styles:
+  - family_name: NewComputerModernSans10
+    type: Bold
+    full_name: NewComputerModernSans10-Bold
+    post_script_name: NewCMSans10-Bold
+    version: 'Version: 7.1.1'
+    copyright: "(C) 2019-2021 Antonis Tsolomitis. This work is released under the
+      GUST Font License --  see http://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt
+      for details."
+    font: NewCMSans10-Bold.otf
+    formats:
+    - otf
+  - family_name: NewComputerModernSans10
+    type: BoldOblique
+    weight: 700    # fontist/fontist#575: vendor style name, OS/2 value recorded
+    full_name: NewComputerModernSans10-BoldOblique
+    post_script_name: NewCMSans10-BoldOblique
+    version: 'Version: 7.1.1'
+    copyright: "(C) 2019-2021 Antonis Tsolomitis. This work is released under the
+      GUST Font License --  see http://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt
+      for details."
+    font: NewCMSans10-BoldOblique.otf
+    formats:
+    - otf
+  - family_name: NewComputerModernSans10
+    type: Book
+    weight: 400    # fontist/fontist#575: vendor style name, OS/2 value recorded
+    full_name: NewComputerModernSans10-Book
+    post_script_name: NewCMSans10-Book
+    version: 'Version: 7.1.1'
+    copyright: "(C) 2019-2021 Antonis Tsolomitis. This work is released under the
+      GUST Font License --  see http://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt
+      for details."
+    font: NewCMSans10-Book.otf
+    formats:
+    - otf
+  - family_name: NewComputerModernSans10
+    type: BookOblique
+    weight: 400    # fontist/fontist#575: vendor style name, OS/2 value recorded
+    full_name: NewComputerModernSans10-BookOblique
+    post_script_name: NewCMSans10-BookOblique
+    version: 'Version: 7.1.1'
+    copyright: "(C) 2019-2021 Antonis Tsolomitis. This work is released under the
+      GUST Font License --  see http://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt
+      for details."
+    font: NewCMSans10-BookOblique.otf
+    formats:
+    - otf
+  - family_name: NewComputerModernSans10
+    type: Oblique
+    full_name: NewComputerModernSans10-Oblique
+    post_script_name: NewCMSans10-Oblique
+    version: 'Version: 7.1.1'
+    copyright: "(C) 2019 Antonis Tsolomitis. This work is released under the GUST
+      Font License --  see http://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt for
+      details."
+    font: NewCMSans10-Oblique.otf
+    formats:
+    - otf
+  - family_name: NewComputerModernSans10
+    type: Regular
+    full_name: NewComputerModernSans10-Regular
+    post_script_name: NewCMSans10-Regular
+    version: 'Version: 7.1.1'
+    copyright: "(C) 2019-2020 Antonis Tsolomitis. This work is released under the
+      GUST Font License --  see http://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt
+      for details."
+    font: NewCMSans10-Regular.otf
+    formats:
+    - otf
+- name: NewComputerModernSansMath
+  styles:
+  - family_name: NewComputerModernSansMath
+    type: Regular
+    full_name: NewComputerModernSansMath-Regular
+    post_script_name: NewCMSansMath-Regular
+    version: '4.0'
+    copyright: "(C) 2019-2021 Antonis Tsolomitis. \nThis work is released under the
+      GUST Font License -- see http://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt
+      for details."
+    font: NewCMSansMath-Regular.otf
+    formats:
+    - otf
+- name: NewComputerModernUncial10
+  styles:
+  - family_name: NewComputerModernUncial10
+    type: Regular
+    full_name: NewComputerModernUncial10-Regular
+    post_script_name: NewCMUncial10-Regular
+    version: 7.1.1
+    copyright: Copyright (c) 2021, Antonis Tsolomitis
+    font: NewCMUncial10-Regular.otf
+    formats:
+    - otf
+extract: {}
+copyright: Copyright 2021 A. Tsolomitis
+command: create-formula --name New\ Computer\ Modern --no-interactive https://download.gnu.org.ua/release/newcm/newcm-7.1.1.txz
+font_version: 'Version: 7.1.1'
+license_url: http://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt
+open_license: |-
+  % This is a preliminary version (2006-09-30), barring acceptance from
+  % the LaTeX Project Team and other feedback, of the GUST Font License.
+  % (GUST is the Polish TeX Users Group, http://www.gust.org.pl)
+  %
+  % For the most recent version of this license see
+  % http://www.gust.org.pl/fonts/licenses/GUST-FONT-LICENSE.txt
+  % or
+  % http://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt
+  %
+  % This work may be distributed and/or modified under the conditions
+  % of the LaTeX Project Public License, either version 1.3c of this
+  % license or (at your option) any later version.
+  %
+  % Please also observe the following clause:
+  % 1) it is requested, but not legally required, that derived works be
+  %    distributed only after changing the names of the fonts comprising this
+  %    work and given in an accompanying "manifest", and that the
+  %    files comprising the Work, as listed in the manifest, also be given
+  %    new names. Any exceptions to this request are also given in the
+  %    manifest.
+  %
+  %    We recommend the manifest be given in a separate file named
+  %    MANIFEST-<fontid>.txt, where <fontid> is some unique identification
+  %    of the font family. If a separate "readme" file accompanies the Work,
+  %    we recommend a name of the form README-<fontid>.txt.
+  %
+  % The latest version of the LaTeX Project Public License is in
+  % http://www.latex-project.org/lppl.txt and version 1.3c or later
+  % is part of all distributions of LaTeX version 2006/05/20 or later.

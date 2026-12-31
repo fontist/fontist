@@ -60,11 +60,8 @@ module Fontist
     # sibling family join a requested one (fontist/fontist#607).
     def pure_weight_name?(suffix)
       return false if suffix.nil?
-      return Fontist::Native.pure_weight_name(suffix) if Fontist::Native.available?
 
-      words = suffix.downcase.split
-      words.reject! { |w| NON_WEIGHT_TOKENS.include?(w) }
-      CANONICAL.key?(words.join(" "))
+      Fontist::Engine.pure_weight_name(suffix)
     end
     module_function :pure_weight_name?
 
@@ -72,38 +69,19 @@ module Fontist
     # when the name carries no canonical weight keyword.
     def canonical_for(style_name)
       return nil if style_name.nil?
-      return Fontist::Native.canonical_for(style_name) if Fontist::Native.available?
 
-      words = style_name.to_s.downcase.split
-      words.reject! { |w| NON_WEIGHT_TOKENS.include?(w) }
-      canonical = CANONICAL[words.join(" ")]
-      return canonical if canonical
-
-      words.each do |word|
-        return CANONICAL[word] if CANONICAL.key?(word)
-      end
-      nil
+      Fontist::Engine.canonical_for(style_name)
     end
     module_function :canonical_for
 
-    # OS/2.usWeightClass read from the font file at +path+ via fontisan's
-    # metadata mode, or nil when the file is unreadable or lacks OS/2.
-    # +font_index+ selects the face inside a font collection (.ttc/.otc):
-    # without it the load reads the collection's first face, whose weight
-    # describes only that face (metanorma/metanorma-pdfa#134).
+    # OS/2.usWeightClass read from the font file at +path+ via the selected
+    # kernel tier (fontisan-rs on the Rust tiers, the fontisan metadata
+    # loader on the Ruby tier), or nil when the file is unreadable or lacks
+    # OS/2. +font_index+ selects the face inside a font collection
+    # (.ttc/.otc): without it the load reads the collection's first face,
+    # whose weight describes only that face (metanorma/metanorma-pdfa#134).
     def file_weight(font_path, font_index: nil)
-      return nil unless font_path && File.exist?(font_path)
-
-      font = Fontisan::FontLoader.load(
-        font_path,
-        font_index: font_index || 0,
-        mode: Fontisan::LoadingModes::METADATA,
-      )
-      os2 = font.table(Fontisan::Constants::OS2_TAG)
-      w = os2&.us_weight_class
-      w&.to_i
-    rescue StandardError
-      nil
+      Fontist::Engine.file_weight(font_path, font_index: font_index)
     end
     module_function :file_weight
 

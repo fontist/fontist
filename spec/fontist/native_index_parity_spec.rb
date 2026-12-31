@@ -3,10 +3,10 @@ require "open3"
 require "rbconfig"
 require "tmpdir"
 
-# fontist/fontist#626: Index.rebuild routes through Fontist::Native.build_indexes
-# when the magnus extension is available. The native rebuild and the Ruby
-# rebuild must write the same three index files, byte for byte, over the
-# formula corpus.
+# fontist/fontist#626: Index.rebuild routes through Fontist::Engine.build_indexes
+# when a Rust kernel tier is available. The Rust rebuild and the Ruby rebuild
+# must write the same three index files, byte for byte, over the formula
+# corpus — on every available tier.
 RSpec.describe "Native index rebuild parity" do
   let(:formulas) do
     Fontist.root_path.join("spec", "fixtures", "formulas", "Formulas").to_s
@@ -20,7 +20,10 @@ RSpec.describe "Native index rebuild parity" do
     out = File.join(dir, "#{tier}.marshal")
     env = { "FONTIST_PATH" => home,
             "FONTIST_PURE_RUBY" => tier == :ruby ? "1" : nil,
-            "FONTIST_NATIVE" => nil }
+            "FONTIST_NATIVE" => nil,
+            "FONTIST_FFI" => nil,
+            "FONTIST_ENGINE" => tier == :ffi ? "ffi" : nil,
+            "FONTIST_ENGINE_STRICT" => tier == :ffi ? "1" : nil }
     stdout, stderr, status = Open3.capture3(
       env, RbConfig.ruby, "-I", Fontist.root_path.join("lib").to_s,
       child, formulas, out
@@ -30,17 +33,26 @@ RSpec.describe "Native index rebuild parity" do
     out
   end
 
-  it "writes the same index files as the Ruby rebuild" do
-    skip "fontist native extension unavailable" unless Fontist::Native.available?
+  def available_tiers
+    tiers = [:ruby]
+    tiers << :native if Fontist::Native.available?
+    tiers << :ffi if Fontist::Ffi.available?
+    tiers
+  end
+
+  it "writes the same index files as the Ruby rebuild on every available tier" do
+    tiers = available_tiers
+    expect(tiers).to include(:ruby)
 
     Dir.mktmpdir("index-parity") do |dir|
       ruby_out = rebuild_dump(dir, tier: :ruby)
-      native_out = rebuild_dump(dir, tier: :native)
       ruby_dump = Marshal.load(File.binread(ruby_out))
-      native_dump = Marshal.load(File.binread(native_out))
 
-      expect(native_dump.keys).to match_array(ruby_dump.keys)
-      expect(File.binread(native_out)).to eq File.binread(ruby_out)
+      tiers.drop(1).each do |tier|
+        out = rebuild_dump(dir, tier: tier)
+        expect(File.binread(out)).to eq File.binread(ruby_out)
+      end
+
       expect(ruby_dump.fetch("formula_index.default_family.yml"))
         .to include("adobe arabic:")
     end

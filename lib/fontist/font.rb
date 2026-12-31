@@ -143,15 +143,16 @@ module Fontist
     # carries — a formula's `weight:` describes the style it declares, not
     # this cut.
     def weights_for
-      weights_entries
-        .uniq { |entry| [entry.path, entry.collection_index] }
-        .reject(&:variable_font).filter_map do |entry|
-          weight = entry_weight(entry)
-          next unless weight
-
-          { family: entry.family_name, style: style_label(entry),
-            path: entry.path, weight: weight }
-        end
+      rows = weights_entries.map do |entry|
+        Fontist::KernelSurface.located_row(entry)
+      end
+      declared_rows = declared.entries.map do |entry|
+        [entry.family_name, entry.style_type.to_s, entry.weight]
+      end
+      Fontist::Engine.weights_for(name, rows, declared_rows).map do |cut|
+        { family: cut.family, style: cut.style, path: cut.path,
+          weight: cut.weight }
+      end
     end
 
     # A family's cuts come from three lookups: the family's own index
@@ -162,19 +163,6 @@ module Fontist
       Fontist::SystemFont.find_styles(name).to_a +
         Fontist::SystemFont.typographic_family_cuts(name) +
         Fontist::SystemFont.sibling_family_cuts(name)
-    end
-
-    # A folded cut reports the weight its file carries; a plain style
-    # resolves through the declaration layer first (fontist/fontist#575).
-    def entry_weight(entry)
-      if weight_folded_into_family?(entry)
-        Weights.file_weight(entry.path,
-                            font_index: entry.collection_index) ||
-          Weights.canonical_for(style_label(entry))
-      else
-        Weights.resolve(entry.type, declared.for(entry.family_name, entry.type),
-                        entry.path, font_index: entry.collection_index)
-      end
     end
 
     def declared
@@ -240,21 +228,6 @@ module Fontist
         located.none? { |style| !style.variable_font }
     end
 
-    # A weight the RIBBI scheme cannot name as a subfamily ("SemiBold") is
-    # folded into the family name ("Work Sans SemiBold" / "Regular").
-    def weight_folded_into_family?(entry)
-      entry.preferred_family_name &&
-        !entry.preferred_family_name.casecmp?(entry.family_name.to_s)
-    end
-
-    def style_label(entry)
-      if weight_folded_into_family?(entry) && entry.preferred_subfamily_name
-        entry.preferred_subfamily_name
-      else
-        entry.type
-      end
-    end
-
     # A weights request is satisfied by cuts the formula may not ship: while
     # one is still missing the install must reach the installer, which
     # instances it, instead of returning the statics already on disk.
@@ -272,8 +245,8 @@ module Fontist
     def declared_weights_by_family_and_type
       formula = Formula.find_by_key_or_name(name)
       return DeclaredWeights.new unless formula
-      if Fontist::Native.available?
-        return Fontist::Native.declared_weights_from_yaml(formula.source.to_s)
+      if Fontist::Engine.available?
+        return Fontist::Engine.declared_weights_from_yaml(formula.to_yaml)
       end
 
       DeclaredWeights.new(
