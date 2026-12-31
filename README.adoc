@@ -1351,6 +1351,8 @@ From Ruby:
 ----
 Fontist::Css.url("Source Sans 3", styles: %w[300 300i 600 600i])
 Fontist::Css.link("Space Mono", styles: "400,700", display: "swap")
+Fontist::Font.css_url("Source Sans 3", styles: %w[300 300i 600 600i])
+Fontist::Font.css_link("Space Mono", styles: "400,700", display: "swap")
 ----
 
 === Self-hosted CSS: `fontist css --local`

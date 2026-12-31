@@ -152,4 +152,16 @@ RSpec.describe Fontist::Css do
         .to eq(%(<link rel="stylesheet" href="#{expected_href}">))
     end
   end
+
+  describe "Font.css_url / Font.css_link" do
+    css_it "Font.css_url delegates to Css.url" do
+      expect(Fontist::Font.css_url("Space Mono", styles: "400,700"))
+        .to eq(described_class.url("Space Mono", styles: "400,700"))
+    end
+
+    css_it "Font.css_link delegates to Css.link" do
+      expect(Fontist::Font.css_link("Space Mono", styles: "400,700"))
+        .to eq(described_class.link("Space Mono", styles: "400,700"))
+    end
+  end
 end
