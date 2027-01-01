@@ -24,6 +24,16 @@ module Fontist
         load_index_formulas(key).flat_map(&:to_full)
       end
 
+      # Every normalized family key in the index, for capped searches.
+      def keys
+        @entries_hash.keys
+      end
+
+      # Formula paths for one family key (normalized like lookups).
+      def paths_for_key(key)
+        paths_for(@normalizer.call(key))
+      end
+
       private
 
       def paths_for(normalized_key)

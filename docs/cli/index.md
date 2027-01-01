@@ -24,6 +24,8 @@ Complete command-line interface reference for Fontist.
 | [`fontist fontconfig`](/cli/fontconfig) | Fontconfig integration |
 | [`fontist import`](/cli/import) | Import fonts |
 | [`fontist convert`](/cli/convert) | Convert, extract, instance or subset a font file |
+| [`fontist css`](/cli/css) | Google Fonts CSS URL or self-hosted CSS with subsets |
+| [`fontist mcp`](/cli/mcp) | MCP agent server and one-shot tool client |
 | [`fontist index`](/cli/index-cmd) | System font index |
 | [`fontist create-formula`](/cli/create-formula) | Create formulas |
 | `fontist archive create/install/list` | Pack or install redistributable font archives |

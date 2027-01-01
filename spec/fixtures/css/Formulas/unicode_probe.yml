@@ -1,0 +1,25 @@
+---
+name: Unicode Probe
+schema_version: 5
+description: Unicode Probe test family with broad Latin coverage
+open_license: OFL-1.1
+spdx_license: OFL-1.1
+resources:
+  otf_static:
+    source: google
+    family: Unicode Probe
+    files:
+    - UnicodeProbe.otf
+    urls:
+    - UnicodeProbe.otf
+    format: otf
+fonts:
+- name: Unicode Probe
+  styles:
+  - family_name: Unicode Probe
+    type: Regular
+    full_name: Unicode Probe Regular
+    post_script_name: UnicodeProbe-Regular
+    font: UnicodeProbe.otf
+    formats:
+    - otf

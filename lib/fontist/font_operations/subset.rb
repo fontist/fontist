@@ -19,22 +19,54 @@ module Fontist
         FontOperations.guard("Subsetting") do
           raise Errors::SourceNotFoundError, source unless File.exist?(source)
 
-          codepoints = parse_unicodes(unicodes) + text.to_s.codepoints
-          if codepoints.empty?
-            raise Error, "No characters to keep: give unicodes or text"
-          end
-
+          codepoints = requested_codepoints(unicodes, text)
           write(source, output, codepoints)
         end
       end
 
+      # Write a subset font for the given codepoints.
       def write(source, output, codepoints)
-        binary = Fontisan::Reference.subset(
+        FontOperations.guard("Subsetting") do
+          raise Errors::SourceNotFoundError, source unless File.exist?(source)
+
+          FileUtils.mkdir_p(File.dirname(output))
+          File.binwrite(output, subset_bytes(source, codepoints))
+          output
+        end
+      end
+
+      # Subset bytes without writing a file (used by the CSS exporter,
+      # which may need to convert the subset into another format).
+      #
+      # @param source [String] font file
+      # @param codepoints [Array<Integer>] codepoints to keep
+      # @return [String] binary sfnt subset font
+      def bytes(source, codepoints)
+        FontOperations.guard("Subsetting") do
+          raise Errors::SourceNotFoundError, source unless File.exist?(source)
+
+          codepoints = Array(codepoints).map(&:to_i)
+          if codepoints.empty?
+            raise Error, "No characters to keep: give unicodes or text"
+          end
+
+          subset_bytes(source, codepoints)
+        end
+      end
+
+      def requested_codepoints(unicodes, text)
+        codepoints = parse_unicodes(unicodes) + text.to_s.codepoints
+        if codepoints.empty?
+          raise Error, "No characters to keep: give unicodes or text"
+        end
+
+        codepoints
+      end
+
+      def subset_bytes(source, codepoints)
+        Fontisan::Reference.subset(
           source, unicodes: codepoints, profile: "web"
         )
-        FileUtils.mkdir_p(File.dirname(output))
-        File.binwrite(output, binary)
-        output
       rescue Fontisan::Error => e
         raise unless e.message.start_with?(NO_GLYPHS)
 
