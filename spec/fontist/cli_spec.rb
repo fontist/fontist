@@ -1047,10 +1047,12 @@ RSpec.describe Fontist::CLI do
           test_font =>
           { "Regular" => { "full_name" => test_font_full,
                            "weight" => 400,
+                           "variable_font" => false,
                            "paths" => include(/#{test_font_file}/i) } },
           test_font2 =>
           { style => { "full_name" => test_font_full2,
                        "weight" => style == "Bold" ? 700 : 400,
+                       "variable_font" => false,
                        "paths" => include(/#{test_font_file2}/i) } },
         }
         yaml_message = messages.find do |msg|

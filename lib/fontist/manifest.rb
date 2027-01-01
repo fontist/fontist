@@ -192,6 +192,8 @@ module Fontist
 
       style.variable_font = candidate.variable_font?
       style.variable_axes = candidate.variable_axes
+      return unless candidate.v6_metadata?
+
       style.unicode = candidate.unicode
       style.opentype_features = candidate.opentype_features
       style.color_formats = candidate.color_formats
