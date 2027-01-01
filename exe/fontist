@@ -3,8 +3,9 @@
 require "fontist"
 require "fontist/cli"
 
+status = nil
 fontist_cli = proc {
-  Fontist::CLI.start(ARGV)
+  status = Fontist::CLI.start(ARGV)
 }
 
 if ENV["SOCKS_PROXY"]
@@ -26,3 +27,5 @@ if ENV["SOCKS_PROXY"]
 else
   fontist_cli.call
 end
+
+exit status if status.is_a?(Integer)
