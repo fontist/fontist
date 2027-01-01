@@ -342,6 +342,8 @@ RSpec.describe "Formula v6 metadata" do
               font: AndaleMo.TTF
               formats: [ttf]
               weight: 400
+              variable_font: true
+              variable_axes: [wght]
               unicode:
                 total_codepoints: 654
                 ranges: [U+0020-007E]
@@ -360,9 +362,12 @@ RSpec.describe "Formula v6 metadata" do
         expect(response).to be_a(Fontist::ManifestResponse)
         style = response.fonts.first.styles.first
         expect(style.fs_type).to eq(8)
+        expect(style.variable_font).to be true
         expect(style.unicode.total_codepoints).to eq(654)
         expect(style.opentype_features).to eq(["kern"])
         expect(response.to_hash["Andale Mono"]["Regular"]).to include(
+          "variable_font" => true,
+          "variable_axes" => ["wght"],
           "fs_type" => 8,
           "unicode" => {
             "total_codepoints" => 654,
