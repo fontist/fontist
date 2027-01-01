@@ -13,8 +13,8 @@ private git repository, and lets customers verify and install it with a
 pinned public key. It also produces an audit report of the delivered
 licenses, attribution and installed files.
 
-The complete worked example lives in
-[`examples/foundry_sample`](https://github.com/fontist/fontist/tree/main/examples/foundry_sample).
+The complete worked example lives in `examples/foundry_sample` in the
+repository.
 
 ## Source layout
 
