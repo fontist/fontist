@@ -367,39 +367,51 @@ jobs:
           cp "$BUNDLE" "dist/fontist-${version}-binaries.slsa-provenance.json"
           cd dist
           # Executables, provenance JSON and .rpm files are fontist-*, .deb
-          # files fontist_*.
-          sha256sum fontist-* fontist_* > SHA256SUMS
+          # files fontist_*. Keep the binary checksum name distinct from the
+          # release's gem SHA256SUMS asset.
+          sha256sum fontist-* fontist_* > "fontist-${version}-binaries.sha256sums"
 
       - name: Install cosign
         uses: sigstore/cosign-installer@v4.1.4
 
       - name: Sign release checksums (keyless Sigstore)
         working-directory: dist
-        run: cosign sign-blob --yes --bundle SHA256SUMS.sigstore.json SHA256SUMS
+        env:
+          TAG: ${{ needs.resolve.outputs.tag }}
+        run: |
+          version="${TAG#v}"
+          cosign sign-blob --yes \
+            --bundle "fontist-${version}-binaries.sha256sums.sigstore.json" \
+            "fontist-${version}-binaries.sha256sums"
 
       - name: Verify binary and package provenance
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.resolve.outputs.tag }}
           IDENTITY: "https://github.com/${{ github.repository }}/.github/workflows/tebako-pack.yml@${{ github.ref }}"
         run: |
+          version="${TAG#v}"
           for file in dist/fontist-* dist/fontist_*; do
             case "$file" in
-              *.json) continue ;;
+              *.json|*.sha256sums|*.sigstore.json) continue ;;
             esac
             gh attestation verify "$file" --repo "$GITHUB_REPOSITORY"
           done
-          cosign verify-blob --bundle dist/SHA256SUMS.sigstore.json \
+          cosign verify-blob \
+            --bundle "dist/fontist-${version}-binaries.sha256sums.sigstore.json" \
             --certificate-identity "$IDENTITY" \
             --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-            dist/SHA256SUMS
+            "dist/fontist-${version}-binaries.sha256sums"
           cd dist
-          sha256sum --strict -c SHA256SUMS
+          sha256sum --strict -c "fontist-${version}-binaries.sha256sums"
 
       - name: Attach binaries, checksums, signature and provenance to release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.resolve.outputs.tag }}
         run: |
+          version="${TAG#v}"
           gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber \
             dist/fontist-* dist/fontist_* \
-            dist/SHA256SUMS dist/SHA256SUMS.sigstore.json
+            "dist/fontist-${version}-binaries.sha256sums" \
+            "dist/fontist-${version}-binaries.sha256sums.sigstore.json"
