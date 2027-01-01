@@ -73,7 +73,8 @@ fontist manifest locations MANIFEST [options]
 | `--show-timing` | `-t` | boolean | Show timing information for manifest resolution |
 | `--json` | | boolean | Output the resolved locations as JSON |
 
-Resolved styles include the matching formula's v6 font metadata (`unicode`,
+Resolved styles include the matching formula's v5 font metadata
+(`variable_font`, `variable_axes`) and v6 font metadata (`unicode`,
 `opentype_features`, `color_formats`, `axes`, `named_instances`, `fs_type`,
 `embedding`) when the formula declares it; formulas without metadata keep the
 plain `full_name`/`weight`/`paths` shape.

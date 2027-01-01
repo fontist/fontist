@@ -203,9 +203,10 @@ The return value from `locations` or `install` is a nested Hash:
 
 The `full_name` field is useful to choose a specific font in a font collection file (TTC).
 
-When the matching formula declares formula v6 metadata, the style entry also
-carries those fields: `unicode`, `opentype_features`, `color_formats`, `axes`,
-`named_instances`, `fs_type` and `embedding` (see
+When the matching formula declares it, the style entry also carries the
+v5 font-file metadata `variable_font` (true/false) and `variable_axes`, plus
+the formula v6 metadata fields `unicode`, `opentype_features`,
+`color_formats`, `axes`, `named_instances`, `fs_type` and `embedding` (see
 [Fontist::Formula](/api/formula#formula-v6-metadata)). `fontist manifest
 locations --json` prints this structure as JSON.
 

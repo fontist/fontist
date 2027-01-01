@@ -7,6 +7,11 @@ module Fontist
     attribute :weight, :integer
     attribute :paths, :string, collection: true
 
+    # v5/font-file metadata carried by the matching formula style: whether
+    # the face is a variable font and its axis tags (fontist/formulas#182).
+    attribute :variable_font, :boolean
+    attribute :variable_axes, :string, collection: true
+
     # Formula v6 metadata carried by the matching formula style
     # (fontist/formulas#364); absent when the formula declares none.
     attribute :unicode, UnicodeCoverage
@@ -22,6 +27,9 @@ module Fontist
       map "full_name", to: :full_name
       map "weight", to: :weight, render_nil: false
       map "paths", to: :paths
+      map "variable_font", to: :variable_font, render_nil: false
+      map "variable_axes", to: :variable_axes,
+                           render_default: false, render_empty: false
       map "unicode", to: :unicode, render_nil: false
       map "opentype_features", to: :opentype_features,
                                render_default: false, render_empty: false
@@ -47,6 +55,8 @@ module Fontist
         full_name: :full_name,
         weight: :weight,
         paths: :paths,
+        variable_font: :variable_font,
+        variable_axes: :variable_axes,
         unicode: :unicode,
         opentype_features: :opentype_features,
         color_formats: :color_formats,

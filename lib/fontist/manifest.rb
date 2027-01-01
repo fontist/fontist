@@ -168,12 +168,12 @@ module Fontist
       )
     end
 
-    # The metadata-bearing styles of the formulas serving this font, used to
-    # enrich the manifest response with formula v6 metadata
-    # (fontist/formulas#364).
+    # The styles of the formulas serving this font, used to enrich the
+    # manifest response with the v5 variable flag (fontist/formulas#182) and
+    # the formula v6 metadata (fontist/formulas#364).
     def formula_metadata_styles
       Fontist::Formula.find_many(name).flat_map do |formula|
-        formula.all_fonts.flat_map(&:styles).select(&:v6_metadata?)
+        formula.all_fonts.flat_map(&:styles)
       end
     rescue StandardError
       []
@@ -190,6 +190,8 @@ module Fontist
       end || matching.first
       return unless candidate
 
+      style.variable_font = candidate.variable_font?
+      style.variable_axes = candidate.variable_axes
       style.unicode = candidate.unicode
       style.opentype_features = candidate.opentype_features
       style.color_formats = candidate.color_formats
