@@ -166,9 +166,9 @@ dependencies = [
 
 [[package]]
 name = "fontisan"
-version = "0.1.8"
+version = "0.1.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c1da32fdbe6750bfe122c15cc97640faed9d0952764a38db24a23cba280329df"
+checksum = "cde11b5c42f63b72c147fb2d97c37d631ce6e2cbce7d3b048338a93bf3940d58"
 dependencies = [
  "brotli",
  "brotli-decompressor",
@@ -184,8 +184,8 @@ dependencies = [
 
 [[package]]
 name = "fontist"
-version = "0.1.4"
-source = "git+https://github.com/fontist/fontist-rs?rev=92d30e19a6619585a2527fcb6d2b6811d76664db#92d30e19a6619585a2527fcb6d2b6811d76664db"
+version = "0.1.5"
+source = "git+https://github.com/fontist/fontist-rs?rev=f51ff794cee5326cfdcc3143ec70a25a73f93c3f#f51ff794cee5326cfdcc3143ec70a25a73f93c3f"
 dependencies = [
  "fontisan",
  "serde",
