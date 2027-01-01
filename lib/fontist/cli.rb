@@ -25,6 +25,8 @@ module Fontist
     STATUS_FONTCONFIG_FILE_NOT_FOUND = 15
     STATUS_FONTIST_VERSION_ERROR = 17
     STATUS_INVALID_CONFIG_ATTRIBUTE = 16
+    STATUS_POLICY_VIOLATION = 18
+    STATUS_LOCKFILE_MISMATCH = 19
 
     ERROR_TO_STATUS = Fontist::RactorSupport.deep_freeze({
       Fontist::Errors::UnsupportedFontError => [STATUS_NON_SUPPORTED_FONT_ERROR],
@@ -57,6 +59,10 @@ module Fontist
       Fontist::Errors::FontconfigFileNotFoundError =>
         [STATUS_FONTCONFIG_FILE_NOT_FOUND],
       Fontist::Errors::FontistVersionError => [STATUS_FONTIST_VERSION_ERROR],
+      Fontist::Errors::ComplianceError => [STATUS_UNKNOWN_ERROR],
+      Fontist::Errors::InvalidLockfileError => [STATUS_UNKNOWN_ERROR],
+      Fontist::Errors::InvalidPolicyError => [STATUS_UNKNOWN_ERROR],
+      Fontist::Errors::PolicyViolationError => [STATUS_POLICY_VIOLATION],
     })
 
     def self.exit_on_failure?
@@ -116,6 +122,9 @@ module Fontist
            type: :string,
            desc: "Only formulas matching this license: open, proprietary, " \
                  "or an SPDX identifier (e.g. OFL-1.1, MIT)"
+    option :policy,
+           type: :string,
+           desc: "Enforce a compliance policy file during installation"
     option :choose_formula, type: :boolean,
                             desc: "Choose interactively among matching formulas"
     option :allow_restricted, type: :boolean,
@@ -563,6 +572,16 @@ module Fontist
     desc "archive SUBCOMMAND ...ARGS",
          "Pack fonts into a redistributable archive, or install one"
     subcommand "archive", Fontist::ArchiveCLI
+
+    desc "lock SUBCOMMAND ...ARGS", "Write or verify a font lockfile"
+    subcommand "lock", Fontist::LockCLI
+
+    desc "sbom SUBCOMMAND ...ARGS", "Export a CycloneDX or SPDX SBOM"
+    subcommand "sbom", Fontist::SbomCLI
+
+    desc "policy SUBCOMMAND ...ARGS",
+         "Check compliance policies and generate attribution notices"
+    subcommand "policy", Fontist::PolicyCLI
 
     private
 

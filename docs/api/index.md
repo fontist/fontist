@@ -13,6 +13,7 @@ The Fontist Ruby API provides interfaces for:
 - **Fontist::Formula** — Access formula information
 - **Fontist::Manifest** — Work with font manifests
 - **Fontist::Fontconfig** — Integrate with fontconfig
+- **Compliance** — Lockfiles, SBOMs, policies and attribution notices
 
 ## Installation
 
@@ -46,4 +47,5 @@ paths = Fontist::Font.install("Open Sans", confirmation: "yes")
 - [Fontist::Formula](/api/formula) — Formula information
 - [Fontist::Manifest](/api/manifest) — Manifest handling
 - [Fontist::Fontconfig](/api/fontconfig) — Fontconfig integration
+- [Compliance API](/api/compliance) — Lockfiles, SBOMs, policies and notices
 - [Fontist::Errors](/api/errors) — Error handling

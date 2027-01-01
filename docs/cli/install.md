@@ -27,6 +27,7 @@ fontist install FONT... [options]
 | `--smallest` | `-s` | boolean | Install the smallest font by file size if several |
 | `--newest` | `-n` | boolean | Install the newest version of a font if several |
 | `--license TYPE` | | string | Only use formulas matching this license: `open`, `proprietary`, or an SPDX identifier (e.g. `OFL-1.1`, `MIT`) |
+| `--policy PATH` | | string | Enforce a compliance policy before license confirmation (`FONTIST_POLICY` also accepted) |
 | `--choose-formula` | | boolean | Choose interactively among matching formulas |
 | `--allow-restricted` | | boolean | Allow restricted formulas when unrestricted ones exist |
 | `--size-limit` | `-S` | numeric | Specify upper limit for file size of a formula to be installed (default: 500 MB) |

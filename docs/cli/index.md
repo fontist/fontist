@@ -12,6 +12,9 @@ Complete command-line interface reference for Fontist.
 | [`fontist status`](/cli/status) | Show font paths |
 | [`fontist update`](/cli/update) | Update formulas |
 | [`fontist version`](/cli/version) | Show version info |
+| [`fontist lock`](/cli/lock) | Write and verify deterministic font lockfiles |
+| [`fontist sbom`](/cli/sbom) | Export CycloneDX 1.7 or SPDX 3.0.1 SBOMs |
+| [`fontist policy`](/cli/policy) | Enforce compliance policies and generate notices |
 
 ## Subcommands
 
@@ -30,6 +33,9 @@ Complete command-line interface reference for Fontist.
 | [`fontist create-formula`](/cli/create-formula) | Create formulas |
 | `fontist archive create/install/list` | Pack or install redistributable font archives |
 | `fontist relationships FONT` | Show declared font relationships (substitutes, compatibility) |
+| `fontist lock write/verify` | Reproducible lockfile and drift verification |
+| `fontist sbom write` | CycloneDX 1.7 / SPDX 3.0.1 JSON or XML export |
+| `fontist policy check/notice` | Policy enforcement (SARIF/JUnit) and OFL/NOTICE attribution |
 
 ## Global Options
 

@@ -149,6 +149,7 @@ export default defineConfig({
           collapsed: true,
           items: [
             { text: "CI/CD Integration", link: "/guide/ci" },
+            { text: "Compliance, Lockfiles & SBOMs", link: "/guide/compliance" },
             { text: "Font Archives", link: "/guide/archive" },
             { text: "Fontconfig", link: "/guide/fontconfig" },
             { text: "Proxy Setup", link: "/guide/proxy" },
@@ -210,6 +211,9 @@ export default defineConfig({
             { text: "mcp", link: "/cli/mcp" },
             { text: "index", link: "/cli/index-cmd" },
             { text: "create-formula", link: "/cli/create-formula" },
+            { text: "lock", link: "/cli/lock" },
+            { text: "sbom", link: "/cli/sbom" },
+            { text: "policy", link: "/cli/policy" },
           ],
         },
         {
@@ -234,6 +238,7 @@ export default defineConfig({
             { text: "Fontist::Formula", link: "/api/formula" },
             { text: "Fontist::Manifest", link: "/api/manifest" },
             { text: "Fontist::Fontconfig", link: "/api/fontconfig" },
+            { text: "Compliance", link: "/api/compliance" },
           ],
         },
         {

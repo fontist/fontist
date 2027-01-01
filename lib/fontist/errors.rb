@@ -74,6 +74,23 @@ module Fontist
 
     class LicensingError < GeneralError; end
 
+    # Compliance / provenance errors (lockfiles, SBOMs, policies).
+    class ComplianceError < GeneralError; end
+
+    class InvalidLockfileError < ComplianceError; end
+
+    class InvalidPolicyError < ComplianceError; end
+
+    # Raised when a compliance policy denies installing a formula.
+    class PolicyViolationError < ComplianceError
+      attr_reader :evaluation
+
+      def initialize(evaluation)
+        @evaluation = evaluation
+        super(evaluation.summary_line)
+      end
+    end
+
     # No formula for a font matches the requested --license selector.
     class LicenseNotAvailableError < GeneralError
       def initialize(font_name, license, formulas = [])

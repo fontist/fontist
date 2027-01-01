@@ -16,6 +16,7 @@ module Fontist
       @update_fontconfig = options[:update_fontconfig]
       @install_location = options[:location] || options[:install_location]
       @license = options[:license]
+      @policy_source = options[:policy]
       @choose_formula = options[:choose_formula]
       @allow_restricted = options[:allow_restricted]
 
@@ -420,10 +421,13 @@ module Fontist
     end
 
     def check_and_confirm_required_license(formula)
+      policy_evaluation = policy_evaluation_for(formula)
+
       return @confirmation unless formula.license_required?
       return @confirmation if formula.licensed_for_current_platform?
 
       show_license(formula) unless @hide_licenses
+      return "yes" if policy_evaluation
       return @confirmation if @confirmation&.casecmp?("yes")
 
       # Explicit rejection: raise immediately without interactive prompt
@@ -442,6 +446,31 @@ module Fontist
       raise Fontist::Errors::LicensingError.new(
         "Fontist will not download these fonts unless you accept the terms.",
       )
+    end
+
+    # A compliance policy may be passed per call (--policy) or through
+    # FONTIST_POLICY. It is enforced before the license prompt: a denial
+    # raises PolicyViolationError, while an allowed policy authorizes the
+    # license acceptance non-interactively.
+    def policy
+      return @policy if defined?(@policy)
+
+      source = @policy_source || ENV.fetch("FONTIST_POLICY", nil)
+      @policy =
+        if source.nil? || source.to_s.strip.empty?
+          nil
+        elsif source.is_a?(Fontist::Policy)
+          source
+        else
+          Fontist::Policy.from_file(source)
+        end
+    end
+
+    def policy_evaluation_for(formula)
+      return nil unless policy
+
+      font_name = @by_formula ? nil : @name
+      policy.authorize_license!(formula, font_name: font_name)
     end
 
     def show_license(formula)

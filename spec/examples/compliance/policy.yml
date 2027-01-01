@@ -1,0 +1,21 @@
+schema_version: 1
+name: Open Fonts Policy
+description: >-
+  Allow open, non-RFN fonts with unrestricted embedding from trusted sources;
+  deny restricted embedding and fall back to deny.
+default: deny
+rules:
+  - id: deny-restricted-embedding
+    description: Deny fonts restricted by OS/2 fsType embedding bits
+    action: deny
+    embedding:
+      - restricted-license
+      - no-subsetting
+  - id: allow-open-no-rfn
+    description: Allow open non-RFN fonts from google or archive provenance
+    action: allow
+    license_category: open
+    rfn: no-rfn
+    sources_allowlist:
+      - google
+      - archive
