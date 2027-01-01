@@ -333,6 +333,10 @@ module Fontist
       @info[:preferred_subfamily]
     end
 
+    def postscript_name
+      @info[:postscript_name]
+    end
+
     # Named instances of a variable font (`{family:, style:, full_name:}`
     # triples); empty for a static font.
     def variable_instances

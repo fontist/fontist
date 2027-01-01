@@ -46,6 +46,7 @@ paths = Fontist::Font.install("Open Sans", confirmation: "yes")
 - [Fontist::Font](/api/font) — Font installation and lookup
 - [Fontist::Formula](/api/formula) — Formula information
 - [Fontist::Manifest](/api/manifest) — Manifest handling
+- [Fontist::ScopedFonts](/api/scoped-fonts) — Font discovery, scoped resolution and fallback policy
 - [Fontist::Fontconfig](/api/fontconfig) — Fontconfig integration
 - [Compliance API](/api/compliance) — Lockfiles, SBOMs, policies and notices
 - [Fontist::Errors](/api/errors) — Error handling

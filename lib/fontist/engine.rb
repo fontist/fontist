@@ -100,6 +100,92 @@ module Fontist
         tier_module.parse_instance_coordinates(instance)
       end
 
+      def font_dirs(env)
+        tier_module.font_dirs(env)
+      end
+
+      def generic_family(generic, os = nil, service: [], sans_service: [],
+                         own: [], faces: [])
+        tier_module.generic_family(generic, os, service: service,
+                                                 sans_service: sans_service,
+                                                 own: own, faces: faces)
+      end
+
+      def scoped_canonical_family(family, own: [], faces: [])
+        tier_module.scoped_canonical_family(family, own: own, faces: faces)
+      end
+
+      def scoped_has_family(family, own: [], faces: [])
+        tier_module.scoped_has_family(family, own: own, faces: faces)
+      end
+
+      def scoped_has_style(family, style, own: [], faces: [])
+        tier_module.scoped_has_style(family, style, own: own, faces: faces)
+      end
+
+      def scoped_face(family, style, own: [], faces: [])
+        tier_module.scoped_face(family, style, own: own, faces: faces)
+      end
+
+      def scoped_exact_face(family, style, own: [], faces: [])
+        tier_module.scoped_exact_face(family, style, own: own, faces: faces)
+      end
+
+      def scoped_traits_of(family, style, own: [], faces: [])
+        tier_module.scoped_traits_of(family, style, own: own, faces: faces)
+      end
+
+      def scoped_linked_style(family, current, bold: nil, italic: nil,
+                              own: [], faces: [])
+        tier_module.scoped_linked_style(family, current, bold: bold,
+                                                          italic: italic,
+                                                          own: own, faces: faces)
+      end
+
+      def scoped_axes(family, style, own: [], faces: [])
+        tier_module.scoped_axes(family, style, own: own, faces: faces)
+      end
+
+      def scoped_substitute_family(family, own: [], faces: [])
+        tier_module.scoped_substitute_family(family, own: own, faces: faces)
+      end
+
+      def scoped_replacement_face(family, style, characters, own: [],
+                                  faces: [], coverage: [])
+        tier_module.scoped_replacement_face(family, style, characters,
+                                            own: own, faces: faces,
+                                            coverage: coverage)
+      end
+
+      def scoped_fallback(char, exclude: nil, language: nil, prefer_sans: nil,
+                          own: [], faces: [], coverage: [])
+        tier_module.scoped_fallback(char, exclude: exclude,
+                                          language: language,
+                                          prefer_sans: prefer_sans,
+                                          own: own, faces: faces,
+                                          coverage: coverage)
+      end
+
+      def scoped_postscript_face(name, own: [], faces: [])
+        tier_module.scoped_postscript_face(name, own: own, faces: faces)
+      end
+
+      def scoped_families(own: [], faces: [])
+        tier_module.scoped_families(own: own, faces: faces)
+      end
+
+      def scoped_family_infos(own: [], faces: [])
+        tier_module.scoped_family_infos(own: own, faces: faces)
+      end
+
+      def scoped_styles(family, own: [], faces: [])
+        tier_module.scoped_styles(family, own: own, faces: faces)
+      end
+
+      def metric_family_candidates(family)
+        tier_module.metric_family_candidates(family)
+      end
+
       # Forget the resolved tier and both tier probes (tests, or after
       # installing a binary).
       def reset!

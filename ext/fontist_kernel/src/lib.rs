@@ -31,6 +31,27 @@
 //!                                  -> {field: value, ..., derived predicates}
 //!   13 parse_instance_coordinates {"instance": String}
 //!                                  -> [[tag, value], ...]
+//!   14 font_dirs                 FontEnv -> {font_dirs: [path], office_dirs: [path]}
+//!   15 generic_family            {generic, os?, service, sans_service, own, faces}
+//!                                  -> String|null
+//!   16 scoped_canonical_family   {family, own, faces} -> String|null
+//!   17 scoped_has_style          {family, style, own, faces} -> bool
+//!   18 scoped_face               {family, style, own, faces} -> Resolution
+//!   19 scoped_exact_face         {family, style, own, faces} -> LocatedFont|null
+//!   20 scoped_traits_of          {family, style, own, faces} -> [weight, italic]
+//!   21 scoped_linked_style       {family, current, bold, italic, own, faces} -> String|null
+//!   22 scoped_axes               {family, style, own, faces} -> [AxisFact]
+//!   23 scoped_substitute_family  {family, own, faces} -> {family, original, original_missing}
+//!   24 scoped_replacement_face   {family, style, characters, own, faces, coverage}
+//!                                  -> LocatedFont
+//!   25 scoped_fallback           {c, exclude?, language?, prefer_sans?, own, faces, coverage}
+//!                                  -> LocatedFont|null
+//!   26 scoped_postscript_face    {name, own, faces} -> [family, style]|null
+//!   27 scoped_families           {own, faces} -> [String]
+//!   28 scoped_family_infos       {own, faces} -> [{family, group, native}]
+//!   29 scoped_styles             {family, own, faces} -> [String]
+//!   30 metric_family_candidates  {family} -> [String]
+//!   31 scoped_has_family         {family, own, faces} -> bool
 //!
 //! Pairs (not JSON objects) carry every ordered map so the caller's insertion
 //! order survives JSON decoding: index keys and paths are first-seen ordered.
@@ -61,6 +82,24 @@ pub const OP_MANIFEST_GROUP_PATHS: u32 = 10;
 pub const OP_PLAN_INSTALL: u32 = 11;
 pub const OP_FORMAT_SPEC: u32 = 12;
 pub const OP_PARSE_INSTANCE_COORDINATES: u32 = 13;
+pub const OP_FONT_DIRS: u32 = 14;
+pub const OP_GENERIC_FAMILY: u32 = 15;
+pub const OP_SCOPED_CANONICAL_FAMILY: u32 = 16;
+pub const OP_SCOPED_HAS_STYLE: u32 = 17;
+pub const OP_SCOPED_FACE: u32 = 18;
+pub const OP_SCOPED_EXACT_FACE: u32 = 19;
+pub const OP_SCOPED_TRAITS_OF: u32 = 20;
+pub const OP_SCOPED_LINKED_STYLE: u32 = 21;
+pub const OP_SCOPED_AXES: u32 = 22;
+pub const OP_SCOPED_SUBSTITUTE_FAMILY: u32 = 23;
+pub const OP_SCOPED_REPLACEMENT_FACE: u32 = 24;
+pub const OP_SCOPED_FALLBACK: u32 = 25;
+pub const OP_SCOPED_POSTSCRIPT_FACE: u32 = 26;
+pub const OP_SCOPED_FAMILIES: u32 = 27;
+pub const OP_SCOPED_FAMILY_INFOS: u32 = 28;
+pub const OP_SCOPED_STYLES: u32 = 29;
+pub const OP_METRIC_FAMILY_CANDIDATES: u32 = 30;
+pub const OP_SCOPED_HAS_FAMILY: u32 = 31;
 
 /// Why a kernel operation failed: a kernel error message, or a caught panic.
 #[derive(Debug)]
@@ -103,6 +142,24 @@ fn dispatch(op: u32, input: &[u8]) -> Result<Vec<u8>, String> {
         OP_PLAN_INSTALL => plan_install(input),
         OP_FORMAT_SPEC => format_spec(input),
         OP_PARSE_INSTANCE_COORDINATES => parse_instance_coordinates(input),
+        OP_FONT_DIRS => font_dirs(input),
+        OP_GENERIC_FAMILY => generic_family(input),
+        OP_SCOPED_CANONICAL_FAMILY => scoped_canonical_family(input),
+        OP_SCOPED_HAS_STYLE => scoped_has_style(input),
+        OP_SCOPED_FACE => scoped_face(input),
+        OP_SCOPED_EXACT_FACE => scoped_exact_face(input),
+        OP_SCOPED_TRAITS_OF => scoped_traits_of(input),
+        OP_SCOPED_LINKED_STYLE => scoped_linked_style(input),
+        OP_SCOPED_AXES => scoped_axes(input),
+        OP_SCOPED_SUBSTITUTE_FAMILY => scoped_substitute_family(input),
+        OP_SCOPED_REPLACEMENT_FACE => scoped_replacement_face(input),
+        OP_SCOPED_FALLBACK => scoped_fallback(input),
+        OP_SCOPED_POSTSCRIPT_FACE => scoped_postscript_face(input),
+        OP_SCOPED_FAMILIES => scoped_families(input),
+        OP_SCOPED_FAMILY_INFOS => scoped_family_infos(input),
+        OP_SCOPED_STYLES => scoped_styles(input),
+        OP_METRIC_FAMILY_CANDIDATES => metric_family_candidates(input),
+        OP_SCOPED_HAS_FAMILY => scoped_has_family(input),
         other => Err(format!("unknown fontist kernel operation {other}")),
     }
 }
@@ -463,4 +520,327 @@ fn parse_instance_coordinates(input: &[u8]) -> Result<Vec<u8>, String> {
     let instance = json_string(input)?;
     let coords = fontist::format_spec::parse_instance_coordinates(&instance)?;
     to_json(&coords)
+}
+
+
+// ---- discovery, generic families and the scoped policy (fontist#706) ------
+
+#[derive(Debug, Default, serde::Deserialize)]
+#[serde(default)]
+struct EnvFields {
+    os: Option<String>,
+    root: Option<String>,
+    home: Option<String>,
+    xdg_data_home: Option<String>,
+    xdg_data_dirs: Option<String>,
+    xdg_config_home: Option<String>,
+    fontconfig_file: Option<String>,
+    fontconfig_path: Option<String>,
+    flatpak: bool,
+    windir: Option<String>,
+    local_app_data: Option<String>,
+}
+
+impl EnvFields {
+    fn env(&self) -> Result<fontist::env::FontEnv, String> {
+        let os = match &self.os {
+            Some(name) => fontist::env::Os::from_name(name)
+                .ok_or_else(|| format!("unknown platform: {name}"))?,
+            None => fontist::env::Os::current(),
+        };
+        let path = |value: &Option<String>| value.as_ref().map(std::path::PathBuf::from);
+        Ok(fontist::env::FontEnv {
+            os,
+            root: path(&self.root).unwrap_or_else(|| std::path::PathBuf::from("/")),
+            home: path(&self.home),
+            xdg_data_home: path(&self.xdg_data_home),
+            xdg_data_dirs: self.xdg_data_dirs.as_ref().map(std::ffi::OsString::from),
+            xdg_config_home: path(&self.xdg_config_home),
+            fontconfig_file: path(&self.fontconfig_file),
+            fontconfig_path: self
+                .fontconfig_path
+                .as_ref()
+                .map(std::ffi::OsString::from),
+            flatpak: self.flatpak,
+            windir: path(&self.windir),
+            local_app_data: path(&self.local_app_data),
+        })
+    }
+}
+
+#[derive(Serialize)]
+struct FontDirsOut {
+    font_dirs: Vec<String>,
+    office_dirs: Vec<String>,
+}
+
+fn font_dirs(input: &[u8]) -> Result<Vec<u8>, String> {
+    let fields: EnvFields =
+        serde_json::from_slice(input).map_err(|e| format!("invalid font_dirs request: {e}"))?;
+    let env = fields.env()?;
+    let font_dirs = fontist::env::font_dirs(&env)
+        .into_iter()
+        .map(|p| p.to_string_lossy().into_owned())
+        .collect();
+    let office_dirs = fontist::env::office_font_dirs(&env)
+        .into_iter()
+        .map(|p| p.to_string_lossy().into_owned())
+        .collect();
+    to_json(&FontDirsOut {
+        font_dirs,
+        office_dirs,
+    })
+}
+
+#[derive(Debug, Default, Deserialize)]
+#[serde(default)]
+struct ScopedBase {
+    own: Vec<LocatedFont>,
+    faces: Vec<LocatedFont>,
+}
+
+#[derive(Debug, Deserialize)]
+struct GenericFamilyRequest {
+    generic: String,
+    #[serde(default)]
+    os: Option<String>,
+    #[serde(default)]
+    service: Vec<String>,
+    #[serde(default)]
+    sans_service: Vec<String>,
+    #[serde(flatten)]
+    base: ScopedBase,
+}
+
+fn generic_family(input: &[u8]) -> Result<Vec<u8>, String> {
+    let request: GenericFamilyRequest = serde_json::from_slice(input)
+        .map_err(|e| format!("invalid generic_family request: {e}"))?;
+    let generic = fontist::generic::Generic::from_css_name(&request.generic)
+        .ok_or_else(|| format!("unknown generic family: {}", request.generic))?;
+    let os = match &request.os {
+        Some(name) => fontist::env::Os::from_name(name)
+            .ok_or_else(|| format!("unknown platform: {name}"))?,
+        None => fontist::env::Os::current(),
+    };
+    let scope = fontist::scoped::ScopedFonts::new(&request.base.own, &request.base.faces);
+    to_json(&scope.generic_family(generic, os, &request.service, &request.sans_service))
+}
+
+#[derive(Debug, Deserialize)]
+struct ScopedFamilyRequest {
+    family: String,
+    #[serde(default)]
+    style: Option<String>,
+    #[serde(flatten)]
+    base: ScopedBase,
+}
+
+fn scoped_canonical_family(input: &[u8]) -> Result<Vec<u8>, String> {
+    let request: ScopedFamilyRequest = serde_json::from_slice(input)
+        .map_err(|e| format!("invalid scoped_canonical_family request: {e}"))?;
+    let scope = fontist::scoped::ScopedFonts::new(&request.base.own, &request.base.faces);
+    to_json(&scope.canonical_family(&request.family))
+}
+
+fn scoped_has_family(input: &[u8]) -> Result<Vec<u8>, String> {
+    let request: ScopedFamilyRequest = serde_json::from_slice(input)
+        .map_err(|e| format!("invalid scoped_has_family request: {e}"))?;
+    let scope = fontist::scoped::ScopedFonts::new(&request.base.own, &request.base.faces);
+    to_json(&scope.has_family(&request.family))
+}
+
+fn scoped_has_style(input: &[u8]) -> Result<Vec<u8>, String> {
+    let request: ScopedFamilyRequest = serde_json::from_slice(input)
+        .map_err(|e| format!("invalid scoped_has_style request: {e}"))?;
+    let scope = fontist::scoped::ScopedFonts::new(&request.base.own, &request.base.faces);
+    to_json(&scope.has_style(
+        &request.family,
+        request.style.as_deref().unwrap_or("Regular"),
+    ))
+}
+
+fn scoped_face(input: &[u8]) -> Result<Vec<u8>, String> {
+    let request: ScopedFamilyRequest = serde_json::from_slice(input)
+        .map_err(|e| format!("invalid scoped_face request: {e}"))?;
+    let scope = fontist::scoped::ScopedFonts::new(&request.base.own, &request.base.faces);
+    to_json(&scope.face(
+        &request.family,
+        request.style.as_deref().unwrap_or("Regular"),
+    ))
+}
+
+fn scoped_exact_face(input: &[u8]) -> Result<Vec<u8>, String> {
+    let request: ScopedFamilyRequest = serde_json::from_slice(input)
+        .map_err(|e| format!("invalid scoped_exact_face request: {e}"))?;
+    let scope = fontist::scoped::ScopedFonts::new(&request.base.own, &request.base.faces);
+    to_json(&scope.exact_face(
+        &request.family,
+        request.style.as_deref().unwrap_or("Regular"),
+    ))
+}
+
+fn scoped_traits_of(input: &[u8]) -> Result<Vec<u8>, String> {
+    let request: ScopedFamilyRequest = serde_json::from_slice(input)
+        .map_err(|e| format!("invalid scoped_traits_of request: {e}"))?;
+    let scope = fontist::scoped::ScopedFonts::new(&request.base.own, &request.base.faces);
+    to_json(&scope.traits_of(
+        &request.family,
+        request.style.as_deref().unwrap_or("Regular"),
+    ))
+}
+
+#[derive(Debug, Deserialize)]
+struct ScopedLinkedStyleRequest {
+    family: String,
+    current: String,
+    #[serde(default)]
+    bold: Option<bool>,
+    #[serde(default)]
+    italic: Option<bool>,
+    #[serde(flatten)]
+    base: ScopedBase,
+}
+
+fn scoped_linked_style(input: &[u8]) -> Result<Vec<u8>, String> {
+    let request: ScopedLinkedStyleRequest = serde_json::from_slice(input)
+        .map_err(|e| format!("invalid scoped_linked_style request: {e}"))?;
+    let scope = fontist::scoped::ScopedFonts::new(&request.base.own, &request.base.faces);
+    to_json(&scope.linked_style(
+        &request.family,
+        &request.current,
+        request.bold,
+        request.italic,
+    ))
+}
+
+fn scoped_axes(input: &[u8]) -> Result<Vec<u8>, String> {
+    let request: ScopedFamilyRequest = serde_json::from_slice(input)
+        .map_err(|e| format!("invalid scoped_axes request: {e}"))?;
+    let scope = fontist::scoped::ScopedFonts::new(&request.base.own, &request.base.faces);
+    to_json(&scope.axes(
+        &request.family,
+        request.style.as_deref().unwrap_or("Regular"),
+    ))
+}
+
+fn scoped_substitute_family(input: &[u8]) -> Result<Vec<u8>, String> {
+    let request: ScopedFamilyRequest = serde_json::from_slice(input)
+        .map_err(|e| format!("invalid scoped_substitute_family request: {e}"))?;
+    let scope = fontist::scoped::ScopedFonts::new(&request.base.own, &request.base.faces);
+    to_json(&scope.substitute_family(&request.family))
+}
+
+/// Host-supplied per-face coverage ranges: `(path, collection_index,
+/// [[start, end], ...])`.
+type CoverageInput = Vec<(String, Option<i64>, Vec<(u32, u32)>)>;
+
+#[derive(Debug, Deserialize)]
+struct ScopedReplacementRequest {
+    family: String,
+    style: String,
+    characters: String,
+    #[serde(default)]
+    coverage: CoverageInput,
+    #[serde(flatten)]
+    base: ScopedBase,
+}
+
+fn scoped_replacement_face(input: &[u8]) -> Result<Vec<u8>, String> {
+    let request: ScopedReplacementRequest = serde_json::from_slice(input)
+        .map_err(|e| format!("invalid scoped_replacement_face request: {e}"))?;
+    let scope = fontist::scoped::ScopedFonts::new(&request.base.own, &request.base.faces);
+    let coverage = fontist::scoped::RangeCoverage::new(request.coverage);
+    let characters: Vec<char> = request.characters.chars().collect();
+    to_json(&scope.replacement_face(
+        &request.family,
+        &request.style,
+        &characters,
+        &coverage,
+    ))
+}
+
+#[derive(Debug, Deserialize)]
+struct ScopedFallbackRequest {
+    c: String,
+    #[serde(default)]
+    exclude: Option<(String, Option<i64>)>,
+    #[serde(default)]
+    language: Option<String>,
+    #[serde(default)]
+    prefer_sans: Option<bool>,
+    #[serde(default)]
+    coverage: CoverageInput,
+    #[serde(flatten)]
+    base: ScopedBase,
+}
+
+fn scoped_fallback(input: &[u8]) -> Result<Vec<u8>, String> {
+    let request: ScopedFallbackRequest = serde_json::from_slice(input)
+        .map_err(|e| format!("invalid scoped_fallback request: {e}"))?;
+    let scope = fontist::scoped::ScopedFonts::new(&request.base.own, &request.base.faces);
+    let coverage = fontist::scoped::RangeCoverage::new(request.coverage);
+    let mut chars = request.c.chars();
+    let c = match (chars.next(), chars.next()) {
+        (Some(c), None) => c,
+        _ => return Err(format!("expected one character, got {:?}", request.c)),
+    };
+    to_json(&scope.fallback_for(
+        c,
+        request.exclude.as_ref(),
+        request.language.as_deref(),
+        request.prefer_sans,
+        &coverage,
+    ))
+}
+
+#[derive(Debug, Deserialize)]
+struct ScopedPostscriptRequest {
+    name: String,
+    #[serde(flatten)]
+    base: ScopedBase,
+}
+
+fn scoped_postscript_face(input: &[u8]) -> Result<Vec<u8>, String> {
+    let request: ScopedPostscriptRequest = serde_json::from_slice(input)
+        .map_err(|e| format!("invalid scoped_postscript_face request: {e}"))?;
+    let scope = fontist::scoped::ScopedFonts::new(&request.base.own, &request.base.faces);
+    to_json(&scope.postscript_face(&request.name))
+}
+
+#[derive(Debug, Deserialize)]
+struct ScopedOnlyRequest {
+    #[serde(flatten)]
+    base: ScopedBase,
+}
+
+fn scoped_families(input: &[u8]) -> Result<Vec<u8>, String> {
+    let request: ScopedOnlyRequest = serde_json::from_slice(input)
+        .map_err(|e| format!("invalid scoped_families request: {e}"))?;
+    let scope = fontist::scoped::ScopedFonts::new(&request.base.own, &request.base.faces);
+    to_json(&scope.families())
+}
+
+fn scoped_family_infos(input: &[u8]) -> Result<Vec<u8>, String> {
+    let request: ScopedOnlyRequest = serde_json::from_slice(input)
+        .map_err(|e| format!("invalid scoped_family_infos request: {e}"))?;
+    let scope = fontist::scoped::ScopedFonts::new(&request.base.own, &request.base.faces);
+    to_json(&scope.family_infos())
+}
+
+fn scoped_styles(input: &[u8]) -> Result<Vec<u8>, String> {
+    let request: ScopedFamilyRequest = serde_json::from_slice(input)
+        .map_err(|e| format!("invalid scoped_styles request: {e}"))?;
+    let scope = fontist::scoped::ScopedFonts::new(&request.base.own, &request.base.faces);
+    to_json(&scope.styles(&request.family))
+}
+
+#[derive(Debug, Deserialize)]
+struct FamilyCandidatesRequest {
+    family: String,
+}
+
+fn metric_family_candidates(input: &[u8]) -> Result<Vec<u8>, String> {
+    let request: FamilyCandidatesRequest = serde_json::from_slice(input)
+        .map_err(|e| format!("invalid metric_family_candidates request: {e}"))?;
+    to_json(&fontist::metric::metric_family_candidates(&request.family))
 }

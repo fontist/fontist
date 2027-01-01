@@ -90,6 +90,24 @@ module ConformanceGoldens
       "plan_install" => plan_install_goldens,
       "format_spec" => format_spec_goldens,
       "instance_coordinates" => instance_coordinate_goldens,
+      "font_dirs" => font_dirs_goldens,
+      "generic_family" => generic_family_goldens,
+      "scoped_canonical_family" => scoped_canonical_goldens,
+      "scoped_has_family" => scoped_has_family_goldens,
+      "scoped_has_style" => scoped_has_style_goldens,
+      "scoped_face" => scoped_face_goldens,
+      "scoped_exact_face" => scoped_exact_face_goldens,
+      "scoped_traits_of" => scoped_traits_goldens,
+      "scoped_linked_style" => scoped_linked_goldens,
+      "scoped_axes" => scoped_axes_goldens,
+      "scoped_substitute_family" => scoped_substitute_goldens,
+      "scoped_replacement_face" => scoped_replacement_goldens,
+      "scoped_fallback" => scoped_fallback_goldens,
+      "scoped_postscript_face" => scoped_postscript_goldens,
+      "scoped_families" => scoped_families_goldens,
+      "scoped_family_infos" => scoped_family_infos_goldens,
+      "scoped_styles" => scoped_styles_goldens,
+      "metric_family_candidates" => metric_candidate_goldens,
     }
   end
 
@@ -194,6 +212,170 @@ module ConformanceGoldens
       rescue StandardError => e
         [instance, { "error" => e.message }]
       end
+    end
+  end
+  # ---- discovery and scoped policy goldens (fontist#706) ----------------- #
+
+  def font_dirs_goldens
+    ConformanceCorpus.font_dir_cases.to_h do |c|
+      result = Fontist::RubyTier.font_dirs(c[:env])
+      [c[:name], ConformanceCorpus.font_dirs_view(result)]
+    end
+  end
+
+  def generic_family_goldens
+    ConformanceCorpus.generic_family_cases.to_h do |c|
+      result = Fontist::RubyTier.generic_family(
+        c[:generic], c[:os],
+        service: Array(c[:service]), sans_service: Array(c[:sans_service]),
+        own: Array(c[:own]), faces: Array(c[:faces])
+      )
+      [c[:name], result]
+    end
+  end
+
+  def scoped_canonical_goldens
+    ConformanceCorpus.scoped_canonical_cases.to_h do |c|
+      result = Fontist::RubyTier.scoped_canonical_family(
+        c[:family], own: Array(c[:own]), faces: c[:faces]
+      )
+      [c[:name], result]
+    end
+  end
+
+  def scoped_has_family_goldens
+    ConformanceCorpus.scoped_has_family_cases.to_h do |c|
+      result = Fontist::RubyTier.scoped_has_family(
+        c[:family], own: Array(c[:own]), faces: c[:faces]
+      )
+      [c[:name], result]
+    end
+  end
+
+  def scoped_has_style_goldens
+    ConformanceCorpus.scoped_has_style_cases.to_h do |c|
+      result = Fontist::RubyTier.scoped_has_style(
+        c[:family], c[:style], own: Array(c[:own]), faces: c[:faces]
+      )
+      [c[:name], result]
+    end
+  end
+
+  def scoped_face_goldens
+    ConformanceCorpus.scoped_face_cases.to_h do |c|
+      result = Fontist::RubyTier.scoped_face(
+        c[:family], c[:style], own: Array(c[:own]), faces: c[:faces]
+      )
+      [c[:name], ConformanceCorpus.resolution_view(result)]
+    end
+  end
+
+  def scoped_exact_face_goldens
+    ConformanceCorpus.scoped_exact_face_cases.to_h do |c|
+      result = Fontist::RubyTier.scoped_exact_face(
+        c[:family], c[:style], own: Array(c[:own]), faces: c[:faces]
+      )
+      [c[:name], ConformanceCorpus.located_view(result)]
+    end
+  end
+
+  def scoped_traits_goldens
+    ConformanceCorpus.scoped_traits_cases.to_h do |c|
+      result = Fontist::RubyTier.scoped_traits_of(
+        c[:family], c[:style], own: Array(c[:own]), faces: c[:faces]
+      )
+      [c[:name], result]
+    end
+  end
+
+  def scoped_linked_goldens
+    ConformanceCorpus.scoped_linked_cases.to_h do |c|
+      result = Fontist::RubyTier.scoped_linked_style(
+        c[:family], c[:current], bold: c[:bold], italic: c[:italic],
+        own: Array(c[:own]), faces: c[:faces]
+      )
+      [c[:name], result]
+    end
+  end
+
+  def scoped_axes_goldens
+    ConformanceCorpus.scoped_axes_cases.to_h do |c|
+      result = Fontist::RubyTier.scoped_axes(
+        c[:family], c[:style], own: Array(c[:own]), faces: c[:faces]
+      )
+      [c[:name], result.map { |axis| ConformanceCorpus.axis_view(axis) }]
+    end
+  end
+
+  def scoped_substitute_goldens
+    ConformanceCorpus.scoped_substitute_cases.to_h do |c|
+      result = Fontist::RubyTier.scoped_substitute_family(
+        c[:family], own: Array(c[:own]), faces: c[:faces]
+      )
+      [c[:name], ConformanceCorpus.substitute_view(result)]
+    end
+  end
+
+  def scoped_replacement_goldens
+    ConformanceCorpus.scoped_replacement_cases.to_h do |c|
+      result = Fontist::RubyTier.scoped_replacement_face(
+        c[:family], c[:style], c[:characters], own: Array(c[:own]),
+        faces: c[:faces], coverage: c[:coverage]
+      )
+      [c[:name], ConformanceCorpus.located_view(result)]
+    end
+  end
+
+  def scoped_fallback_goldens
+    ConformanceCorpus.scoped_fallback_cases.to_h do |c|
+      result = Fontist::RubyTier.scoped_fallback(
+        c[:c], exclude: c[:exclude], language: c[:language],
+        prefer_sans: c[:prefer_sans], own: Array(c[:own]), faces: c[:faces],
+        coverage: c[:coverage]
+      )
+      [c[:name], ConformanceCorpus.located_view(result)]
+    end
+  end
+
+  def scoped_postscript_goldens
+    ConformanceCorpus.scoped_postscript_cases.to_h do |c|
+      result = Fontist::RubyTier.scoped_postscript_face(
+        c[:name_arg], own: Array(c[:own]), faces: c[:faces]
+      )
+      [c[:name], result]
+    end
+  end
+
+  def scoped_families_goldens
+    ConformanceCorpus.scoped_families_cases.to_h do |c|
+      result = Fontist::RubyTier.scoped_families(
+        own: Array(c[:own]), faces: c[:faces]
+      )
+      [c[:name], result]
+    end
+  end
+
+  def scoped_family_infos_goldens
+    ConformanceCorpus.scoped_family_infos_cases.to_h do |c|
+      result = Fontist::RubyTier.scoped_family_infos(
+        own: Array(c[:own]), faces: c[:faces]
+      )
+      [c[:name], result.map { |info| ConformanceCorpus.family_info_view(info) }]
+    end
+  end
+
+  def scoped_styles_goldens
+    ConformanceCorpus.scoped_styles_cases.to_h do |c|
+      result = Fontist::RubyTier.scoped_styles(
+        c[:family], own: Array(c[:own]), faces: c[:faces]
+      )
+      [c[:name], result]
+    end
+  end
+
+  def metric_candidate_goldens
+    ConformanceCorpus.metric_candidate_cases.to_h do |family|
+      [family, Fontist::RubyTier.metric_family_candidates(family)]
     end
   end
 end

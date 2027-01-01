@@ -128,7 +128,7 @@ module Fontist
     # that expects FontFile objects.
     class FontFileMetadata
       attr_reader :full_name, :family, :subfamily, :preferred_family_name,
-                  :preferred_subfamily_name
+                  :preferred_subfamily_name, :postscript_name
 
       def initialize(metadata)
         @full_name = metadata[:full_name]
@@ -136,6 +136,7 @@ module Fontist
         @subfamily = metadata[:subfamily_name]
         @preferred_family_name = metadata[:preferred_family]
         @preferred_subfamily_name = metadata[:preferred_subfamily]
+        @postscript_name = metadata[:postscript_name]
       end
     end
 

@@ -26,7 +26,34 @@ module Fontist
         plan_install: 11,
         format_spec: 12,
         parse_instance_coordinates: 13,
+        font_dirs: 14,
+        generic_family: 15,
+        scoped_canonical_family: 16,
+        scoped_has_style: 17,
+        scoped_face: 18,
+        scoped_exact_face: 19,
+        scoped_traits_of: 20,
+        scoped_linked_style: 21,
+        scoped_axes: 22,
+        scoped_substitute_family: 23,
+        scoped_replacement_face: 24,
+        scoped_fallback: 25,
+        scoped_postscript_face: 26,
+        scoped_families: 27,
+        scoped_family_infos: 28,
+        scoped_styles: 29,
+        metric_family_candidates: 30,
+        scoped_has_family: 31,
       },
+    )
+
+    # The optional face-trait fields of a located row (index format v5;
+    # fontist/fontist#706). Only present in the wire shape when set, so the
+    # older operations' payloads are unchanged.
+    OPTIONAL_LOCATED_FIELDS = RactorSupport.deep_freeze(
+      %i[wws_family_name wws_subfamily_name family_aliases style_aliases
+         postscript_name kind font_class group native_name weight italic
+         axis_facts],
     )
 
     # The FormatSpec model attributes (the derived predicates are view-only).
@@ -39,7 +66,7 @@ module Fontist
     class << self
       # A Ruby-facing located row (symbol keys) from an indexed font object.
       def located_row(entry)
-        {
+        row = {
           path: entry.path.to_s,
           full_name: entry.full_name.to_s,
           family_name: entry.family_name.to_s,
@@ -51,11 +78,34 @@ module Fontist
           variable_axes: Array(entry.variable_axes).map(&:to_s),
           format: entry.format,
         }
+        row[:wws_family_name] = entry.wws_family_name unless entry.wws_family_name.nil?
+        row[:wws_subfamily_name] = entry.wws_subfamily_name unless entry.wws_subfamily_name.nil?
+        row[:family_aliases] = Array(entry.family_aliases).map(&:to_s) if entry.family_aliases&.any?
+        row[:style_aliases] = Array(entry.style_aliases).map(&:to_s) if entry.style_aliases&.any?
+        row[:postscript_name] = entry.postscript_name unless entry.postscript_name.nil?
+        row[:kind] = entry.kind unless entry.kind.nil?
+        row[:font_class] = entry.font_class unless entry.font_class.nil?
+        row[:group] = entry.group unless entry.group.nil?
+        row[:native_name] = entry.native_name unless entry.native_name.nil?
+        row[:weight] = entry.weight unless entry.weight.nil?
+        row[:italic] = entry.italic unless entry.italic.nil?
+        if entry.axis_facts&.any?
+          row[:axis_facts] = entry.axis_facts.map do |axis|
+            {
+              tag: axis.tag.to_s,
+              name: axis.name.to_s,
+              min: axis.min.to_f,
+              default: axis.default.to_f,
+              max: axis.max.to_f,
+            }
+          end
+        end
+        row
       end
 
       # The JSON wire shape of a Ruby-facing located row.
       def wire_located(row)
-        {
+        wire = {
           "path" => row[:path].to_s,
           "full_name" => row[:full_name].to_s,
           "family_name" => row[:family_name].to_s,
@@ -67,11 +117,26 @@ module Fontist
           "variable_axes" => Array(row[:variable_axes]).map(&:to_s),
           "format" => row[:format],
         }
+        OPTIONAL_LOCATED_FIELDS.each do |field|
+          value = row[field]
+          next if value.nil?
+          next if value.respond_to?(:empty?) && value.empty?
+
+          wire[field.to_s] = case field
+                             when :family_aliases, :style_aliases
+                               Array(value).map(&:to_s)
+                             when :axis_facts
+                               Array(value).map { |axis| wire_axis(axis) }
+                             else
+                               value
+                             end
+        end
+        wire
       end
 
       # A Ruby-facing located row from the wire shape.
       def unwire_located(hash)
-        {
+        row = {
           path: hash.fetch("path"),
           full_name: hash.fetch("full_name", ""),
           family_name: hash.fetch("family_name", ""),
@@ -83,6 +148,104 @@ module Fontist
           variable_axes: Array(hash["variable_axes"]),
           format: hash["format"],
         }
+        OPTIONAL_LOCATED_FIELDS.each do |field|
+          key = field.to_s
+          next unless hash.key?(key)
+
+          value = hash[key]
+          row[field] = case field
+                       when :family_aliases, :style_aliases
+                         Array(value).map(&:to_s)
+                       when :axis_facts
+                         Array(value).map { |axis| unwire_axis(axis) }
+                       else
+                         value
+                       end
+        end
+        row
+      end
+
+      def wire_axis(axis)
+        {
+          "tag" => (axis[:tag] || axis["tag"]).to_s,
+          "name" => (axis[:name] || axis["name"] || axis[:tag] || axis["tag"]).to_s,
+          "min" => (axis[:min] || axis["min"] || 0).to_f,
+          "default" => (axis[:default] || axis["default"] || 0).to_f,
+          "max" => (axis[:max] || axis["max"] || 0).to_f,
+        }
+      end
+
+      def unwire_axis(axis)
+        {
+          tag: axis.fetch("tag", "").to_s,
+          name: axis.fetch("name", "").to_s,
+          min: axis.fetch("min", 0).to_f,
+          default: axis.fetch("default", 0).to_f,
+          max: axis.fetch("max", 0).to_f,
+        }
+      end
+
+      def face_axis(axis)
+        Fontist::FaceAxis.new(
+          tag: axis.fetch("tag", "").to_s,
+          name: axis.fetch("name", "").to_s,
+          min: axis.fetch("min", 0).to_f,
+          default: axis.fetch("default", 0).to_f,
+          max: axis.fetch("max", 0).to_f,
+        )
+      end
+
+      def face_resolution(hash)
+        Fontist::FaceResolution.new(
+          face: unwire_located(hash.fetch("face")),
+          requested_family: hash.fetch("requested_family"),
+          requested_style: hash.fetch("requested_style"),
+          original_missing: hash.fetch("original_missing"),
+          substituted: hash.fetch("substituted"),
+          fallback: hash.fetch("fallback"),
+          exact_family: hash.fetch("exact_family"),
+          exact_style: hash.fetch("exact_style"),
+        )
+      end
+
+      def family_info(hash)
+        Fontist::FamilyInfo.new(
+          family: hash.fetch("family"),
+          group: hash.fetch("group"),
+          native: hash["native"],
+        )
+      end
+
+      # The JSON wire shape of an env Hash for the discovery op.
+      def env_payload(env)
+        opts = (env || {}).to_h.transform_keys(&:to_sym)
+        {
+          "os" => opts[:os]&.to_s,
+          "root" => opts[:root]&.to_s,
+          "home" => opts[:home]&.to_s,
+          "xdg_data_home" => opts[:xdg_data_home]&.to_s,
+          "xdg_data_dirs" => opts[:xdg_data_dirs]&.to_s,
+          "xdg_config_home" => opts[:xdg_config_home]&.to_s,
+          "fontconfig_file" => opts[:fontconfig_file]&.to_s,
+          "fontconfig_path" => opts[:fontconfig_path]&.to_s,
+          "flatpak" => opts[:flatpak] == true,
+          "windir" => opts[:windir]&.to_s,
+          "local_app_data" => opts[:local_app_data]&.to_s,
+        }
+      end
+
+      # The `own` / `faces` half of a scoped request.
+      def scoped_payload(own, faces)
+        {
+          "own" => Array(own).map { |row| wire_located(row) },
+          "faces" => Array(faces).map { |row| wire_located(row) },
+        }
+      end
+
+      def coverage_payload(coverage)
+        Array(coverage).map do |path, index, ranges|
+          [path.to_s, index, Array(ranges).map { |a, b| [a.to_i, b.to_i] }]
+        end
       end
 
       # The FormatSpec model as the kernel's SpecFields JSON.
@@ -268,6 +431,154 @@ module Fontist
       kernel_call(:parse_instance_coordinates, instance.to_s).to_h
     rescue CallError => e
       raise Fontist::Errors::InstanceError, e.message
+    end
+
+    # The platform font folders and office folders for `env`
+    # (`{"font_dirs" => [...], "office_dirs" => [...]}`).
+    def font_dirs(env)
+      kernel_call(:font_dirs, KernelSurface.env_payload(env))
+    end
+
+    def generic_family(generic, os = nil, service: [], sans_service: [],
+                       own: [], faces: [])
+      kernel_call(
+        :generic_family,
+        KernelSurface.scoped_payload(own, faces).merge(
+          "generic" => generic.to_s,
+          "os" => os&.to_s,
+          "service" => Array(service).map(&:to_s),
+          "sans_service" => Array(sans_service).map(&:to_s),
+        ),
+      )
+    end
+
+    def scoped_canonical_family(family, own: [], faces: [])
+      kernel_call(:scoped_canonical_family,
+                  KernelSurface.scoped_payload(own, faces).merge(
+                    "family" => family.to_s,
+                  ))
+    end
+
+    def scoped_has_family(family, own: [], faces: [])
+      kernel_call(:scoped_has_family,
+                  KernelSurface.scoped_payload(own, faces).merge(
+                    "family" => family.to_s,
+                  ))
+    end
+
+    def scoped_has_style(family, style, own: [], faces: [])
+      kernel_call(:scoped_has_style,
+                  KernelSurface.scoped_payload(own, faces).merge(
+                    "family" => family.to_s, "style" => style.to_s,
+                  ))
+    end
+
+    def scoped_face(family, style, own: [], faces: [])
+      result = kernel_call(:scoped_face,
+                           KernelSurface.scoped_payload(own, faces).merge(
+                             "family" => family.to_s, "style" => style.to_s,
+                           ))
+      KernelSurface.face_resolution(result)
+    end
+
+    def scoped_exact_face(family, style, own: [], faces: [])
+      result = kernel_call(:scoped_exact_face,
+                           KernelSurface.scoped_payload(own, faces).merge(
+                             "family" => family.to_s, "style" => style.to_s,
+                           ))
+      result.nil? ? nil : KernelSurface.unwire_located(result)
+    end
+
+    def scoped_traits_of(family, style, own: [], faces: [])
+      kernel_call(:scoped_traits_of,
+                  KernelSurface.scoped_payload(own, faces).merge(
+                    "family" => family.to_s, "style" => style.to_s,
+                  ))
+    end
+
+    def scoped_linked_style(family, current, bold: nil, italic: nil,
+                            own: [], faces: [])
+      kernel_call(:scoped_linked_style,
+                  KernelSurface.scoped_payload(own, faces).merge(
+                    "family" => family.to_s, "current" => current.to_s,
+                    "bold" => bold, "italic" => italic,
+                  ))
+    end
+
+    def scoped_axes(family, style, own: [], faces: [])
+      kernel_call(:scoped_axes,
+                  KernelSurface.scoped_payload(own, faces).merge(
+                    "family" => family.to_s, "style" => style.to_s,
+                  )).map { |axis| KernelSurface.face_axis(axis) }
+    end
+
+    def scoped_substitute_family(family, own: [], faces: [])
+      result = kernel_call(:scoped_substitute_family,
+                           KernelSurface.scoped_payload(own, faces).merge(
+                             "family" => family.to_s,
+                           ))
+      Fontist::SubstituteFamily.new(
+        family: result.fetch("family"),
+        original: result.fetch("original"),
+        original_missing: result.fetch("original_missing"),
+      )
+    end
+
+    def scoped_replacement_face(family, style, characters, own: [],
+                                faces: [], coverage: [])
+      result = kernel_call(
+        :scoped_replacement_face,
+        KernelSurface.scoped_payload(own, faces).merge(
+          "family" => family.to_s, "style" => style.to_s,
+          "characters" => characters.to_s,
+          "coverage" => KernelSurface.coverage_payload(coverage),
+        ),
+      )
+      KernelSurface.unwire_located(result)
+    end
+
+    def scoped_fallback(char, exclude: nil, language: nil, prefer_sans: nil,
+                        own: [], faces: [], coverage: [])
+      result = kernel_call(
+        :scoped_fallback,
+        KernelSurface.scoped_payload(own, faces).merge(
+          "c" => char.to_s,
+          "exclude" => exclude.nil? ? nil : [exclude[0].to_s, exclude[1]],
+          "language" => language,
+          "prefer_sans" => prefer_sans,
+          "coverage" => KernelSurface.coverage_payload(coverage),
+        ),
+      )
+      result.nil? ? nil : KernelSurface.unwire_located(result)
+    end
+
+    def scoped_postscript_face(name, own: [], faces: [])
+      kernel_call(:scoped_postscript_face,
+                  KernelSurface.scoped_payload(own, faces).merge(
+                    "name" => name.to_s,
+                  ))
+    end
+
+    def scoped_families(own: [], faces: [])
+      kernel_call(:scoped_families,
+                  KernelSurface.scoped_payload(own, faces))
+    end
+
+    def scoped_family_infos(own: [], faces: [])
+      kernel_call(:scoped_family_infos,
+                  KernelSurface.scoped_payload(own, faces))
+        .map { |info| KernelSurface.family_info(info) }
+    end
+
+    def scoped_styles(family, own: [], faces: [])
+      kernel_call(:scoped_styles,
+                  KernelSurface.scoped_payload(own, faces).merge(
+                    "family" => family.to_s,
+                  ))
+    end
+
+    def metric_family_candidates(family)
+      kernel_call(:metric_family_candidates, "family" => family.to_s)
     end
 
     private

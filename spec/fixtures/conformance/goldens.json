@@ -4377,5 +4377,805 @@
     "wg=300": {
       "error": "Invalid instance 'wg=300'. Use e.g. wght=300,wdth=90"
     }
+  },
+  "font_dirs": {
+    "unix platform dirs": {
+      "font_dirs": [
+        "/fontist-env-root/usr/share/fonts",
+        "/fontist-env-root/usr/local/share/fonts",
+        "/fontist-env-root/run/host/fonts",
+        "/fontist-env-root/run/host/local-fonts",
+        "/fontist-env-root/run/host/user-fonts",
+        "/home/u/.local/share/fonts",
+        "/home/u/.fonts"
+      ],
+      "office_dirs": []
+    },
+    "unix xdg data home and dirs": {
+      "font_dirs": [
+        "/fontist-env-root/usr/share/fonts",
+        "/fontist-env-root/usr/local/share/fonts",
+        "/fontist-env-root/run/host/fonts",
+        "/fontist-env-root/run/host/local-fonts",
+        "/fontist-env-root/run/host/user-fonts",
+        "/home/u/.local/share/fonts",
+        "/home/u/.fonts",
+        "/data/u/fonts",
+        "/fontist-env-root/opt/share/fonts"
+      ],
+      "office_dirs": []
+    },
+    "macos platform dirs": {
+      "font_dirs": [
+        "/fontist-env-root/System/Library/Fonts",
+        "/fontist-env-root/Library/Fonts",
+        "/fontist-env-root/Network/Library/Fonts",
+        "/home/u/Library/Fonts",
+        "/fontist-env-root/System/Library/Assets"
+      ],
+      "office_dirs": [
+        "/home/u/Library/Group Containers/UBF8T346G9.Office/FontCache/4/CloudFonts",
+        "/fontist-env-root/Applications/Microsoft Word.app/Contents/Resources/DFonts",
+        "/fontist-env-root/Applications/Microsoft Excel.app/Contents/Resources/DFonts",
+        "/fontist-env-root/Applications/Microsoft PowerPoint.app/Contents/Resources/DFonts",
+        "/fontist-env-root/Applications/Microsoft Outlook.app/Contents/Resources/DFonts"
+      ]
+    },
+    "windows platform dirs": {
+      "font_dirs": [
+        "C:/Windows/Fonts",
+        "C:/Users/u/AppData/Local/Microsoft/Windows/Fonts"
+      ],
+      "office_dirs": [
+        "C:/Users/u/AppData/Local/Microsoft/FontCache/4/CloudFonts"
+      ]
+    },
+    "haiku platform dirs": {
+      "font_dirs": [
+        "/fontist-env-root/boot/system/data/fonts",
+        "/fontist-env-root/boot/system/non-packaged/data/fonts",
+        "/home/u/config/data/fonts",
+        "/home/u/config/non-packaged/data/fonts"
+      ],
+      "office_dirs": []
+    },
+    "no platform dirs": {
+      "font_dirs": [],
+      "office_dirs": []
+    }
+  },
+  "generic_family": {
+    "service name first": "Configured Sans",
+    "unix sans list": "DejaVu Sans",
+    "macos sans list": "Helvetica",
+    "windows system ui": "Segoe UI",
+    "system ui sans service": "Configured Sans",
+    "missing generic family": null,
+    "generic matches alias": "Carlito"
+  },
+  "scoped_canonical_family": {
+    "exact family case-insensitive": "Arial",
+    "wws family": "Kepler Std Display",
+    "alias family": "Carlito",
+    "legacy family name": "Legacy Sans",
+    "alternate suffix is not canonical": null,
+    "missing family": null,
+    "document-local precedence": "Shared"
+  },
+  "scoped_has_family": {
+    "installed family": true,
+    "missing family": false,
+    "format suffix alternate": true,
+    "indesign prefix alternate": true,
+    "wws family": true,
+    "alias family": true
+  },
+  "scoped_has_style": {
+    "installed style": true,
+    "bold italic style": true,
+    "missing style": false,
+    "missing family": false,
+    "style alias": true,
+    "wws style": true,
+    "wws missing style": false,
+    "variable axis style": true,
+    "static axis style does not match": false,
+    "optical size style": true
+  },
+  "scoped_face": {
+    "exact style": {
+      "face": {
+        "path": "/fonts/Arial-Regular.ttf",
+        "full_name": "Arial Regular",
+        "family_name": "Arial",
+        "type": "Regular",
+        "preferred_family_name": null,
+        "preferred_subfamily_name": null,
+        "collection_index": null,
+        "variable_font": false,
+        "variable_axes": [],
+        "format": "ttf",
+        "postscript_name": "ArialMT",
+        "weight": 400,
+        "italic": false
+      },
+      "requested_family": "Arial",
+      "requested_style": "Regular",
+      "original_missing": false,
+      "substituted": false,
+      "fallback": false,
+      "exact_family": true,
+      "exact_style": true
+    },
+    "nearest weight semibold to bold": {
+      "face": {
+        "path": "/fonts/Arial-Bold.ttf",
+        "full_name": "Arial Bold",
+        "family_name": "Arial",
+        "type": "Bold",
+        "preferred_family_name": null,
+        "preferred_subfamily_name": null,
+        "collection_index": null,
+        "variable_font": false,
+        "variable_axes": [],
+        "format": "ttf",
+        "weight": 700,
+        "italic": false
+      },
+      "requested_family": "Arial",
+      "requested_style": "SemiBold",
+      "original_missing": false,
+      "substituted": false,
+      "fallback": false,
+      "exact_family": true,
+      "exact_style": false
+    },
+    "nearest weight medium to regular": {
+      "face": {
+        "path": "/fonts/Arial-Regular.ttf",
+        "full_name": "Arial Regular",
+        "family_name": "Arial",
+        "type": "Regular",
+        "preferred_family_name": null,
+        "preferred_subfamily_name": null,
+        "collection_index": null,
+        "variable_font": false,
+        "variable_axes": [],
+        "format": "ttf",
+        "postscript_name": "ArialMT",
+        "weight": 400,
+        "italic": false
+      },
+      "requested_family": "Arial",
+      "requested_style": "Medium",
+      "original_missing": false,
+      "substituted": false,
+      "fallback": false,
+      "exact_family": true,
+      "exact_style": false
+    },
+    "bold italic style": {
+      "face": {
+        "path": "/fonts/Arial-BoldItalic.ttf",
+        "full_name": "Arial Bold Italic",
+        "family_name": "Arial",
+        "type": "Bold Italic",
+        "preferred_family_name": null,
+        "preferred_subfamily_name": null,
+        "collection_index": null,
+        "variable_font": false,
+        "variable_axes": [],
+        "format": "ttf",
+        "weight": 700,
+        "italic": true
+      },
+      "requested_family": "Arial",
+      "requested_style": "Bold Italic",
+      "original_missing": false,
+      "substituted": false,
+      "fallback": false,
+      "exact_family": true,
+      "exact_style": true
+    },
+    "substitute family": {
+      "face": {
+        "path": "/fonts/Carlito-Regular.ttf",
+        "full_name": "Carlito Regular",
+        "family_name": "Carlito",
+        "type": "Regular",
+        "preferred_family_name": null,
+        "preferred_subfamily_name": null,
+        "collection_index": null,
+        "variable_font": false,
+        "variable_axes": [],
+        "format": "ttf",
+        "weight": 400,
+        "italic": false
+      },
+      "requested_family": "Calibri",
+      "requested_style": "Regular",
+      "original_missing": true,
+      "substituted": true,
+      "fallback": false,
+      "exact_family": false,
+      "exact_style": false
+    },
+    "missing family falls to first catalog face": {
+      "face": {
+        "path": "/fonts/Arial-Regular.ttf",
+        "full_name": "Arial Regular",
+        "family_name": "Arial",
+        "type": "Regular",
+        "preferred_family_name": null,
+        "preferred_subfamily_name": null,
+        "collection_index": null,
+        "variable_font": false,
+        "variable_axes": [],
+        "format": "ttf",
+        "postscript_name": "ArialMT",
+        "weight": 400,
+        "italic": false
+      },
+      "requested_family": "Missing",
+      "requested_style": "Regular",
+      "original_missing": true,
+      "substituted": false,
+      "fallback": true,
+      "exact_family": false,
+      "exact_style": false
+    },
+    "empty catalog falls to last resort": {
+      "face": {
+        "path": "",
+        "full_name": "Source Sans 3 Regular",
+        "family_name": "Source Sans 3",
+        "type": "Regular",
+        "preferred_family_name": "Source Sans 3",
+        "preferred_subfamily_name": "Regular",
+        "collection_index": null,
+        "variable_font": false,
+        "variable_axes": [],
+        "format": null
+      },
+      "requested_family": "Missing",
+      "requested_style": "Regular",
+      "original_missing": true,
+      "substituted": false,
+      "fallback": true,
+      "exact_family": false,
+      "exact_style": true
+    },
+    "alternate name resolves": {
+      "face": {
+        "path": "/fonts/Arial-Bold.ttf",
+        "full_name": "Arial Bold",
+        "family_name": "Arial",
+        "type": "Bold",
+        "preferred_family_name": null,
+        "preferred_subfamily_name": null,
+        "collection_index": null,
+        "variable_font": false,
+        "variable_axes": [],
+        "format": "ttf",
+        "weight": 700,
+        "italic": false
+      },
+      "requested_family": "$ID/Arial",
+      "requested_style": "Bold",
+      "original_missing": false,
+      "substituted": false,
+      "fallback": false,
+      "exact_family": true,
+      "exact_style": true
+    },
+    "document-local face takes precedence": {
+      "face": {
+        "path": "/doc/Arial-Regular.ttf",
+        "full_name": "Arial Regular",
+        "family_name": "Arial",
+        "type": "Regular",
+        "preferred_family_name": null,
+        "preferred_subfamily_name": null,
+        "collection_index": null,
+        "variable_font": false,
+        "variable_axes": [],
+        "format": "ttf",
+        "weight": 400,
+        "italic": false
+      },
+      "requested_family": "Arial",
+      "requested_style": "Regular",
+      "original_missing": false,
+      "substituted": false,
+      "fallback": false,
+      "exact_family": true,
+      "exact_style": true
+    },
+    "document-local styles join shared family": {
+      "face": {
+        "path": "/fonts/Arial-Bold.ttf",
+        "full_name": "Arial Bold",
+        "family_name": "Arial",
+        "type": "Bold",
+        "preferred_family_name": null,
+        "preferred_subfamily_name": null,
+        "collection_index": null,
+        "variable_font": false,
+        "variable_axes": [],
+        "format": "ttf",
+        "weight": 700,
+        "italic": false
+      },
+      "requested_family": "Arial",
+      "requested_style": "Bold",
+      "original_missing": false,
+      "substituted": false,
+      "fallback": false,
+      "exact_family": true,
+      "exact_style": true
+    },
+    "wws family resolves": {
+      "face": {
+        "path": "/fonts/Kepler-BoldDisplay.otf",
+        "full_name": "Kepler Std Bold Display",
+        "family_name": "Kepler Std",
+        "type": "Bold Display",
+        "preferred_family_name": "Kepler Std",
+        "preferred_subfamily_name": "Bold Display",
+        "collection_index": null,
+        "variable_font": false,
+        "variable_axes": [],
+        "format": "otf",
+        "wws_family_name": "Kepler Std Display",
+        "wws_subfamily_name": "Bold",
+        "weight": 700,
+        "italic": false
+      },
+      "requested_family": "Kepler Std Display",
+      "requested_style": "Bold",
+      "original_missing": false,
+      "substituted": false,
+      "fallback": false,
+      "exact_family": true,
+      "exact_style": true
+    },
+    "variable axis style resolves": {
+      "face": {
+        "path": "/fonts/VarFamily[wght].ttf",
+        "full_name": "Var Family Regular",
+        "family_name": "Var Family",
+        "type": "Regular",
+        "preferred_family_name": null,
+        "preferred_subfamily_name": null,
+        "collection_index": null,
+        "variable_font": true,
+        "variable_axes": [
+          "wght"
+        ],
+        "format": "ttf",
+        "weight": 400,
+        "italic": false,
+        "axis_facts": [
+          {
+            "tag": "wght",
+            "name": "Weight",
+            "min": 100.0,
+            "default": 400.0,
+            "max": 900.0
+          }
+        ]
+      },
+      "requested_family": "Var Family",
+      "requested_style": "Regular {wght:650}",
+      "original_missing": false,
+      "substituted": false,
+      "fallback": false,
+      "exact_family": true,
+      "exact_style": true
+    },
+    "optical size style resolves": {
+      "face": {
+        "path": "/fonts/Kepler-LightDisplay.otf",
+        "full_name": "Kepler Std Light Display",
+        "family_name": "Kepler Std",
+        "type": "Light Display",
+        "preferred_family_name": "Kepler Std",
+        "preferred_subfamily_name": "Light Display",
+        "collection_index": null,
+        "variable_font": true,
+        "variable_axes": [
+          "opsz"
+        ],
+        "format": "otf",
+        "wws_family_name": "Kepler Std Display",
+        "wws_subfamily_name": "Light",
+        "weight": 300,
+        "italic": false,
+        "axis_facts": [
+          {
+            "tag": "opsz",
+            "name": "Optical Size",
+            "min": 6.0,
+            "default": 12.0,
+            "max": 72.0
+          }
+        ]
+      },
+      "requested_family": "Kepler Std Display",
+      "requested_style": "Optical Size-37.860 Light",
+      "original_missing": false,
+      "substituted": false,
+      "fallback": false,
+      "exact_family": true,
+      "exact_style": true
+    }
+  },
+  "scoped_exact_face": {
+    "exact style": {
+      "path": "/fonts/Arial-Bold.ttf",
+      "full_name": "Arial Bold",
+      "family_name": "Arial",
+      "type": "Bold",
+      "preferred_family_name": null,
+      "preferred_subfamily_name": null,
+      "collection_index": null,
+      "variable_font": false,
+      "variable_axes": [],
+      "format": "ttf",
+      "weight": 700,
+      "italic": false
+    },
+    "nearest style is not exact": null,
+    "missing family": null,
+    "style alias": {
+      "path": "/fonts/Carlito-Regular.ttf",
+      "full_name": "Carlito Regular",
+      "family_name": "Carlito",
+      "type": "Regular",
+      "preferred_family_name": null,
+      "preferred_subfamily_name": null,
+      "collection_index": null,
+      "variable_font": false,
+      "variable_axes": [],
+      "format": "ttf",
+      "style_aliases": [
+        "Normal"
+      ]
+    },
+    "wws style": {
+      "path": "/fonts/Kepler-BoldDisplay.otf",
+      "full_name": "Kepler Std Bold Display",
+      "family_name": "Kepler Std",
+      "type": "Bold Display",
+      "preferred_family_name": "Kepler Std",
+      "preferred_subfamily_name": "Bold Display",
+      "collection_index": null,
+      "variable_font": false,
+      "variable_axes": [],
+      "format": "otf",
+      "wws_family_name": "Kepler Std Display",
+      "wws_subfamily_name": "Bold",
+      "weight": 700,
+      "italic": false
+    },
+    "variable axis style": {
+      "path": "/fonts/VarFamily[wght].ttf",
+      "full_name": "Var Family Regular",
+      "family_name": "Var Family",
+      "type": "Regular",
+      "preferred_family_name": null,
+      "preferred_subfamily_name": null,
+      "collection_index": null,
+      "variable_font": true,
+      "variable_axes": [
+        "wght"
+      ],
+      "format": "ttf",
+      "weight": 400,
+      "italic": false,
+      "axis_facts": [
+        {
+          "tag": "wght",
+          "name": "Weight",
+          "min": 100.0,
+          "default": 400.0,
+          "max": 900.0
+        }
+      ]
+    },
+    "static axis style": null
+  },
+  "scoped_traits_of": {
+    "bold traits from row": [
+      700.0,
+      false
+    ],
+    "italic traits from row": [
+      400.0,
+      true
+    ],
+    "name-derived weight": [
+      700.0,
+      false
+    ],
+    "name-derived italic": [
+      400.0,
+      true
+    ]
+  },
+  "scoped_linked_style": {
+    "bold from regular": "Bold",
+    "italic from regular": "Italic",
+    "bold from italic": "Bold Italic",
+    "unbold from bold italic": "Italic",
+    "unbold from bold": "Regular",
+    "no toggle keeps style": "Regular",
+    "keeps width words": "Condensed Bold"
+  },
+  "scoped_axes": {
+    "variable face axes": [
+      {
+        "tag": "wght",
+        "name": "Weight",
+        "min": 100.0,
+        "default": 400.0,
+        "max": 900.0
+      }
+    ],
+    "static face has no axes": [],
+    "missing family resolves to catalog face axes": []
+  },
+  "scoped_substitute_family": {
+    "metric candidate installed": {
+      "family": "Carlito",
+      "original": "Calibri",
+      "original_missing": true
+    },
+    "original installed has no missing": {
+      "family": "Source Sans 3",
+      "original": "Carlito",
+      "original_missing": false
+    },
+    "installed family listed in its own candidates": {
+      "family": "Arial",
+      "original": "Arial",
+      "original_missing": false
+    },
+    "no candidate falls to fallback family": {
+      "family": "Source Sans 3",
+      "original": "No Such Font",
+      "original_missing": true
+    },
+    "minion substitute": {
+      "family": "Source Sans 3",
+      "original": "Minion Pro",
+      "original_missing": true
+    }
+  },
+  "scoped_replacement_face": {
+    "more coverage wins": {
+      "path": "/fonts/SourceSerif4-Regular.ttf",
+      "full_name": "Source Serif 4 Regular",
+      "family_name": "Source Serif 4",
+      "type": "Regular",
+      "preferred_family_name": null,
+      "preferred_subfamily_name": null,
+      "collection_index": null,
+      "variable_font": false,
+      "variable_axes": [],
+      "format": "ttf",
+      "weight": 400,
+      "italic": false
+    },
+    "preferred substitute kept on full coverage": {
+      "path": "/fonts/SourceSans3-Regular.ttf",
+      "full_name": "Source Sans 3 Regular",
+      "family_name": "Source Sans 3",
+      "type": "Regular",
+      "preferred_family_name": null,
+      "preferred_subfamily_name": null,
+      "collection_index": null,
+      "variable_font": false,
+      "variable_axes": [],
+      "format": "ttf",
+      "weight": 400,
+      "italic": false
+    },
+    "arabic candidate": {
+      "path": "/fonts/SourceSans3-Regular.ttf",
+      "full_name": "Source Sans 3 Regular",
+      "family_name": "Source Sans 3",
+      "type": "Regular",
+      "preferred_family_name": null,
+      "preferred_subfamily_name": null,
+      "collection_index": null,
+      "variable_font": false,
+      "variable_axes": [],
+      "format": "ttf",
+      "weight": 400,
+      "italic": false
+    },
+    "cjk candidate": {
+      "path": "/fonts/SongtiSC-Regular.ttf",
+      "full_name": "Songti SC Regular",
+      "family_name": "Songti SC",
+      "type": "Regular",
+      "preferred_family_name": null,
+      "preferred_subfamily_name": null,
+      "collection_index": null,
+      "variable_font": false,
+      "variable_axes": [],
+      "format": "ttf",
+      "weight": 400,
+      "italic": false
+    },
+    "installed family replaced when coverage is poor": {
+      "path": "/fonts/SourceSerif4-Regular.ttf",
+      "full_name": "Source Serif 4 Regular",
+      "family_name": "Source Serif 4",
+      "type": "Regular",
+      "preferred_family_name": null,
+      "preferred_subfamily_name": null,
+      "collection_index": null,
+      "variable_font": false,
+      "variable_axes": [],
+      "format": "ttf",
+      "weight": 400,
+      "italic": false
+    }
+  },
+  "scoped_fallback": {
+    "kana japanese chain": {
+      "path": "/fonts/NotoSerifJP-Regular.ttf",
+      "full_name": "Noto Serif JP Regular",
+      "family_name": "Noto Serif JP",
+      "type": "Regular",
+      "preferred_family_name": null,
+      "preferred_subfamily_name": null,
+      "collection_index": null,
+      "variable_font": false,
+      "variable_axes": [],
+      "format": "ttf",
+      "weight": 400,
+      "italic": false
+    },
+    "ideograph japanese language": {
+      "path": "/fonts/NotoSerifJP-Regular.ttf",
+      "full_name": "Noto Serif JP Regular",
+      "family_name": "Noto Serif JP",
+      "type": "Regular",
+      "preferred_family_name": null,
+      "preferred_subfamily_name": null,
+      "collection_index": null,
+      "variable_font": false,
+      "variable_axes": [],
+      "format": "ttf",
+      "weight": 400,
+      "italic": false
+    },
+    "ideograph simplified chinese language": {
+      "path": "/fonts/SongtiSC-Regular.ttf",
+      "full_name": "Songti SC Regular",
+      "family_name": "Songti SC",
+      "type": "Regular",
+      "preferred_family_name": null,
+      "preferred_subfamily_name": null,
+      "collection_index": null,
+      "variable_font": false,
+      "variable_axes": [],
+      "format": "ttf",
+      "weight": 400,
+      "italic": false
+    },
+    "hangul serif chain": {
+      "path": "/fonts/Batang-Regular.ttf",
+      "full_name": "Batang Regular",
+      "family_name": "Batang",
+      "type": "Regular",
+      "preferred_family_name": null,
+      "preferred_subfamily_name": null,
+      "collection_index": null,
+      "variable_font": false,
+      "variable_axes": [],
+      "format": "ttf",
+      "weight": 400,
+      "italic": false
+    },
+    "hangul sans chain": {
+      "path": "/fonts/NotoSansKR-Regular.ttf",
+      "full_name": "Noto Sans KR Regular",
+      "family_name": "Noto Sans KR",
+      "type": "Regular",
+      "preferred_family_name": null,
+      "preferred_subfamily_name": null,
+      "collection_index": null,
+      "variable_font": false,
+      "variable_axes": [],
+      "format": "ttf",
+      "weight": 400,
+      "italic": false
+    },
+    "malayalam script chain": {
+      "path": "/fonts/NotoSansMalayalam-Regular.ttf",
+      "full_name": "Noto Sans Malayalam Regular",
+      "family_name": "Noto Sans Malayalam",
+      "type": "Regular",
+      "preferred_family_name": null,
+      "preferred_subfamily_name": null,
+      "collection_index": null,
+      "variable_font": false,
+      "variable_axes": [],
+      "format": "ttf",
+      "weight": 400,
+      "italic": false
+    },
+    "loaded fallback prefers fallback family": {
+      "path": "/fonts/SourceSans3-Regular.ttf",
+      "full_name": "Source Sans 3 Regular",
+      "family_name": "Source Sans 3",
+      "type": "Regular",
+      "preferred_family_name": null,
+      "preferred_subfamily_name": null,
+      "collection_index": null,
+      "variable_font": false,
+      "variable_axes": [],
+      "format": "ttf",
+      "weight": 400,
+      "italic": false
+    },
+    "no covering face": null
+  },
+  "scoped_postscript_face": {
+    "postscript case-insensitive": [
+      "Arial",
+      "Regular"
+    ],
+    "unknown postscript": null
+  },
+  "scoped_families": {
+    "sorted deduplicated families": [
+      "Inter",
+      "Noto Serif JP"
+    ]
+  },
+  "scoped_family_infos": {
+    "group and native names": [
+      {
+        "family": "Inter",
+        "group": "western",
+        "native": null
+      },
+      {
+        "family": "Noto Serif JP",
+        "group": "japanese",
+        "native": "Noto Serif JP"
+      }
+    ]
+  },
+  "scoped_styles": {
+    "styles ordered regular first by weight": [
+      "Regular",
+      "Bold",
+      "Black",
+      "Italic",
+      "Bold Italic"
+    ],
+    "wws family styles": [
+      "Regular",
+      "Bold"
+    ],
+    "missing family styles": []
+  },
+  "metric_family_candidates": {
+    "Calibri": [
+      "Carlito"
+    ],
+    "arial": [
+      "Liberation Sans"
+    ],
+    "Times New Roman": [
+      "Liberation Serif"
+    ],
+    "No Such Font": []
   }
 }
