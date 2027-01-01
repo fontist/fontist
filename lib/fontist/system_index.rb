@@ -133,6 +133,22 @@ module Fontist
     attribute :variable_font, :boolean, default: false
     attribute :variable_axes, :string, collection: true
 
+    # Face traits for scoped resolution and fallback policy
+    # (fontist/fontist#706, index format v5). Optional: an index written
+    # before v5 has none of them and is rebuilt once.
+    attribute :wws_family_name, :string
+    attribute :wws_subfamily_name, :string
+    attribute :family_aliases, :string, collection: true
+    attribute :style_aliases, :string, collection: true
+    attribute :postscript_name, :string
+    attribute :kind, :string
+    attribute :font_class, :string
+    attribute :group, :string
+    attribute :native_name, :string
+    attribute :weight, :integer
+    attribute :italic, :boolean
+    attribute :axis_facts, VariationAxis, collection: true
+
     alias :type :subfamily
 
     key_value do
@@ -148,6 +164,18 @@ module Fontist
       map "format", to: :format
       map "variable_font", to: :variable_font
       map "variable_axes", to: :variable_axes
+      map "wws_family_name", to: :wws_family_name, render_nil: false
+      map "wws_subfamily_name", to: :wws_subfamily_name, render_nil: false
+      map "family_aliases", to: :family_aliases, render_empty: false
+      map "style_aliases", to: :style_aliases, render_empty: false
+      map "postscript_name", to: :postscript_name, render_nil: false
+      map "kind", to: :kind, render_nil: false
+      map "font_class", to: :font_class, render_nil: false
+      map "group", to: :group, render_nil: false
+      map "native_name", to: :native_name, render_nil: false
+      map "weight", to: :weight, render_nil: false
+      map "italic", to: :italic, render_nil: false
+      map "axis_facts", to: :axis_facts, render_empty: false
     end
   end
 
@@ -225,10 +253,13 @@ module Fontist
     # unset; v3 persists both, so static-default resolution can tell
     # variable files from static ones; v4 persists `collection_index`, so a
     # collection face's OS/2 weight can be read without falling back to the
-    # collection's first face (metanorma/metanorma-pdfa#134). Bump when the
+    # collection's first face (metanorma/metanorma-pdfa#134). v5 persists the
+    # face traits scoped resolution and fallback policy consume
+    # (WWS names, aliases, PostScript name, kind, group, native name, style
+    # weight/italic and axis facts; fontist/fontist#706). Bump when the
     # entry shape changes again: persisted indexes carrying an older
     # generation cannot answer the current lookups and force a rebuild.
-    INDEX_FORMAT_VERSION = 4
+    INDEX_FORMAT_VERSION = 5
 
     def metadata_path
       "#{@path}.metadata.yml"
@@ -917,6 +948,9 @@ spinner_index = nil)
           file_mtime: file_mtime,
           format: font_file.format,
           variable_font: font_file.variable,
+          weight: face_name_weight(instance[:style]),
+          italic: face_name_italic(instance[:style]),
+          kind: face_kind(font_file.format, font_file.variable),
         )
       end
     end
@@ -963,7 +997,36 @@ spinner_index = nil)
         file_mtime: file_mtime,
         format: format,
         variable_font: variable_font,
+        postscript_name: font_file.postscript_name,
+        weight: face_name_weight(font_file.preferred_subfamily_name ||
+                                 font_file.subfamily),
+        italic: face_name_italic(font_file.preferred_subfamily_name ||
+                                 font_file.subfamily),
+        kind: face_kind(format, variable_font),
       )
+    end
+
+    # The style weight implied by a style name (the scoped policy's fallback
+    # when a font carries no OS/2 weight fact). nil when the name carries no
+    # canonical keyword.
+    def face_name_weight(style)
+      Fontist::Weights.canonical_for(style.to_s)
+    end
+
+    def face_name_italic(style)
+      style.to_s.match?(/italic|oblique/i)
+    end
+
+    # The font format as the font menus show it: variable when the file has
+    # fvar, else the outline kind the format names (TrueType for .ttf/.ttc,
+    # OpenType for .otf/.otc).
+    def face_kind(format, variable)
+      return "variable" if variable
+
+      case format.to_s
+      when "ttf", "ttc" then "truetype"
+      when "otf", "otc" then "opentype"
+      end
     end
 
     def filter_valid_fonts(fonts)

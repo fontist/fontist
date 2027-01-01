@@ -289,7 +289,104 @@ module Fontist
         coords
       end
 
+      # ---- discovery, generic families and the scoped policy -----------------
+      # (fontist/fontist#706; mirrors fontist-rs env/fontconfig/generic/
+      # scoped/fallback and is pinned to them by the conformance goldens)
+
+      # Platform font folders and office folders for the described env.
+      def font_dirs(env)
+        {
+          "font_dirs" => Discovery.font_dirs(env),
+          "office_dirs" => Discovery.office_font_dirs(env),
+        }
+      end
+
+      def generic_family(generic, os = nil, service: [], sans_service: [],
+                         own: [], faces: [])
+        view(own, faces).generic_family(generic, os || Discovery.current_os,
+                                        service, sans_service)
+      end
+
+      def scoped_canonical_family(family, own: [], faces: [])
+        view(own, faces).canonical_family(family)
+      end
+
+      def scoped_has_family(family, own: [], faces: [])
+        view(own, faces).has_family?(family)
+      end
+
+      def scoped_has_style(family, style, own: [], faces: [])
+        view(own, faces).has_style?(family, style)
+      end
+
+      def scoped_face(family, style, own: [], faces: [])
+        resolved = view(own, faces).face(family, style)
+        Fontist::FaceResolution.new(**resolved)
+      end
+
+      def scoped_exact_face(family, style, own: [], faces: [])
+        view(own, faces).exact_face(family, style)
+      end
+
+      def scoped_traits_of(family, style, own: [], faces: [])
+        view(own, faces).traits_of(family, style)
+      end
+
+      def scoped_linked_style(family, current, bold: nil, italic: nil,
+                              own: [], faces: [])
+        view(own, faces).linked_style(family, current, bold, italic)
+      end
+
+      def scoped_axes(family, style, own: [], faces: [])
+        view(own, faces).axes(family, style).map do |axis|
+          Fontist::FaceAxis.new(**axis)
+        end
+      end
+
+      def scoped_substitute_family(family, own: [], faces: [])
+        substitute = view(own, faces).substitute_family(family)
+        Fontist::SubstituteFamily.new(**substitute)
+      end
+
+      def scoped_replacement_face(family, style, characters, own: [],
+                                  faces: [], coverage: [])
+        view(own, faces).replacement_face(family, style, characters,
+                                          coverage)
+      end
+
+      def scoped_fallback(char, exclude: nil, language: nil, prefer_sans: nil,
+                          own: [], faces: [], coverage: [])
+        view(own, faces).fallback_for(char.to_s, exclude, language,
+                                      prefer_sans, coverage)
+      end
+
+      def scoped_postscript_face(name, own: [], faces: [])
+        view(own, faces).postscript_face(name)
+      end
+
+      def scoped_families(own: [], faces: [])
+        view(own, faces).families
+      end
+
+      def scoped_family_infos(own: [], faces: [])
+        view(own, faces).family_infos.map do |info|
+          Fontist::FamilyInfo.new(**info)
+        end
+      end
+
+      def scoped_styles(family, own: [], faces: [])
+        view(own, faces).styles(family)
+      end
+
+      def metric_family_candidates(family)
+        Discovery.metric_family_candidates(family)
+      end
+
       private
+
+      def view(own, faces)
+        ScopedPolicy::View.new(own, faces)
+      end
 
       def non_weight_token?(word)
         Weights::NON_WEIGHT_TOKENS.include?(word)

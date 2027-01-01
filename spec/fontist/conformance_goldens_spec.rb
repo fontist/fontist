@@ -203,4 +203,179 @@ RSpec.describe "Product-kernel conformance goldens" do
       end
     end
   end
+
+  it "discovers the same font directories on every available tier" do
+    tiers.each do |tier|
+      ConformanceCorpus.font_dir_cases.each do |kase|
+        result = ConformanceCorpus.font_dirs_view(tier.font_dirs(kase[:env]))
+        expect(result).to eq(goldens.fetch("font_dirs").fetch(kase[:name])),
+          "#{kase[:name]} on #{tier}"
+      end
+    end
+  end
+
+  it "resolves generic families identically on every available tier" do
+    tiers.each do |tier|
+      ConformanceCorpus.generic_family_cases.each do |kase|
+        result = tier.generic_family(
+          kase[:generic], kase[:os],
+          service: Array(kase[:service]),
+          sans_service: Array(kase[:sans_service]),
+          own: Array(kase[:own]), faces: kase[:faces]
+        )
+        expect(result).to eq(goldens.fetch("generic_family").fetch(kase[:name])),
+          "#{kase[:name]} on #{tier}"
+      end
+    end
+  end
+
+  {
+    "scoped_canonical_family" => :scoped_canonical_cases,
+    "scoped_has_family" => :scoped_has_family_cases,
+    "scoped_has_style" => :scoped_has_style_cases,
+    "scoped_exact_face" => :scoped_exact_face_cases,
+    "scoped_traits_of" => :scoped_traits_cases,
+    "scoped_linked_style" => :scoped_linked_cases,
+    "scoped_axes" => :scoped_axes_cases,
+    "scoped_substitute_family" => :scoped_substitute_cases,
+    "scoped_postscript_face" => :scoped_postscript_cases,
+  }.each do |surface, cases_method|
+    it "answers #{surface} identically on every available tier" do
+      tiers.each do |tier|
+        ConformanceCorpus.public_send(cases_method).each do |kase|
+          actual = send("scoped_case_#{surface}", tier, kase)
+          expect(actual).to eq(goldens.fetch(surface).fetch(kase[:name])),
+            "#{kase[:name]} on #{tier}"
+        end
+      end
+    end
+  end
+
+  def scoped_case_scoped_canonical_family(tier, kase)
+    tier.scoped_canonical_family(kase[:family], own: Array(kase[:own]),
+                                                    faces: kase[:faces])
+  end
+
+  def scoped_case_scoped_has_family(tier, kase)
+    tier.scoped_has_family(kase[:family], own: Array(kase[:own]),
+                                            faces: kase[:faces])
+  end
+
+  def scoped_case_scoped_has_style(tier, kase)
+    tier.scoped_has_style(kase[:family], kase[:style],
+                          own: Array(kase[:own]), faces: kase[:faces])
+  end
+
+  def scoped_case_scoped_exact_face(tier, kase)
+    ConformanceCorpus.located_view(
+      tier.scoped_exact_face(kase[:family], kase[:style],
+                             own: Array(kase[:own]), faces: kase[:faces]),
+    )
+  end
+
+  def scoped_case_scoped_traits_of(tier, kase)
+    tier.scoped_traits_of(kase[:family], kase[:style],
+                          own: Array(kase[:own]), faces: kase[:faces])
+  end
+
+  def scoped_case_scoped_linked_style(tier, kase)
+    tier.scoped_linked_style(kase[:family], kase[:current],
+                             bold: kase[:bold], italic: kase[:italic],
+                             own: Array(kase[:own]), faces: kase[:faces])
+  end
+
+  def scoped_case_scoped_axes(tier, kase)
+    tier.scoped_axes(kase[:family], kase[:style],
+                     own: Array(kase[:own]), faces: kase[:faces])
+      .map { |axis| ConformanceCorpus.axis_view(axis) }
+  end
+
+  def scoped_case_scoped_substitute_family(tier, kase)
+    ConformanceCorpus.substitute_view(
+      tier.scoped_substitute_family(kase[:family],
+                                    own: Array(kase[:own]),
+                                    faces: kase[:faces]),
+    )
+  end
+
+  def scoped_case_scoped_postscript_face(tier, kase)
+    tier.scoped_postscript_face(kase[:name_arg], own: Array(kase[:own]),
+                                                  faces: kase[:faces])
+  end
+
+  it "resolves scoped faces identically on every available tier" do
+    tiers.each do |tier|
+      ConformanceCorpus.scoped_face_cases.each do |kase|
+        result = tier.scoped_face(kase[:family], kase[:style],
+                                  own: Array(kase[:own]), faces: kase[:faces])
+        expect(ConformanceCorpus.resolution_view(result))
+          .to eq(goldens.fetch("scoped_face").fetch(kase[:name])),
+                "#{kase[:name]} on #{tier}"
+      end
+    end
+  end
+
+  it "scores replacement faces identically on every available tier" do
+    tiers.each do |tier|
+      ConformanceCorpus.scoped_replacement_cases.each do |kase|
+        result = tier.scoped_replacement_face(
+          kase[:family], kase[:style], kase[:characters],
+          own: Array(kase[:own]), faces: kase[:faces],
+          coverage: kase[:coverage]
+        )
+        expect(ConformanceCorpus.located_view(result))
+          .to eq(goldens.fetch("scoped_replacement_face").fetch(kase[:name])),
+                "#{kase[:name]} on #{tier}"
+      end
+    end
+  end
+
+  it "answers fallback lookups identically on every available tier" do
+    tiers.each do |tier|
+      ConformanceCorpus.scoped_fallback_cases.each do |kase|
+        result = tier.scoped_fallback(
+          kase[:c], exclude: kase[:exclude], language: kase[:language],
+          prefer_sans: kase[:prefer_sans], own: Array(kase[:own]),
+          faces: kase[:faces], coverage: kase[:coverage]
+        )
+        expect(ConformanceCorpus.located_view(result))
+          .to eq(goldens.fetch("scoped_fallback").fetch(kase[:name])),
+                "#{kase[:name]} on #{tier}"
+      end
+    end
+  end
+
+  it "lists families, styles and family infos identically on every available tier" do
+    tiers.each do |tier|
+      ConformanceCorpus.scoped_families_cases.each do |kase|
+        expect(tier.scoped_families(own: Array(kase[:own]), faces: kase[:faces]))
+          .to eq(goldens.fetch("scoped_families").fetch(kase[:name])),
+                "#{kase[:name]} on #{tier}"
+      end
+      ConformanceCorpus.scoped_family_infos_cases.each do |kase|
+        infos = tier.scoped_family_infos(own: Array(kase[:own]),
+                                         faces: kase[:faces])
+          .map { |info| ConformanceCorpus.family_info_view(info) }
+        expect(infos)
+          .to eq(goldens.fetch("scoped_family_infos").fetch(kase[:name])),
+                "#{kase[:name]} on #{tier}"
+      end
+      ConformanceCorpus.scoped_styles_cases.each do |kase|
+        expect(tier.scoped_styles(kase[:family], own: Array(kase[:own]),
+                                                  faces: kase[:faces]))
+          .to eq(goldens.fetch("scoped_styles").fetch(kase[:name])),
+                "#{kase[:name]} on #{tier}"
+      end
+    end
+  end
+
+  it "lists metric-compatible candidates identically on every available tier" do
+    tiers.each do |tier|
+      ConformanceCorpus.metric_candidate_cases.each do |family|
+        expect(tier.metric_family_candidates(family))
+          .to eq(goldens.fetch("metric_family_candidates").fetch(family)),
+                "#{family} on #{tier}"
+      end
+    end
+  end
 end

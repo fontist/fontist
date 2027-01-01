@@ -15,7 +15,7 @@ module Fontist
     # fontist pin in ext/fontist_kernel/Cargo.toml, which each build embeds.
     # A binary built from another rev counts as unavailable instead of
     # serving old behaviour.
-    KERNEL_REV = "28e4e9ed4d11f4022149d0d89e6e2785c07024ab"
+    KERNEL_REV = "c4e1043bdadc61b8688b727c90debfaa62c826da"
 
     extend Fontist::KernelSurface
 

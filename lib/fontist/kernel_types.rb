@@ -28,4 +28,22 @@ module Fontist
   # the requested weights the formula cannot reach.
   InstallPlan = Struct.new(:styles, :instances, :unreachable,
                            keyword_init: true)
+
+  # The chosen face of a scoped family + style resolution plus what was
+  # substituted, so no substitution is silent (fontist/fontist#706).
+  FaceResolution = Struct.new(:face, :requested_family, :requested_style,
+                              :original_missing, :substituted, :fallback,
+                              :exact_family, :exact_style, keyword_init: true)
+
+  # The family chosen to stand in for a missing original; the catalog is not
+  # changed (`has_family?` stays false for the original).
+  SubstituteFamily = Struct.new(:family, :original, :original_missing,
+                                keyword_init: true)
+
+  # One family in the font-menu listing: its group (`western`, `japanese`,
+  # `chinese-simplified`, `chinese-traditional`, `korean`) and native name.
+  FamilyInfo = Struct.new(:family, :group, :native, keyword_init: true)
+
+  # One variable-font axis fact: tag, name and min/default/max values.
+  FaceAxis = Struct.new(:tag, :name, :min, :default, :max, keyword_init: true)
 end
