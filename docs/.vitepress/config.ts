@@ -206,6 +206,8 @@ export default defineConfig({
             { text: "fontconfig", link: "/cli/fontconfig" },
             { text: "import", link: "/cli/import" },
             { text: "convert", link: "/cli/convert" },
+            { text: "css", link: "/cli/css" },
+            { text: "mcp", link: "/cli/mcp" },
             { text: "index", link: "/cli/index-cmd" },
             { text: "create-formula", link: "/cli/create-formula" },
           ],

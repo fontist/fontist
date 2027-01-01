@@ -71,3 +71,7 @@ end
 ## Related
 
 - [CLI Reference](/cli/) - All CLI commands
+- [fontist mcp](/cli/mcp) - The one-shot `fontist mcp call` command reuses
+  these statuses for tool failures (0 success, 4 license errors, 13 missing
+  formula or license selector, 3 missing font, 2 unsupported font, 1 other
+  errors)

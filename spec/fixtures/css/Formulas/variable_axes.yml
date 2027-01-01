@@ -1,0 +1,34 @@
+---
+name: Variable Axes
+schema_version: 5
+description: Variable Axes test family with weight, width and slant axes
+open_license: OFL-1.1
+spdx_license: OFL-1.1
+resources:
+  otf_variable:
+    source: google
+    family: Variable Axes
+    files:
+    - VariableAxes.otf
+    urls:
+    - VariableAxes.otf
+    format: otf
+    variable_axes:
+    - slnt
+    - wdth
+    - wght
+fonts:
+- name: Variable Axes
+  styles:
+  - family_name: Variable Axes
+    type: Regular
+    full_name: Variable Axes Regular
+    post_script_name: VariableAxes-Regular
+    font: VariableAxes.otf
+    formats:
+    - otf
+    variable_font: true
+    variable_axes:
+    - slnt
+    - wdth
+    - wght

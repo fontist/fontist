@@ -391,8 +391,10 @@ module Fontist
     desc "css FAMILY", "Print a Google Fonts CSS URL, or build local CSS"
     long_desc <<-LONGDESC
       Prints the Google Fonts CSS2 URL for FAMILY (no network, no install).
-      With --local, copies installed font files into --output-dir and writes
-      fonts.css there.
+      With --local, copies or converts installed font files into --output-dir
+      and writes fonts.css there. --unicode-ranges splits each face into
+      Unicode block subsets with unicode-range descriptors; --font-format
+      accepts a comma-separated list of formats.
     LONGDESC
     option :styles, type: :string,
                     desc: "Comma-separated weights, 'i' for italic " \
@@ -406,8 +408,14 @@ module Fontist
     option :url_prefix, type: :string,
                         desc: "URL prefix of font files in --local fonts.css"
     option :font_format, type: :string,
-                         desc: "Font file format for --local (woff2, woff, " \
-                               "ttf, otf)"
+                         desc: "Font format(s) for --local, comma-separated " \
+                               "(woff2, woff, ttf, otf)"
+    option :unicode_ranges, type: :boolean,
+                            desc: "Split each face into Unicode block " \
+                                  "subsets with unicode-range descriptors"
+    option :unicode_range, type: :string, repeatable: true,
+                           desc: "Unicode ranges for one subset block " \
+                                 "(repeatable, e.g. 'U+0000-00FF')"
     def css(family)
       handle_class_options(options)
       return css_local(family) if options[:local]
@@ -417,7 +425,7 @@ module Fontist
       css_error($!, STATUS_NON_SUPPORTED_FONT_ERROR)
     rescue Fontist::Errors::MissingFontError
       css_error($!, STATUS_MISSING_FONT_ERROR)
-    rescue Fontist::Css::Error
+    rescue Fontist::Errors::GeneralError
       css_error($!, STATUS_UNKNOWN_ERROR)
     end
 
@@ -543,6 +551,9 @@ module Fontist
          "Convert, extract, instance or subset a font file"
     subcommand "convert", Fontist::ConvertCLI
 
+    desc "mcp SUBCOMMAND ...ARGS", "MCP agent server and tool client"
+    subcommand "mcp", Fontist::McpCLI
+
     desc "cache SUBCOMMAND ...ARGS", "Manage fontist cache"
     subcommand "cache", Fontist::CacheCLI
 
@@ -572,15 +583,21 @@ module Fontist
       success
     end
 
+    # rubocop:disable-next Metrics/AbcSize, Metrics/MethodLength
     def css_local(family)
       unless options[:output_dir]
         raise Fontist::Css::InvalidOptionError, "--local requires --output-dir."
       end
 
-      path = Fontist::Css.local(family, output_dir: options[:output_dir],
-                                        url_prefix: options[:url_prefix],
-                                        styles: options[:styles],
-                                        font_format: options[:font_format])
+      ranges = options[:unicode_range]
+      if (ranges.nil? || ranges.empty?) && options[:unicode_ranges]
+        ranges = true
+      end
+      path = Fontist::Css.local(
+        family, output_dir: options[:output_dir],
+        url_prefix: options[:url_prefix], styles: options[:styles],
+        font_format: options[:font_format], unicode_ranges: ranges
+      )
       $stdout.puts path
       success
     end

@@ -19,12 +19,15 @@ module Fontist
       # @param source [String] font file
       # @param target_format [String] one of TARGETS
       # @param output [String] where to write the converted font
+      # @param timestamp [Integer, Time, nil] fixed head.modified for WOFF2
+      #   output (default: current time); pass a fixed value for
+      #   byte-identical output across runs
       # @return [String] output path (verified to carry the target's magic)
-      def call(source, target_format, output)
+      def call(source, target_format, output, timestamp: nil)
         target = target_format.to_s.downcase
         FontOperations.guard("Converting to #{target}") do
           check!(source, target)
-          run(source, target, output)
+          run(source, target, output, timestamp)
           verify!(output, target)
           output
         end
@@ -39,9 +42,11 @@ module Fontist
         raise Errors::SourceNotFoundError, source unless File.exist?(source)
       end
 
-      def run(source, target, output)
+      def run(source, target, output, timestamp)
         FileUtils.mkdir_p(File.dirname(output))
-        Fontisan::Reference.convert(source, to: target, output: output)
+        options = { to: target, output: output }
+        options[:timestamp] = timestamp unless timestamp.nil?
+        Fontisan::Reference.convert(source, **options)
       end
 
       def verify!(path, target)

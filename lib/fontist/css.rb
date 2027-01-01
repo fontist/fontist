@@ -6,9 +6,18 @@ module Fontist
   #
   # - {Css.url} / {Css.link}: Google Fonts CSS2 URL for a Google family.
   #   No network access, no font installation.
-  # - {Css.local}: copies fonts already installed by fontist into a directory
-  #   and writes a fonts.css with one @font-face per style.
+  # - {Css.local}: copies or converts fonts already installed by fontist
+  #   into a directory and writes a fonts.css with one @font-face per face
+  #   (or per unicode-range subset). Variable fonts carry weight, stretch
+  #   and style range descriptors from their fvar axes.
   module Css
+    autoload :Descriptors, "#{__dir__}/css/descriptors"
+    autoload :FontMetadata, "#{__dir__}/css/font_metadata"
+    autoload :GoogleFamily, "#{__dir__}/css/google_family"
+    autoload :Local, "#{__dir__}/css/local"
+    autoload :Styles, "#{__dir__}/css/styles"
+    autoload :UnicodeRanges, "#{__dir__}/css/unicode_ranges"
+
     class Error < Errors::GeneralError; end
 
     class UnknownFamilyError < Error
@@ -81,7 +90,14 @@ module Fontist
         %(<link rel="stylesheet" href="#{href}">)
       end
 
-      # Copy installed fonts into output_dir and write fonts.css.
+      # Write local CSS assets into output_dir and write fonts.css.
+      #
+      # @param font_format [String, Array<String>, nil] one or more target
+      #   formats (comma-separated string accepted); installed files are
+      #   copied or converted with Fontisan
+      # @param unicode_ranges [true, String, Array<String>, nil] split each
+      #   face into unicode-range subsets; true uses the standard Unicode
+      #   blocks, strings/ranges list explicit blocks
       # @return [String] path of the written fonts.css
       def local(family, output_dir:, **options)
         Local.new(family, output_dir: output_dir, **options).call
@@ -106,7 +122,3 @@ module Fontist
     end
   end
 end
-
-require_relative "css/styles"
-require_relative "css/google_family"
-require_relative "css/local"
