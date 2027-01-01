@@ -7,6 +7,6 @@ license = "BSD-3-Clause"
 description = "The fontist product kernel (fontist-rs) as a JSON operation dispatcher shared by the Ruby native and FFI tiers"
 
 [dependencies]
-fontist = { git = "https://github.com/fontist/fontist-rs", rev = "92d30e19a6619585a2527fcb6d2b6811d76664db" }
+fontist = { git = "https://github.com/fontist/fontist-rs", rev = "f51ff794cee5326cfdcc3143ec70a25a73f93c3f" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
