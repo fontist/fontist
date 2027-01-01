@@ -415,13 +415,15 @@ module Lutaml
       # 0.12.44; do not bypass transformation_for here.
 
       module ClassMethods
-        # Refresh Lutaml's own shareable mapping snapshot after the XML
-        # mapping DSL runs. Lutaml publishes it at attribute-definition
-        # time, before a class's `xml do` block. Its snapshot is built from
-        # detached Marshal blobs, so it never freezes the live mapping; a
-        # deep_dup copy would (the Sequence keys of
-        # sequence_importable_mappings and options[:sequence] keep the live
-        # mapping reachable), breaking later deferred imports such as
+        # Refresh Lutaml's own shareable mapping snapshot for every loaded
+        # Lutaml model class. Lutaml publishes after the mapping DSL itself
+        # (process_mapping, declare_serialization_mapping and
+        # publish_ractor_metadata! all end in publish_ractor_mappings!), so
+        # fontist's republish is only the boot-time publish_lutaml_mappings!
+        # path. Lutaml's snapshot is built from detached Marshal blobs, so it
+        # never freezes the live mapping; a deep_dup copy would (the Sequence
+        # keys of sequence_importable_mappings and options[:sequence] keep the
+        # live mapping reachable), breaking later deferred imports such as
         # omml's ensure_mappings_imported!.
         def fontist_publish_ractor_mappings!
           return unless defined?(Ractor) && Ractor.respond_to?(:make_shareable)
@@ -444,23 +446,6 @@ module Lutaml
       end
 
       module FormatConversion
-        alias __fontist_original_process_mapping process_mapping
-
-        def process_mapping(format, ...)
-          result = __fontist_original_process_mapping(format, ...)
-          fontist_publish_ractor_mappings!
-          result
-        end
-
-        alias __fontist_original_declare_serialization_mapping declare_serialization_mapping
-
-        def declare_serialization_mapping(format, name, ...)
-          result = __fontist_original_declare_serialization_mapping(format,
-                                                                    name, ...)
-          fontist_publish_ractor_mappings!
-          result
-        end
-
         alias __fontist_original_mappings_for mappings_for
 
         def mappings_for(format, register = nil)
@@ -473,16 +458,6 @@ module Lutaml
           register_id = resolved.respond_to?(:id) ? resolved.id : resolved
           mapping.ensure_mappings_imported!(register_id)
           mapping
-        end
-      end
-
-      module Initialization
-        alias __fontist_original_publish_ractor_metadata! publish_ractor_metadata!
-
-        def publish_ractor_metadata!
-          result = __fontist_original_publish_ractor_metadata!
-          fontist_publish_ractor_mappings!
-          result
         end
       end
 
