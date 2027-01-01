@@ -45,7 +45,7 @@ module Fontist
         # @param api_key [String] Google Fonts API key
         # @param source_path [String] Path to google/fonts repository
         # @return [FontDatabase] configured database instance
-        def self.build_v5(api_key:, source_path:)
+        def self.build_v5(api_key:, source_path:, version: 5)
           ttf_data = DataSources::Ttf.new(api_key: api_key).fetch
           vf_data = DataSources::Vf.new(api_key: api_key).fetch
           woff2_data = DataSources::Woff2.new(api_key: api_key).fetch
@@ -56,7 +56,7 @@ module Fontist
             vf_data: vf_data,
             woff2_data: woff2_data,
             github_data: github_data,
-            version: 5,
+            version: version,
             source_path: source_path,
           )
         end
@@ -176,6 +176,7 @@ module Fontist
           formula = FormulaBuilder.build(
             family,
             version: @version,
+            schema_version: @version,
             github_index: @github_index,
             ttf_files: @ttf_files,
             woff2_files: @woff2_files,

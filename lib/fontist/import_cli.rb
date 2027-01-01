@@ -24,7 +24,7 @@ module Fontist
     option :schema_version,
            type: :numeric,
            default: 4,
-           desc: "Formula schema version (4 or 5). v5 supports multi-format fonts."
+           desc: "Formula schema version (4, 5 or 6); v6 adds style metadata."
 
     def google
       handle_class_options(options)
@@ -86,7 +86,7 @@ module Fontist
     option :schema_version,
            type: :numeric,
            default: 4,
-           desc: "Formula schema version (4 or 5). v5 supports multi-format fonts."
+           desc: "Formula schema version (4, 5 or 6); v6 adds style metadata."
 
     def macos
       handle_class_options(options)
@@ -157,7 +157,7 @@ module Fontist
     option :schema_version,
            type: :numeric,
            default: 4,
-           desc: "Formula schema version (4 or 5). v5 supports multi-format fonts."
+           desc: "Formula schema version (4, 5 or 6); v6 adds style metadata."
 
     def sil
       handle_class_options(options)
@@ -210,7 +210,7 @@ module Fontist
     option :schema_version,
            type: :numeric,
            default: 5,
-           desc: "Formula schema version (default: 5)"
+           desc: "Formula schema version (default: 5; 6 adds style metadata)"
     def lomt
       handle_class_options(options)
 
@@ -258,7 +258,7 @@ module Fontist
     option :schema_version,
            type: :numeric,
            default: 5,
-           desc: "Formula schema version (default: 5)"
+           desc: "Formula schema version (default: 5; 6 adds style metadata)"
     def fontsquirrel
       handle_class_options(options)
 

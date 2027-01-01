@@ -48,6 +48,7 @@ module Fontist
     desc "locations MANIFEST", "Get locations of fonts from MANIFEST (yaml)"
     option :show_timing, type: :boolean, aliases: :t,
                          desc: "Show timing information for manifest resolution"
+    option :json, type: :boolean, desc: "Output as JSON"
     def locations(manifest)
       handle_class_options(options)
 
@@ -57,7 +58,11 @@ module Fontist
 
       resolve_time = Time.now - start_time
 
-      print_yaml(paths.to_hash)
+      if options[:json]
+        Fontist.ui.say(Fontist::JSON.pretty(paths.to_hash))
+      else
+        print_yaml(paths.to_hash)
+      end
 
       if options[:show_timing]
         puts

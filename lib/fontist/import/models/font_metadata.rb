@@ -20,6 +20,14 @@ module Fontist
         attribute :weight, :integer
         attribute :embedding, :string, collection: true
 
+        # Formula v6 metadata (fontist/formulas#364)
+        attribute :unicode, Fontist::UnicodeCoverage
+        attribute :opentype_features, :string, collection: true
+        attribute :color_formats, :string, collection: true
+        attribute :axes, Fontist::VariationAxis, collection: true
+        attribute :named_instances, Fontist::NamedInstance, collection: true
+        attribute :fs_type, :integer
+
         json do
           map "family_name", to: :family_name
           map "subfamily_name", to: :subfamily_name
@@ -36,6 +44,12 @@ module Fontist
           map "is_variable", to: :is_variable
           map "weight", to: :weight
           map "embedding", to: :embedding
+          map "unicode", to: :unicode
+          map "opentype_features", to: :opentype_features
+          map "color_formats", to: :color_formats
+          map "axes", to: :axes
+          map "named_instances", to: :named_instances
+          map "fs_type", to: :fs_type
         end
       end
     end

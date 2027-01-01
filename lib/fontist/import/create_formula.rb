@@ -106,14 +106,14 @@ module Fontist
                          resource_options_with_sha
                        end
 
-        # Add v5 format metadata if schema_version is 5
+        # Add v5 format metadata for schema_version 5 and 6
         base_options = add_v5_metadata(base_options) if v5?
 
         base_options
       end
 
       def v5?
-        @options[:schema_version] == 5
+        [5, 6].include?(@options[:schema_version])
       end
 
       def add_v5_metadata(options)

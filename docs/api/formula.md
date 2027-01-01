@@ -97,6 +97,61 @@ When you retrieve a formula object, you can access various properties:
 | `homepage` | String | URL to font homepage |
 | `description` | String | Description of the font |
 
+## Formula v6 Metadata
+
+Schema version 6 (`fontist/formulas#364`) adds optional per-style font
+metadata on top of v5. A v6 formula remains backward compatible with v5
+selection: `formula.v5?` and `formula.v5_compatible?` are true for schema
+version 5 and 6, and `formula.v6?` reports schema version 6 specifically.
+`formula.effective_schema_version` reports the declared version (4 when a
+legacy formula omits `schema_version`).
+
+Each `FontStyle` parses and preserves:
+
+| Attribute | Description |
+|-----------|-------------|
+| `unicode` | `Fontist::UnicodeCoverage` (`total_codepoints`, `ranges`, optional `blocks` and `scripts`) |
+| `opentype_features` | Sorted GSUB/GPOS feature tags (`kern`, `liga`, ...) |
+| `color_formats` | Color-font capabilities (`colr_v0`, `colr_v1`, `cpal`, `svg`, `cbdt`, `sbix`) |
+| `axes` | `Fontist::VariationAxis` entries (`tag`, `name`, `min`, `default`, `max`) |
+| `named_instances` | `Fontist::NamedInstance` entries (`name`, `postscript_name`, `coordinates`) |
+| `fs_type` | Raw OS/2 `fsType` bitfield |
+| `embedding` | Decoded `fsType` restriction labels |
+
+`style.v6_metadata?` is true when a style carries any of those fields.
+
+### `.metadata`
+
+Returns the public metadata projection (`Fontist::FormulaMetadata`): the
+declared `schema_version`, `v5_compatible`, `has_metadata`, and the
+metadata-bearing styles in `all_fonts` order (collection styles carry the
+collection filename). Only styles with metadata appear, absent fields are
+omitted, and keys keep the schema's snake_case names.
+
+```ruby
+formula = Fontist::Formula.from_file("Formulas/google/example.yml")
+metadata = formula.metadata
+metadata.has_metadata       # => true
+metadata.styles.first.type  # => "Regular"
+metadata.to_hash            # JSON-compatible catalog shape
+metadata.to_json
+```
+
+`Fontist::Formula.metadata_catalog` returns one `{key:, name:, metadata:}`
+entry per formula carrying v6 metadata, sorted by key.
+
+The same metadata is attached to matching styles of the manifest response
+(`Fontist::Manifest.from_file(...).to_response`, `fontist manifest locations
+--json`) and to `Fontist::FontFinder` results (`fontist find --json`).
+
+### Importer emission
+
+`fontist create-formula --schema-version 6` and the importers that route
+through it emit the v6 style metadata extracted from the downloaded font
+files (cmap coverage and CSS `unicode-range`s, GSUB/GPOS feature tags, color
+tables, fvar axes and named instances, OS/2 `fs_type` and embedding labels).
+Lower schema versions keep their existing shape without the v6 fields.
+
 ## See Also
 
 - [Fontist::Font](/api/font) — Font installation and lookup

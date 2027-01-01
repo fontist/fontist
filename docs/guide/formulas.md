@@ -345,6 +345,42 @@ Style-level `embedding` records the OS/2 `fsType` embedding restrictions
 formula). `fontist list FONT --details` shows formula restrictions and
 style embedding.
 
+## Font Metadata (Schema v6)
+
+Formula schema version 6 adds optional, machine-readable per-style font
+metadata (see `schema/formula-v6.schema.json` in
+[fontist/formulas](https://github.com/fontist/formulas)):
+
+```yaml
+schema_version: 6
+fonts:
+- name: Example
+  styles:
+  - family_name: Example
+    type: Regular
+    font: Example-Regular.ttf
+    formats: [ttf]
+    unicode:
+      total_codepoints: 191
+      ranges: [U+0020-007E, U+00A0-00FF]
+    opentype_features: [calt, kern, liga]
+    color_formats: [colr_v1, cpal]
+    axes:
+    - { tag: wght, name: Weight, min: 100, default: 400, max: 900 }
+    named_instances:
+    - { name: Regular, postscript_name: Example-Regular, coordinates: { wght: 400 } }
+    fs_type: 8
+    embedding: [editable]
+```
+
+v6 is backward compatible with v5 selection: `v5?` is true for both schema
+versions 5 and 6, and all fields are optional, so v4 and v5 formulas keep
+working unchanged. `Fontist::Formula#metadata` exposes the catalog
+projection, `fontist manifest locations --json` includes the metadata on
+resolved styles, and `fontist find --json` includes it on matched fonts.
+`fontist create-formula --schema-version 6` emits the metadata extracted from
+the font files.
+
 ## Related
 
 - [How Fontist Works](/guide/how-it-works) - Internal architecture and indexes
