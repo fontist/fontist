@@ -151,6 +151,8 @@ export default defineConfig({
             { text: "CI/CD Integration", link: "/guide/ci" },
             { text: "Compliance, Lockfiles & SBOMs", link: "/guide/compliance" },
             { text: "Font Archives", link: "/guide/archive" },
+            { text: "Foundry Packages", link: "/guide/foundry" },
+            { text: "Release Provenance", link: "/guide/provenance" },
             { text: "Fontconfig", link: "/guide/fontconfig" },
             { text: "Proxy Setup", link: "/guide/proxy" },
             {
@@ -211,6 +213,8 @@ export default defineConfig({
             { text: "mcp", link: "/cli/mcp" },
             { text: "index", link: "/cli/index-cmd" },
             { text: "create-formula", link: "/cli/create-formula" },
+            { text: "foundry", link: "/cli/foundry" },
+            { text: "provenance", link: "/cli/provenance" },
             { text: "lock", link: "/cli/lock" },
             { text: "sbom", link: "/cli/sbom" },
             { text: "policy", link: "/cli/policy" },

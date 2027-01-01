@@ -1,0 +1,23 @@
+schema_version: 5
+name: Acme Text
+description: Acme Text — an open-licensed text family from Acme Type Foundry
+homepage: https://example.com/acme-type/text
+copyright: Copyright (c) 2026 Acme Type Foundry.
+license_url: https://example.com/acme-type/text/ofl
+open_license: SIL Open Font License 1.1
+spdx_license: OFL-1.1
+resources:
+  acme-text.zip:
+    urls:
+      - url: https://downloads.example.com/acme/acme-text-1.0.0.zip
+        headers:
+          Authorization: Bearer ${FONTIST_FOUNDRY_TOKEN}
+fonts:
+  - name: Acme Text
+    styles:
+      - family_name: Acme Text
+        type: Regular
+        full_name: AcmeText-Regular
+        post_script_name: AcmeText-Regular
+        version: "1.000"
+        font: AcmeText-Regular.ttf

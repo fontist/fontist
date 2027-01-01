@@ -251,7 +251,26 @@ module Fontist
           obj.headers &&
           obj.headers.to_h.to_h { |k, v| [k.to_s, v] }) || {} # rubocop:disable Style/HashTransformKeys, Metrics/LineLength
 
-        Utils::UserAgent.browser_headers.merge(formula_headers)
+        expanded = formula_headers.transform_values do |value|
+          expand_header(value)
+        end
+        Utils::UserAgent.browser_headers.merge(expanded)
+      end
+
+      # Request headers may reference environment variables as ${NAME}, so
+      # private fonts in a foundry package can carry an Authorization header
+      # without committing the token to the formula.
+      def expand_header(value)
+        return value unless value.is_a?(String)
+
+        value.gsub(/\$\{([A-Za-z_][A-Za-z0-9_]*)\}/) do
+          name = Regexp.last_match(1)
+          ENV.fetch(name) do
+            raise Errors::InvalidResourceError,
+                  "Environment variable '#{name}' is not set; it is required " \
+                  "to expand a request header."
+          end
+        end
       end
 
       def extract_raw_url

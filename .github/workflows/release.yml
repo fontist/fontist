@@ -59,6 +59,8 @@ permissions:
   contents: write
   id-token: write
   pull-requests: write
+  attestations: write
+  artifact-metadata: write
 
 jobs:
   publish:
@@ -98,6 +100,62 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
+      - name: Generate SLSA provenance metadata
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          bundle exec ruby exe/fontist provenance generate pkg/*.gem \
+            --output "pkg/fontist-${VERSION}.slsa-provenance.json" \
+            --repository "$GITHUB_REPOSITORY" \
+            --revision "$(git rev-parse HEAD)" \
+            --ref "$GITHUB_REF" \
+            --workflow ".github/workflows/release.yml" \
+            --event "$GITHUB_EVENT_NAME" \
+            --run-id "$GITHUB_RUN_ID" \
+            --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --release-tag "$TAG"
+
+      - name: Attest gem build provenance
+        id: attest
+        uses: actions/attest@v4
+        with:
+          subject-path: pkg/*.gem
+
+      - name: Store attestation bundle and checksum gems
+        env:
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          cp "$BUNDLE" "pkg/fontist-${VERSION}.sigstore-attestation.json"
+          cd pkg
+          sha256sum *.gem fontist-*.json > SHA256SUMS
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@v4.1.4
+
+      - name: Sign release checksums (keyless Sigstore)
+        working-directory: pkg
+        run: cosign sign-blob --yes --bundle SHA256SUMS.sigstore.json SHA256SUMS
+
+      - name: Verify release provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          IDENTITY: "https://github.com/${{ github.repository }}/.github/workflows/release.yml@${{ github.ref }}"
+        run: |
+          bundle exec ruby exe/fontist provenance verify \
+            "pkg/fontist-${VERSION}.slsa-provenance.json" --artifacts pkg
+          bundle exec ruby exe/fontist provenance verify \
+            pkg/SHA256SUMS --artifacts pkg
+          for gem in pkg/*.gem; do
+            gh attestation verify "$gem" --repo "$GITHUB_REPOSITORY"
+          done
+          cosign verify-blob --bundle pkg/SHA256SUMS.sigstore.json \
+            --certificate-identity "$IDENTITY" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            pkg/SHA256SUMS
+
       - name: Configure RubyGems credentials for Trusted Publishing
         uses: rubygems/configure-rubygems-credentials@main
 
@@ -134,6 +192,17 @@ jobs:
           omitNameDuringUpdate: true
           omitPrereleaseDuringUpdate: true
           skipIfReleaseExists: true
+
+      - name: Upload provenance assets to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber \
+            pkg/SHA256SUMS pkg/SHA256SUMS.sigstore.json \
+            "pkg/fontist-${VERSION}.slsa-provenance.json" \
+            "pkg/fontist-${VERSION}.sigstore-attestation.json"
 
   prepare-version:
     name: Prepare version
@@ -632,6 +701,62 @@ jobs:
       - name: List built gems
         run: ls -la pkg/
 
+      - name: Generate SLSA provenance metadata
+        env:
+          VERSION: ${{ needs.prepare-version.outputs.version }}
+          TAG: ${{ needs.prepare-version.outputs.tag }}
+        run: |
+          bundle exec ruby exe/fontist provenance generate pkg/*.gem \
+            --output "pkg/fontist-${VERSION}.slsa-provenance.json" \
+            --repository "$GITHUB_REPOSITORY" \
+            --revision "${{ needs.prepare-version.outputs.sha }}" \
+            --ref "$GITHUB_REF" \
+            --workflow ".github/workflows/release.yml" \
+            --event "$GITHUB_EVENT_NAME" \
+            --run-id "$GITHUB_RUN_ID" \
+            --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --release-tag "$TAG"
+
+      - name: Attest gem build provenance
+        id: attest
+        uses: actions/attest@v4
+        with:
+          subject-path: pkg/*.gem
+
+      - name: Store attestation bundle and checksum gems
+        env:
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+          VERSION: ${{ needs.prepare-version.outputs.version }}
+        run: |
+          cp "$BUNDLE" "pkg/fontist-${VERSION}.sigstore-attestation.json"
+          cd pkg
+          sha256sum *.gem fontist-*.json > SHA256SUMS
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@v4.1.4
+
+      - name: Sign release checksums (keyless Sigstore)
+        working-directory: pkg
+        run: cosign sign-blob --yes --bundle SHA256SUMS.sigstore.json SHA256SUMS
+
+      - name: Verify release provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.prepare-version.outputs.version }}
+          IDENTITY: "https://github.com/${{ github.repository }}/.github/workflows/release.yml@${{ github.ref }}"
+        run: |
+          bundle exec ruby exe/fontist provenance verify \
+            "pkg/fontist-${VERSION}.slsa-provenance.json" --artifacts pkg
+          bundle exec ruby exe/fontist provenance verify \
+            pkg/SHA256SUMS --artifacts pkg
+          for gem in pkg/*.gem; do
+            gh attestation verify "$gem" --repo "$GITHUB_REPOSITORY"
+          done
+          cosign verify-blob --bundle pkg/SHA256SUMS.sigstore.json \
+            --certificate-identity "$IDENTITY" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            pkg/SHA256SUMS
+
       - name: Configure RubyGems credentials for Trusted Publishing
         uses: rubygems/configure-rubygems-credentials@main
 
@@ -669,3 +794,14 @@ jobs:
           omitPrereleaseDuringUpdate: true
           skipIfReleaseExists: true
           prerelease: ${{ contains(needs.prepare-version.outputs.version, 'rc') || contains(needs.prepare-version.outputs.version, 'pre') || contains(needs.prepare-version.outputs.version, 'beta') || contains(needs.prepare-version.outputs.version, 'alpha') }}
+
+      - name: Upload provenance assets to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare-version.outputs.tag }}
+          VERSION: ${{ needs.prepare-version.outputs.version }}
+        run: |
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber \
+            pkg/SHA256SUMS pkg/SHA256SUMS.sigstore.json \
+            "pkg/fontist-${VERSION}.slsa-provenance.json" \
+            "pkg/fontist-${VERSION}.sigstore-attestation.json"
