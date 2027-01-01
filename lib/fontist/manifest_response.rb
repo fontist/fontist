@@ -15,12 +15,12 @@ module Fontist
     # Formula v6 metadata carried by the matching formula style
     # (fontist/formulas#364); absent when the formula declares none.
     attribute :unicode, UnicodeCoverage
-    attribute :opentype_features, :string, collection: true, default: []
-    attribute :color_formats, :string, collection: true, default: []
-    attribute :axes, VariationAxis, collection: true, default: []
-    attribute :named_instances, NamedInstance, collection: true, default: []
+    attribute :opentype_features, :string, collection: true
+    attribute :color_formats, :string, collection: true
+    attribute :axes, VariationAxis, collection: true
+    attribute :named_instances, NamedInstance, collection: true
     attribute :fs_type, :integer
-    attribute :embedding, :string, collection: true, default: []
+    attribute :embedding, :string, collection: true
 
     key_value do
       map "type", to: :type
