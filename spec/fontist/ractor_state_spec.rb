@@ -124,6 +124,39 @@ RSpec.describe "Ractor state" do
     expect(model.mappings[:xml]).not_to be_frozen
   end
 
+  it "leaves mapping publication to Lutaml after the mapping DSL" do
+    # lutaml/lutaml#2164: Lutaml's process_mapping (through
+    # publish_ractor_metadata!), declare_serialization_mapping and
+    # publish_ractor_metadata! all end in publish_ractor_mappings!; fontist
+    # must not publish a second time.
+    model = Class.new(Lutaml::Model::Serializable)
+    calls = []
+    probe = Module.new do
+      define_method(:publish_ractor_mappings!) do |*args, **kwargs|
+        calls << true
+        super(*args, **kwargs)
+      end
+    end
+    model.singleton_class.prepend(probe)
+    calls.clear
+
+    calls.clear
+    model.publish_ractor_metadata!
+    expect(calls.length).to eq(1), "publish_ractor_metadata! republished"
+
+    calls.clear
+    model.process_mapping(:json) do
+      nil # a format-only mapping still publishes through Lutaml
+    end
+    expect(calls.length).to eq(1), "process_mapping republished"
+
+    calls.clear
+    model.declare_serialization_mapping(:json, :fontist_probe) do
+      nil
+    end
+    expect(calls.length).to eq(1), "declare_serialization_mapping republished"
+  end
+
   it "compiles a self-referential model transformation in a worker" do
     model = Class.new(Lutaml::Model::Serializable) do
       attribute :name, :string
