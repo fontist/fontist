@@ -14,7 +14,7 @@ require owner-configured secrets.
 | Artifact | Build workflow | Provenance / signature |
 |----------|----------------|------------------------|
 | Ruby gems (source and platform gems) | `.github/workflows/release.yml` | GitHub build provenance attestation (`actions/attest`, Sigstore), in-toto/SLSA v1 provenance JSON, `SHA256SUMS` + keyless Sigstore signature |
-| Standalone executables and `.deb`/`.rpm` packages | `.github/workflows/tebako-pack.yml` | GitHub build provenance attestation (`actions/attest`, Sigstore), SLSA provenance bundle, `SHA256SUMS` + keyless Sigstore signature, optional macOS Developer ID signing and notarization |
+| Standalone executables and `.deb`/`.rpm` packages | `.github/workflows/tebako-pack.yml` | GitHub build provenance attestation (`actions/attest`, Sigstore), SLSA provenance bundle, `fontist-<version>-binaries.sha256sums` + keyless Sigstore signature, optional macOS Developer ID signing and notarization |
 
 `fontist` does not publish npm packages or crates from this repository. Any
 package added later must use the equivalent OIDC provenance mechanisms
@@ -54,9 +54,10 @@ When the tebako-pack workflow publishes to a release tag, the publish job:
 1. Attests the platform executables and Linux packages with
    `actions/attest@v4`; the Sigstore bundle is written to
    `fontist-<version>-binaries.slsa-provenance.json`.
-2. Writes `SHA256SUMS` over the executables, packages and provenance bundle
-   and signs it keylessly with `cosign sign-blob`
-   (`SHA256SUMS.sigstore.json`).
+2. Writes `fontist-<version>-binaries.sha256sums` over the executables,
+   packages and provenance bundle and signs it keylessly with
+   `cosign sign-blob`, producing
+   `fontist-<version>-binaries.sha256sums.sigstore.json`.
 3. Verifies the attestations (`gh attestation verify`), the checksum
    signature (`cosign verify-blob`), and the checksums (`sha256sum -c`).
 4. Uploads the binaries, packages, checksums, signature and provenance bundle
@@ -94,11 +95,17 @@ Install the GitHub CLI (`gh`) and `cosign` (or use
 # GitHub build provenance attestation for a published gem
 gh attestation verify fontist-3.0.66-x86_64-linux-gnu.gem --repo fontist/fontist
 
-# Verify the checksum signature (gems: release.yml; binaries: tebako-pack.yml)
+# Verify the checksum signature for gems (release.yml)
 cosign verify-blob --bundle SHA256SUMS.sigstore.json \
   --certificate-identity https://github.com/fontist/fontist/.github/workflows/release.yml@refs/heads/main \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   SHA256SUMS
+
+# Verify the checksum signature for standalone binaries (tebako-pack.yml)
+cosign verify-blob --bundle fontist-3.0.68-binaries.sha256sums.sigstore.json \
+  --certificate-identity https://github.com/fontist/fontist/.github/workflows/tebako-pack.yml@refs/heads/main \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  fontist-3.0.68-binaries.sha256sums
 
 # Verify the SLSA statement subjects and checksums locally
 fontist provenance verify fontist-3.0.66.slsa-provenance.json \
