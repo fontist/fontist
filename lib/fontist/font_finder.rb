@@ -75,6 +75,7 @@ module Fontist
           name: formula.name,
           resources: resource_names,
           category: category,
+          metadata: formula_metadata(formula),
         )
       end
     end
@@ -143,6 +144,7 @@ module Fontist
         format: resource&.format,
         formula: formula.key,
         catalog: catalog,
+        metadata: formula_metadata(formula),
       )
     end
 
@@ -165,7 +167,17 @@ module Fontist
         axes: resource.axes_tags,
         format: format,
         category: extract_category(formula),
+        metadata: formula_metadata(formula),
       )
+    end
+
+    # The formula's public v6 metadata projection, or nil when the formula
+    # carries none (fontist/formulas#364).
+    def formula_metadata(formula)
+      metadata = formula.metadata
+      metadata if metadata.has_metadata
+    rescue StandardError
+      nil
     end
 
     def matching_formulas
@@ -208,10 +220,11 @@ module Fontist
   # Result object for font matches
   class FontMatch
     attr_reader :name, :resource, :axes, :format, :category, :resources,
-                :formula, :catalog
+                :formula, :catalog, :metadata
 
     def initialize(name:, resource: nil, axes: [], format: nil,
-                   category: nil, resources: nil, formula: nil, catalog: nil)
+                   category: nil, resources: nil, formula: nil, catalog: nil,
+                   metadata: nil)
       @name = name
       @resource = resource
       @axes = axes
@@ -220,6 +233,7 @@ module Fontist
       @resources = resources
       @formula = formula
       @catalog = catalog
+      @metadata = metadata
     end
 
     def to_h
@@ -232,6 +246,7 @@ module Fontist
         category: category,
         formula: formula,
         catalog: catalog,
+        metadata: metadata&.to_hash,
       }.compact
     end
   end

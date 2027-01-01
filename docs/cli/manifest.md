@@ -71,12 +71,21 @@ fontist manifest locations MANIFEST [options]
 | Option | Alias | Type | Description |
 |--------|-------|------|-------------|
 | `--show-timing` | `-t` | boolean | Show timing information for manifest resolution |
+| `--json` | | boolean | Output the resolved locations as JSON |
+
+Resolved styles include the matching formula's v6 font metadata (`unicode`,
+`opentype_features`, `color_formats`, `axes`, `named_instances`, `fs_type`,
+`embedding`) when the formula declares it; formulas without metadata keep the
+plain `full_name`/`weight`/`paths` shape.
 
 ### Examples
 
 ```sh
 # Get font paths from manifest
 fontist manifest locations fonts.yml
+
+# JSON output (includes v6 metadata on styles whose formula declares it)
+fontist manifest locations fonts.yml --json
 
 # Show timing information
 fontist manifest locations fonts.yml --show-timing

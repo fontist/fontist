@@ -29,7 +29,7 @@ module Fontist
 
             formula = {
               name: formula_name,
-              schema_version: 5,
+              schema_version: schema_version,
               description: description,
               homepage: default_homepage,
               resources: build_resources,
@@ -133,6 +133,7 @@ module Fontist
                 filename = url.split("/").last
 
                 style_data = build_style_data(metadata, filename)
+                style_data.merge!(v6_style_attributes(metadata)) if schema_version >= 6
                 identity = StaticIdentity.overrides(
                   api_family: family.family, variant: variant,
                   metadata: metadata,
@@ -178,6 +179,19 @@ module Fontist
             # variable styles come from variable_source.
             style["variable_font"] = false
             style["source_resource"] = "ttf_static" if variable_source
+          end
+
+          # Formula v6 per-style metadata extracted from the downloaded file
+          # (fontist/formulas#364).
+          def v6_style_attributes(metadata)
+            {
+              unicode: metadata.unicode,
+              opentype_features: metadata.opentype_features,
+              color_formats: metadata.color_formats,
+              axes: metadata.axes,
+              named_instances: metadata.named_instances,
+              fs_type: metadata.fs_type,
+            }.compact
           end
 
           def determine_formats_for_style(variant)

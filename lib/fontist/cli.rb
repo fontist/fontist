@@ -493,7 +493,7 @@ module Fontist
                     desc: "HTTP header for the URL, as 'Name: Value' " \
                           "(repeatable, e.g. 'Authorization: token ...')"
     option :schema_version, type: :numeric, default: 5,
-                            desc: "Formula schema version (default: 5)"
+                            desc: "Formula schema version (default: 5; 6 adds style metadata)"
     def create_formula(url)
       handle_class_options(options)
       name = Fontist::Import::CreateFormula.new(url, options).call
@@ -790,6 +790,29 @@ module Fontist
             "    Catalog: #{Fontist::MacosFrameworkMetadata.description(match.catalog)}",
           )
         end
+        print_find_metadata(match.metadata) if match.metadata
+      end
+    end
+
+    def print_find_metadata(metadata)
+      metadata.styles.each do |style|
+        parts = []
+        if style.unicode
+          parts << "unicode #{style.unicode.total_codepoints} codepoints " \
+                   "(#{Array(style.unicode.ranges).size} ranges)"
+        end
+        if style.opentype_features&.any?
+          parts << "features #{style.opentype_features.join(', ')}"
+        end
+        if style.color_formats&.any?
+          parts << "color #{style.color_formats.join(', ')}"
+        end
+        unless style.fs_type.nil?
+          parts << "fsType #{style.fs_type}"
+        end
+        next if parts.empty?
+
+        Fontist.ui.say("    Metadata (#{style.type}): #{parts.join('; ')}")
       end
     end
   end

@@ -200,8 +200,16 @@ family_id:)
 
       def styles_from_files(files, style_type)
         files.map(&style_type).map do |style|
-          deep_compact(style)
+          deep_compact(without_v6_metadata(style))
         end.sort_by { |x| x[:type] }
+      end
+
+      # Formula v6 style metadata (fontist/formulas#364) is only valid in
+      # schema_version 6 formulas; v4/v5 formulas keep their shape.
+      def without_v6_metadata(style)
+        return style if schema_version.to_i >= 6
+
+        style.except(*Otf::FontFile::V6_ATTRIBUTES)
       end
 
       # Recursively remove nil values from hashes and arrays

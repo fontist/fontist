@@ -7,11 +7,32 @@ module Fontist
     attribute :weight, :integer
     attribute :paths, :string, collection: true
 
+    # Formula v6 metadata carried by the matching formula style
+    # (fontist/formulas#364); absent when the formula declares none.
+    attribute :unicode, UnicodeCoverage
+    attribute :opentype_features, :string, collection: true, default: []
+    attribute :color_formats, :string, collection: true, default: []
+    attribute :axes, VariationAxis, collection: true, default: []
+    attribute :named_instances, NamedInstance, collection: true, default: []
+    attribute :fs_type, :integer
+    attribute :embedding, :string, collection: true, default: []
+
     key_value do
       map "type", to: :type
       map "full_name", to: :full_name
       map "weight", to: :weight, render_nil: false
       map "paths", to: :paths
+      map "unicode", to: :unicode, render_nil: false
+      map "opentype_features", to: :opentype_features,
+                               render_default: false, render_empty: false
+      map "color_formats", to: :color_formats,
+                           render_default: false, render_empty: false
+      map "axes", to: :axes, render_default: false, render_empty: false
+      map "named_instances", to: :named_instances,
+                             render_default: false, render_empty: false
+      map "fs_type", to: :fs_type, render_nil: false
+      map "embedding", to: :embedding,
+                       render_default: false, render_empty: false
     end
   end
 
@@ -26,6 +47,13 @@ module Fontist
         full_name: :full_name,
         weight: :weight,
         paths: :paths,
+        unicode: :unicode,
+        opentype_features: :opentype_features,
+        color_formats: :color_formats,
+        axes: :axes,
+        named_instances: :named_instances,
+        fs_type: :fs_type,
+        embedding: :embedding,
       }
     end
 

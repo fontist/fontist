@@ -36,6 +36,17 @@ module Fontist
     # installable embedding (fontist/fontist#218).
     attribute :embedding, :string, collection: true
 
+    # Formula v6 per-style metadata (fontist/formulas#364): Unicode coverage,
+    # GSUB/GPOS feature tags, color-font capabilities, fvar axes and named
+    # instances, and the raw OS/2 fsType bitfield. All optional; v4/v5
+    # formulas keep parsing unchanged.
+    attribute :unicode, UnicodeCoverage
+    attribute :opentype_features, :string, collection: true
+    attribute :color_formats, :string, collection: true
+    attribute :axes, VariationAxis, collection: true
+    attribute :named_instances, NamedInstance, collection: true
+    attribute :fs_type, :integer
+
     key_value do
       map "family_name", to: :family_name
       map "type", to: :type
@@ -57,12 +68,30 @@ module Fontist
       map "source_resource", to: :source_resource
       map "weight", to: :weight
       map "embedding", to: :embedding
+      map "unicode", to: :unicode
+      map "opentype_features", to: :opentype_features
+      map "color_formats", to: :color_formats
+      map "axes", to: :axes
+      map "named_instances", to: :named_instances
+      map "fs_type", to: :fs_type
     end
 
     # Helper to check if this is a variable font
     # Returns false if not set, true only if explicitly set to true
     def variable_font?
       variable_font == true
+    end
+
+    # Whether the style declares any formula v6 metadata field: the rule the
+    # public catalog uses to include a style.
+    def v6_metadata?
+      !unicode.nil? ||
+        !fs_type.nil? ||
+        Array(opentype_features).any? ||
+        Array(color_formats).any? ||
+        Array(axes).any? ||
+        Array(named_instances).any? ||
+        Array(embedding).any?
     end
   end
 end

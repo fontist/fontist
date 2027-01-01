@@ -1,0 +1,86 @@
+---
+schema_version: 6
+name: V6 Example
+description: Formula v6 metadata example
+homepage: https://example.com/v6
+resources:
+  v6_example.zip:
+    urls:
+    - https://example.com/v6_example.zip
+    sha256: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+    file_size: 1024
+fonts:
+- name: V6 Example
+  styles:
+  - family_name: V6 Example
+    type: Regular
+    full_name: V6 Example Regular
+    post_script_name: V6Example-Regular
+    version: '1.000'
+    font: V6Example-Regular.ttf
+    formats:
+    - ttf
+    weight: 400
+    variable_font: true
+    variable_axes:
+    - wght
+    - opsz
+    unicode:
+      total_codepoints: 191
+      ranges:
+      - U+0020-007E
+      - U+00A0-00FF
+      blocks:
+      - Basic Latin
+      - Latin-1 Supplement
+      scripts:
+      - Latin
+    opentype_features:
+    - calt
+    - kern
+    - liga
+    color_formats:
+    - colr_v1
+    - cpal
+    axes:
+    - tag: wght
+      name: Weight
+      min: 100
+      default: 400
+      max: 900
+    - tag: opsz
+      name: Optical Size
+      min: 8
+      default: 14
+      max: 144
+    named_instances:
+    - name: Regular
+      postscript_name: V6Example-Regular
+      coordinates:
+        wght: 400
+        opsz: 14
+    - name: Bold
+      postscript_name: V6Example-Bold
+      coordinates:
+        wght: 700
+        opsz: 14
+    fs_type: 8
+    embedding:
+    - editable
+font_collections:
+- filename: V6Example.ttc
+  fonts:
+  - name: V6 Example Collection
+    styles:
+    - family_name: V6 Example Collection
+      type: Regular
+      full_name: V6 Example Collection Regular
+      post_script_name: V6ExampleCollection-Regular
+      version: '1.000'
+      unicode:
+        total_codepoints: 2
+        ranges:
+        - U+0041-0042
+      color_formats:
+      - svg
+      fs_type: 0

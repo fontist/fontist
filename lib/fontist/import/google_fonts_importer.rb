@@ -81,7 +81,7 @@ module Fontist
           ImportDisplay.debug_info("→ Fetching TTF endpoint data...")
         end
 
-        database = if @schema_version == 5
+        database = if @schema_version >= 5
                      if @verbose
                        ImportDisplay.debug_info("→ Fetching VF endpoint data...")
                        ImportDisplay.debug_info("→ Fetching WOFF2 endpoint data...")
@@ -89,6 +89,7 @@ module Fontist
                      Google::FontDatabase.build_v5(
                        api_key: @api_key,
                        source_path: @source_path,
+                       version: @schema_version,
                      )
                    else
                      Google::FontDatabase.build_v4(

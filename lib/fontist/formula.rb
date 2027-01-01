@@ -145,6 +145,19 @@ module Fontist
         end
       end
 
+      # Public formula catalog metadata: one entry per formula carrying v6
+      # metadata, with its key, display name and FormulaMetadata projection
+      # (fontist/formulas#364). Sorted by key.
+      def metadata_catalog(context: nil)
+        all(context: context).filter_map do |formula|
+          metadata = formula.metadata
+          next unless metadata.has_metadata
+
+          { key: formula.key.to_s, name: formula.name.to_s,
+            metadata: metadata }
+        end.sort_by { |entry| entry[:key] }
+      end
+
       def find(font_name, context: nil)
         Fontist.with_context(context) do
           Indexes::FontIndex.lookup_index.load_formulas(font_name).first
@@ -302,10 +315,58 @@ module Fontist
       end
     end
 
-    # Check if formula uses v5 schema (multi-format support)
-    # Returns true only if schema_version is explicitly 5
+    # Whether the formula uses schema version 6: the backward-compatible v5
+    # extension carrying per-style font metadata (fontist/formulas#364).
+    def v6?
+      schema_version == 6
+    end
+
+    # Whether the v5 selection model applies: schema version 5 or its
+    # backward-compatible extension v6.
+    def v5_compatible?
+      schema_version == 5 || v6?
+    end
+
+    # Check if formula uses v5-compatible schema (multi-format support).
+    # Schema version 6 is a backward-compatible extension of v5, so both 5
+    # and 6 report true for format and style selection.
     def v5?
-      schema_version == 5
+      v5_compatible?
+    end
+
+    # The public formula metadata projection: schema version and flags plus
+    # the metadata-bearing styles in `all_fonts` order, with the schema's
+    # snake_case keys and absent/empty fields omitted. Mirrors the public
+    # formula-metadata.json catalog contract.
+    def metadata
+      styles = all_fonts.flat_map(&:styles).filter_map do |style|
+        next unless style.v6_metadata?
+
+        attributes = {
+          family_name: style.family_name,
+          type: style.type,
+          font: style.font,
+          formats: Array(style.formats),
+          variable_axes: Array(style.variable_axes),
+          weight: style.weight,
+          unicode: style.unicode,
+          opentype_features: Array(style.opentype_features),
+          color_formats: Array(style.color_formats),
+          axes: Array(style.axes),
+          named_instances: Array(style.named_instances),
+          fs_type: style.fs_type,
+          embedding: Array(style.embedding),
+        }
+        attributes[:variable_font] = true if style.variable_font?
+        FormulaMetadataStyle.new(attributes)
+      end
+
+      FormulaMetadata.new(
+        schema_version: schema_version,
+        v5_compatible: v5_compatible?,
+        has_metadata: styles.any?,
+        styles: styles,
+      )
     end
 
     # Formats of the style files, as recorded or read from file extensions.

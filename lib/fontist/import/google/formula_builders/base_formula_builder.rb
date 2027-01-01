@@ -11,11 +11,19 @@ module Fontist
         class BaseFormulaBuilder
           attr_reader :family, :github_index, :ttf_files, :woff2_files
 
-          def initialize(family, github_index:, ttf_files:, woff2_files:)
+          def initialize(family, github_index:, ttf_files:, woff2_files:,
+                         schema_version: nil)
             @family = family
             @github_index = github_index
             @ttf_files = ttf_files
             @woff2_files = woff2_files
+            @schema_version = schema_version
+          end
+
+          # Schema version written into the formula: the requested version,
+          # or the builder's own version when none was passed.
+          def schema_version
+            @schema_version || version
           end
 
           # Build formula hash for the family
@@ -75,12 +83,13 @@ module Fontist
             end
           end
 
-          # Get the appropriate builder class for a version
+          # Get the appropriate builder class for a version. Schema version 6
+          # extends v5 compatibly, so it uses the v5 builder.
           def self.for_version(version)
             case version
             when 4
               FormulaBuilderV4
-            when 5
+            when 5, 6
               FormulaBuilderV5
             else
               raise ArgumentError, "Unknown formula version: #{version}"

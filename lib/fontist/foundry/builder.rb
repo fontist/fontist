@@ -141,8 +141,9 @@ module Fontist
         if formula.name.to_s.strip.empty?
           raise Error, "Formula '#{spec.key}' has no font family name."
         end
-        if formula.schema_version && formula.schema_version != 5
-          raise Error, "Formula '#{spec.key}' must use schema_version 5."
+        if formula.schema_version && ![5, 6].include?(formula.schema_version)
+          raise Error,
+                "Formula '#{spec.key}' must use schema_version 5 or 6."
         end
 
         formula

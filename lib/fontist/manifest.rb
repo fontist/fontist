@@ -151,17 +151,61 @@ module Fontist
 
       return self if groups.empty?
 
+      metadata_styles = formula_metadata_styles
       ManifestResponseFont.new(
         name: name,
         styles: groups.map do |(label, weight), details|
-          ManifestResponseFontStyle.new(
+          response_style = ManifestResponseFontStyle.new(
             type: label,
             full_name: details["full_name"],
             weight: weight,
             paths: details["paths"],
           )
+          attach_formula_metadata(response_style, metadata_styles, label,
+                                  weight)
+          response_style
         end,
       )
+    end
+
+    # The metadata-bearing styles of the formulas serving this font, used to
+    # enrich the manifest response with formula v6 metadata
+    # (fontist/formulas#364).
+    def formula_metadata_styles
+      Fontist::Formula.find_many(name).flat_map do |formula|
+        formula.all_fonts.flat_map(&:styles).select(&:v6_metadata?)
+      end
+    rescue StandardError
+      []
+    end
+
+    def attach_formula_metadata(style, candidates, label, weight)
+      return if candidates.empty?
+
+      matching = candidates.select do |candidate|
+        metadata_style_matches?(candidate, label)
+      end
+      candidate = matching.find do |item|
+        weight.nil? || item.weight.nil? || item.weight == weight
+      end || matching.first
+      return unless candidate
+
+      style.unicode = candidate.unicode
+      style.opentype_features = candidate.opentype_features
+      style.color_formats = candidate.color_formats
+      style.axes = candidate.axes
+      style.named_instances = candidate.named_instances
+      style.fs_type = candidate.fs_type
+      style.embedding = candidate.embedding
+    end
+
+    def metadata_style_matches?(style, label)
+      family_match = style.family_name.to_s.casecmp?(name.to_s) ||
+        style.preferred_family_name.to_s.casecmp?(name.to_s)
+      return false unless family_match
+
+      style.type.to_s.casecmp?(label.to_s) ||
+        style.preferred_type.to_s.casecmp?(label.to_s)
     end
 
     def group_paths_empty?

@@ -497,7 +497,11 @@ module Fontist
       end
 
       def resolve_style_fs(_formula, style, installed_file)
-        formula_fs = Licenses.fs_type_from_embedding(style.embedding)
+        formula_fs = if style.respond_to?(:fs_type) && !style.fs_type.nil?
+                       style.fs_type.to_i
+                     else
+                       Licenses.fs_type_from_embedding(style.embedding)
+                     end
         formula_embedding = embedding_for_style(formula_fs, style)
         return [formula_fs, formula_embedding, nil] unless installed_file
 
