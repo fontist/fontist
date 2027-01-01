@@ -230,13 +230,25 @@ RSpec.describe "Formula v6 metadata" do
 
     it "lists metadata-bearing formulas by key" do
       example_formula("v6_example.yml")
-      $LOAD_PATH.unshift(File.expand_path("../../lib", __dir__))
 
       catalog = Fontist::Formula.metadata_catalog
       expect(catalog.map { |entry| entry[:key] }).to include("v6_example")
       entry = catalog.find { |item| item[:key] == "v6_example" }
       expect(entry[:metadata]).to be_a(Fontist::FormulaMetadata)
       expect(entry[:metadata].has_metadata).to be true
+    end
+
+    it "projects metadata over the conformance formulas corpus" do
+      paths = Dir["spec/fixtures/conformance/formulas/*.yml"]
+      expect(paths).not_to be_empty
+      paths.each do |path|
+        formula = Fontist::Formula.from_file(path)
+        expect(formula).not_to be_nil, path
+        metadata = formula.metadata
+        expect(metadata).to be_a(Fontist::FormulaMetadata)
+        expect(metadata.v5_compatible).to eq(formula.v5?)
+        expect(metadata.has_metadata).to eq(metadata.styles.any?)
+      end
     end
   end
 
