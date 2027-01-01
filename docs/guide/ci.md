@@ -31,3 +31,9 @@ jobs:
 ```
 
 [📚 Read more on the fontist/setup GitHub page](https://github.com/fontist/setup)
+
+## Compliance, lockfiles and SBOMs
+
+For reproducible font sets, SBOM export (CycloneDX 1.7 / SPDX 3.0.1),
+policy enforcement with SARIF/JUnit reports, and NOTICE/OFL attribution
+files, see [Compliance, Lockfiles and SBOMs](/guide/compliance).

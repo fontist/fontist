@@ -1,0 +1,11 @@
+schema_version: 1
+name: Open Fonts Policy
+description: Allow open fonts from trusted sources; deny everything else.
+default: deny
+rules:
+  - id: allow-open-trusted
+    description: Allow open fonts from google provenance
+    action: allow
+    license_category: open
+    sources_allowlist:
+      - google

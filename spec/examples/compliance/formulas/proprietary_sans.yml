@@ -1,0 +1,39 @@
+---
+schema_version: 5
+name: Proprietary Sans
+description: Proprietary Sans test family
+homepage: https://example.org/proprietary-sans
+platforms:
+- macos
+resources:
+  proprietary_sans_otf:
+    source: apple_cdn
+    urls:
+    - https://updates.example.org/ProprietarySans-Regular.otf
+    sha256: e064686048290bccaae117e6091e8fe5979e3188bb46a6014cebbb15db819083
+    file_size: 54321
+    family: Proprietary Sans
+    files:
+    - ProprietarySans-Regular.otf
+    format: otf
+fonts:
+- name: Proprietary Sans
+  styles:
+  - family_name: Proprietary Sans
+    type: Regular
+    full_name: Proprietary Sans Regular
+    post_script_name: ProprietarySans-Regular
+    version: '2.000'
+    copyright: Copyright 2026 Acme Foundry. All rights reserved.
+    font: ProprietarySans-Regular.otf
+    formats:
+    - otf
+    variable_font: false
+    embedding:
+    - restricted-license
+    - no-subsetting
+copyright: Copyright 2026 Acme Foundry. All rights reserved.
+license_url: https://example.org/proprietary-sans/eula
+requires_license_agreement: |-
+  Proprietary Sans EULA
+  You may install and use this font under the terms of the Acme Foundry license.

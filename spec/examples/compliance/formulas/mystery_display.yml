@@ -1,0 +1,31 @@
+---
+schema_version: 5
+name: Mystery Display
+description: Unknown-license test family
+homepage: https://example.org/mystery-display
+resources:
+  mystery_display_ttf:
+    source: windows_fod
+    urls:
+    - https://example.org/mystery-display/MysteryDisplay-Regular.ttf
+    sha256: 7a697bdbe870fc4cc56f3708e36471739a7c9f8b8020ca947bea7a5913c67aaf
+    file_size: 3333
+    family: Mystery Display
+    files:
+    - MysteryDisplay-Regular.ttf
+    format: ttf
+fonts:
+- name: Mystery Display
+  styles:
+  - family_name: Mystery Display
+    type: Regular
+    full_name: Mystery Display Regular
+    post_script_name: MysteryDisplay-Regular
+    version: '0.900'
+    copyright: Copyright 2026 Unknown.
+    font: MysteryDisplay-Regular.ttf
+    formats:
+    - ttf
+    variable_font: false
+    embedding:
+    - bitmap-only

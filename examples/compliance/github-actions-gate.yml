@@ -1,0 +1,43 @@
+name: Font compliance gate
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  font-compliance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+      - name: Install fontist
+        run: gem install fontist
+      - name: Update formulas
+        run: fontist update
+      - name: Write lockfile
+        run: fontist lock write "Roboto" --output fontist.lock.json
+      - name: Verify lockfile
+        run: fontist lock verify fontist.lock.json
+      - name: Export CycloneDX SBOM
+        run: fontist sbom write --lockfile fontist.lock.json --format cyclonedx-json --output fonts.cdx.json
+      - name: Export SPDX SBOM
+        run: fontist sbom write --lockfile fontist.lock.json --format spdx-json --output fonts.spdx.json
+      - name: Enforce compliance policy (SARIF)
+        run: fontist policy check --lockfile fontist.lock.json --policy examples/compliance/policy.yml --report sarif --output fontist-policy.sarif
+      - name: Enforce compliance policy (JUnit)
+        run: fontist policy check --lockfile fontist.lock.json --policy examples/compliance/policy.yml --report junit --output fontist-policy.xml
+      - name: Generate attribution notices
+        run: fontist policy notice --lockfile fontist.lock.json --output NOTICE --ofl-dir OFL
+      - uses: actions/upload-artifact@v4
+        with:
+          name: font-compliance
+          path: |
+            fontist.lock.json
+            fonts.cdx.json
+            fonts.spdx.json
+            fontist-policy.sarif
+            fontist-policy.xml
+            NOTICE
+            OFL

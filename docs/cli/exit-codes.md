@@ -21,6 +21,9 @@ Fontist uses standard exit codes to indicate the result of command execution.
 | 14 | FONTCONFIG_NOT_FOUND | Fontconfig is not installed or not found |
 | 15 | FONTCONFIG_FILE_NOT_FOUND | Fontconfig configuration file not found |
 | 16 | INVALID_CONFIG_ATTRIBUTE | Invalid configuration attribute specified |
+| 17 | FONTIST_VERSION_ERROR | Formula requires a newer version of Fontist |
+| 18 | POLICY_VIOLATION | A compliance policy denied one or more fonts |
+| 19 | LOCKFILE_MISMATCH | Lockfile verification found formula or installed-file drift |
 
 ## Using Exit Codes in Scripts
 

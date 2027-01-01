@@ -1,0 +1,62 @@
+---
+schema_version: 5
+name: Acme Script
+description: Acme Script test family
+homepage: https://example.org/acme-script
+resources:
+  acme_script_google:
+    source: google
+    urls:
+    - https://fonts.example.org/acme-script/AcmeScript-Regular.ttf
+    sha256: e1fb880efb21716d8bf28ca02a39f6bb69269d0d560617f7e0ce8d1dcd6c6e61
+    file_size: 2345
+    family: Acme Script
+    files:
+    - AcmeScript-Regular.ttf
+    format: ttf
+  acme_script_archive:
+    urls:
+    - https://downloads.example.org/acme-script-1.0.zip
+    sha256:
+    - 7b25ae2cc28a205edfdfee684d9856936705188058d34423ddb59bb6152d6a6a
+    - b819b6b47ee4dbf66d34747d2f98515e87dfdb56fd98436fb2d90405353945e8
+    file_size: 45678
+    format: otf
+    files:
+    - AcmeScript-Italic.otf
+fonts:
+- name: Acme Script
+  styles:
+  - family_name: Acme Script
+    type: Regular
+    full_name: Acme Script Regular
+    post_script_name: AcmeScript-Regular
+    version: '1.100'
+    copyright: Copyright 2026 Acme Foundry.
+    font: AcmeScript-Regular.ttf
+    formats:
+    - ttf
+    variable_font: false
+    source_resource: acme_script_google
+  - family_name: Acme Script
+    type: Italic
+    full_name: Acme Script Italic
+    post_script_name: AcmeScript-Italic
+    version: '1.100'
+    copyright: Copyright 2026 Acme Foundry.
+    font: AcmeScript-Italic.otf
+    formats:
+    - otf
+    variable_font: false
+    source_resource: acme_script_archive
+    embedding:
+    - preview-print
+copyright: Copyright 2026 Acme Foundry.
+license_url: https://openfontlicense.org
+open_license: |-
+  Copyright 2026 Acme Foundry.
+
+  SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+  ACME SCRIPT OFL FULL TEXT MARKER
+spdx_license: OFL-1.1-no-RFN
+font_version: '1.100'

@@ -1,0 +1,49 @@
+---
+schema_version: 5
+name: Installed Sample
+description: Installed-file metadata test family
+homepage: https://example.org/installed-sample
+resources:
+  installed_sample_ttf:
+    source: google
+    urls:
+    - https://fonts.example.org/installed-sample/ariali.ttf
+    sha256: bc1665ca1dc10ed1b54db0aa2cb078d3466b1c012e4ec00f93cf735ef0b935c9
+    file_size: 1000
+    family: Installed Sample
+    files:
+    - ariali.ttf
+    - DejaVuSerif.ttf
+    format: ttf
+fonts:
+- name: Installed Sample
+  styles:
+  - family_name: Installed Sample
+    type: Regular
+    full_name: Installed Sample Regular
+    post_script_name: InstalledSample-Regular
+    version: '1.000'
+    copyright: Copyright 2026 Installed Sample Authors.
+    font: ariali.ttf
+    formats:
+    - ttf
+    variable_font: false
+    source_resource: installed_sample_ttf
+  - family_name: Installed Sample
+    type: Bold
+    full_name: Installed Sample Bold
+    post_script_name: InstalledSample-Bold
+    version: '1.000'
+    copyright: Copyright 2026 Installed Sample Authors.
+    font: DejaVuSerif.ttf
+    formats:
+    - ttf
+    variable_font: false
+    source_resource: installed_sample_ttf
+copyright: Copyright 2026 Installed Sample Authors.
+license_url: https://openfontlicense.org
+open_license: |-
+  Copyright 2026 Installed Sample Authors.
+  SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+spdx_license: OFL-1.1-RFN
+font_version: '1.000'

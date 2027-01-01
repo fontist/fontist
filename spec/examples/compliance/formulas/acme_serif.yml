@@ -1,0 +1,56 @@
+---
+schema_version: 5
+name: Acme Serif
+description: Acme Serif test family
+homepage: https://example.org/acme-serif
+repository: https://example.org/acme-serif/repo
+platforms:
+- linux
+- macos
+- windows
+resources:
+  acme_serif_ttf:
+    source: google
+    urls:
+    - https://fonts.example.org/acme-serif/AcmeSerif-Regular.ttf
+    - https://mirror.example.org/acme-serif/AcmeSerif-Regular.ttf
+    sha256: b8f3a4a7c9f190e0bf0f4682e6d18146e6d34c07533b90a32a19b208766cbb9f
+    file_size: 12345
+    family: Acme Serif
+    files:
+    - AcmeSerif-Regular.ttf
+    - AcmeSerif-Bold.ttf
+    format: ttf
+fonts:
+- name: Acme Serif
+  styles:
+  - family_name: Acme Serif
+    type: Regular
+    full_name: Acme Serif Regular
+    post_script_name: AcmeSerif-Regular
+    version: '1.000'
+    copyright: Copyright 2026 Acme Foundry. Reserved Font Name "Acme Serif".
+    font: AcmeSerif-Regular.ttf
+    formats:
+    - ttf
+    variable_font: false
+  - family_name: Acme Serif
+    type: Bold
+    full_name: Acme Serif Bold
+    post_script_name: AcmeSerif-Bold
+    version: '1.000'
+    copyright: Copyright 2026 Acme Foundry. Reserved Font Name "Acme Serif".
+    font: AcmeSerif-Bold.ttf
+    formats:
+    - ttf
+    variable_font: false
+    embedding:
+    - no-subsetting
+copyright: Copyright 2026 Acme Foundry. Reserved Font Name "Acme Serif".
+license_url: https://openfontlicense.org
+open_license: |-
+  Copyright 2026 Acme Foundry. Reserved Font Name "Acme Serif".
+
+  This Font Software is licensed under the SIL Open Font License, Version 1.1.
+spdx_license: OFL-1.1-RFN
+font_version: '1.000'
