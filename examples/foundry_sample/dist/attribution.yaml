@@ -1,0 +1,30 @@
+---
+schema_version: 1
+foundry: acme-foundry
+foundry_title: Acme Type Foundry
+version: 1.0.0
+generated_at: '2026-12-31T00:00:00Z'
+entries:
+- key: acme_display
+  name: Acme Display
+  license_type: proprietary
+  license_label: proprietary
+  spdx_license: LicenseRef-Acme-Commercial
+  license_url: https://example.com/acme-type/display/license
+  copyright: Copyright (c) 2026 Acme Type Foundry. All rights reserved.
+  license_terms_path: licenses/acme_display.txt
+  fonts:
+  - Acme Display
+  attribution: Copyright (c) 2026 Acme Type Foundry. All rights reserved.
+- key: acme_text
+  name: Acme Text
+  license_type: open
+  license_label: open (OFL-1.1)
+  spdx_license: OFL-1.1
+  license_url: https://example.com/acme-type/text/ofl
+  copyright: Copyright (c) 2026 Acme Type Foundry.
+  license_terms_path: licenses/acme_text.txt
+  fonts:
+  - Acme Text
+  attribution: Copyright (c) 2026 Acme Type Foundry. Licensed under the SIL Open Font
+    License 1.1.

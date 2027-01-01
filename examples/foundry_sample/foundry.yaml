@@ -1,0 +1,17 @@
+schema_version: 1
+name: acme-foundry
+title: Acme Type Foundry
+description: Sample licensed font package delivered through Fontist foundry packages.
+version: 1.0.0
+homepage: https://example.com/acme-type
+contact: licensing@example.com
+license_terms: terms/acme-license.txt
+formulas:
+  - key: acme_display
+    file: formulas/acme_display.yml
+    license_terms: terms/acme-display-license.txt
+    attribution: "Copyright (c) 2026 Acme Type Foundry. All rights reserved."
+  - key: acme_text
+    file: formulas/acme_text.yml
+    license_terms: terms/acme-text-license.txt
+    attribution: "Copyright (c) 2026 Acme Type Foundry. Licensed under the SIL Open Font License 1.1."

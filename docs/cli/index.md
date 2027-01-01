@@ -31,6 +31,8 @@ Complete command-line interface reference for Fontist.
 | [`fontist mcp`](/cli/mcp) | MCP agent server and one-shot tool client |
 | [`fontist index`](/cli/index-cmd) | System font index |
 | [`fontist create-formula`](/cli/create-formula) | Create formulas |
+| [`fontist foundry`](/cli/foundry) | Build, sign, publish and audit foundry packages |
+| [`fontist provenance`](/cli/provenance) | Generate and verify build provenance metadata |
 | `fontist archive create/install/list` | Pack or install redistributable font archives |
 | `fontist relationships FONT` | Show declared font relationships (substitutes, compatibility) |
 | `fontist lock write/verify` | Reproducible lockfile and drift verification |

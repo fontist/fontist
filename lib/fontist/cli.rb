@@ -583,6 +583,14 @@ module Fontist
          "Check compliance policies and generate attribution notices"
     subcommand "policy", Fontist::PolicyCLI
 
+    desc "foundry SUBCOMMAND ...ARGS",
+         "Build, verify, publish and audit foundry font packages"
+    subcommand "foundry", Fontist::FoundryCLI
+
+    desc "provenance SUBCOMMAND ...ARGS",
+         "Generate and verify build provenance metadata"
+    subcommand "provenance", Fontist::ProvenanceCLI
+
     private
 
     def success

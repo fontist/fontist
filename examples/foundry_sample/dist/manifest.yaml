@@ -1,0 +1,72 @@
+---
+schema_version: 1
+name: acme-foundry
+title: Acme Type Foundry
+description: Sample licensed font package delivered through Fontist foundry packages.
+version: 1.0.0
+homepage: https://example.com/acme-type
+contact: licensing@example.com
+created_at: '2026-12-31T00:00:00Z'
+key_id: sha256:4e6240cb575996aa5c669ef868084a046a5d93cacfdd9f408f6f831748be7279
+signature_algorithm: ed25519
+attribution_file: ATTRIBUTION.md
+attribution_data_file: attribution.yaml
+formulas:
+- key: acme_display
+  name: Acme Display
+  file: formulas/acme_display.yml
+  sha256: 580e38e36a59419ae9d094b66d1bce371ee786c208be38893e169fde83d95494
+  license_type: proprietary
+  license_label: proprietary
+  requires_license_agreement: Acme Commercial Font License
+  spdx_license: LicenseRef-Acme-Commercial
+  license_url: https://example.com/acme-type/display/license
+  copyright: Copyright (c) 2026 Acme Type Foundry. All rights reserved.
+  homepage: https://example.com/acme-type/display
+  fonts:
+  - Acme Display
+  license_terms_path: licenses/acme_display.txt
+  license_terms_sha256: c19fa547922c861f96e45087770aa92e5748503283dd97ca9e72fca33a4534a5
+  attribution: Copyright (c) 2026 Acme Type Foundry. All rights reserved.
+- key: acme_text
+  name: Acme Text
+  file: formulas/acme_text.yml
+  sha256: fc5f50ad08789cafc347b33dde76502830f8bb81acc4ccaa7ad5ec920c6cfee4
+  license_type: open
+  license_label: open (OFL-1.1)
+  open_license: SIL Open Font License 1.1
+  spdx_license: OFL-1.1
+  license_url: https://example.com/acme-type/text/ofl
+  copyright: Copyright (c) 2026 Acme Type Foundry.
+  homepage: https://example.com/acme-type/text
+  fonts:
+  - Acme Text
+  license_terms_path: licenses/acme_text.txt
+  license_terms_sha256: df815a06b52e49afa8d2fd938558a240dfd1817b297551d928d722aacbc5dd44
+  attribution: Copyright (c) 2026 Acme Type Foundry. Licensed under the SIL Open Font
+    License 1.1.
+files:
+- path: ATTRIBUTION.md
+  sha256: c553daaf0f0a5e8af8da887c0b1bc77c84163f27fccb2d3ba75251d44255ce16
+  size: 779
+  role: attribution
+- path: attribution.yaml
+  sha256: 458a472df4f9b174bd6fc9f90999b0d4080427d89d88eb5a6ed488ebdd07334e
+  size: 948
+  role: attribution
+- path: formulas/acme_display.yml
+  sha256: 580e38e36a59419ae9d094b66d1bce371ee786c208be38893e169fde83d95494
+  size: 1015
+  role: formula
+- path: formulas/acme_text.yml
+  sha256: fc5f50ad08789cafc347b33dde76502830f8bb81acc4ccaa7ad5ec920c6cfee4
+  size: 732
+  role: formula
+- path: licenses/acme_display.txt
+  sha256: c19fa547922c861f96e45087770aa92e5748503283dd97ca9e72fca33a4534a5
+  size: 341
+  role: license_terms
+- path: licenses/acme_text.txt
+  sha256: df815a06b52e49afa8d2fd938558a240dfd1817b297551d928d722aacbc5dd44
+  size: 236
+  role: license_terms

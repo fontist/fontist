@@ -1,0 +1,29 @@
+schema_version: 5
+name: Acme Display
+description: Acme Display — a licensed display family from Acme Type Foundry
+homepage: https://example.com/acme-type/display
+copyright: Copyright (c) 2026 Acme Type Foundry. All rights reserved.
+license_url: https://example.com/acme-type/display/license
+requires_license_agreement: Acme Commercial Font License
+spdx_license: LicenseRef-Acme-Commercial
+resources:
+  acme-display.zip:
+    urls:
+      - url: https://downloads.example.com/acme/acme-display-1.0.0.zip
+        headers:
+          Authorization: Bearer ${FONTIST_FOUNDRY_TOKEN}
+fonts:
+  - name: Acme Display
+    styles:
+      - family_name: Acme Display
+        type: Regular
+        full_name: AcmeDisplay-Regular
+        post_script_name: AcmeDisplay-Regular
+        version: "1.000"
+        font: AcmeDisplay-Regular.ttf
+      - family_name: Acme Display
+        type: Bold
+        full_name: AcmeDisplay-Bold
+        post_script_name: AcmeDisplay-Bold
+        version: "1.000"
+        font: AcmeDisplay-Bold.ttf

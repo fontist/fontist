@@ -1,0 +1,7 @@
+ACME TYPE FOUNDRY — COMMERCIAL FONT LICENSE (SAMPLE)
+
+Copyright (c) 2026 Acme Type Foundry. All rights reserved.
+
+This sample license grants the customer a non-exclusive right to use the
+licensed fonts within the licensed organization. Redistribution outside the
+organization is not permitted.

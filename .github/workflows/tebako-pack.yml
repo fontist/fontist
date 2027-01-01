@@ -81,6 +81,16 @@ jobs:
     name: pack ${{ matrix.name }}
     needs: resolve
     runs-on: ${{ matrix.os }}
+    env:
+      # Optional macOS Developer ID signing/notarization (owner-configured).
+      # The binaries are always covered by Sigstore build provenance and
+      # checksums in the publish job; these secrets add OS-level signing.
+      APPLE_CERTIFICATE_P12: ${{ secrets.APPLE_DEVELOPER_ID_CERTIFICATE_P12 }}
+      APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_DEVELOPER_ID_CERTIFICATE_PASSWORD }}
+      APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_DEVELOPER_ID_SIGNING_IDENTITY }}
+      APPLE_NOTARY_APPLE_ID: ${{ secrets.APPLE_NOTARY_APPLE_ID }}
+      APPLE_NOTARY_TEAM_ID: ${{ secrets.APPLE_NOTARY_TEAM_ID }}
+      APPLE_NOTARY_PASSWORD: ${{ secrets.APPLE_NOTARY_PASSWORD }}
     strategy:
       fail-fast: false
       matrix:
@@ -112,6 +122,71 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: script/tebako/press.sh "${{ matrix.triplet }}" "out/fontist-${{ matrix.name }}"
+
+      - name: Sign macOS executable (Developer ID)
+        if: startsWith(matrix.name, 'macos') && env.APPLE_CERTIFICATE_P12 != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/apple-signing"
+          mkdir -p "$work"
+          keychain="$work/signing.keychain-db"
+          keychain_password="$(openssl rand -hex 24)"
+          printf '%s' "$APPLE_CERTIFICATE_P12" | openssl base64 -d -A \
+            -out "$work/cert.p12"
+          security create-keychain -p "$keychain_password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$keychain_password" "$keychain"
+          security import "$work/cert.p12" \
+            -P "$APPLE_CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 \
+            -k "$keychain"
+          security set-key-partition-list -S apple-tool:,apple: \
+            -k "$keychain_password" "$keychain" >/dev/null
+          if [ -n "${APPLE_SIGNING_IDENTITY:-}" ]; then
+            identity="$APPLE_SIGNING_IDENTITY"
+          else
+            identity="$(security find-identity -v -p codesigning "$keychain" |
+              sed -n 's/.*"\(Developer ID Application: .*\)"/\1/p' | head -n 1)"
+          fi
+          if [ -z "$identity" ]; then
+            echo "::error::No Developer ID Application identity in the signing certificate"
+            exit 1
+          fi
+          binary="out/fontist-${{ matrix.name }}"
+          codesign --force --options runtime --timestamp \
+            --keychain "$keychain" --sign "$identity" "$binary"
+          codesign --verify --strict --verbose=2 "$binary"
+          rm -f "$work/cert.p12"
+          echo "Signed $binary with $identity"
+
+      - name: Notarize macOS executable
+        if: startsWith(matrix.name, 'macos') && env.APPLE_CERTIFICATE_P12 != '' && env.APPLE_NOTARY_APPLE_ID != '' && env.APPLE_NOTARY_TEAM_ID != '' && env.APPLE_NOTARY_PASSWORD != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          binary="out/fontist-${{ matrix.name }}"
+          archive="$RUNNER_TEMP/fontist-${{ matrix.name }}.zip"
+          ditto -c -k --keepParent "$binary" "$archive"
+          xcrun notarytool submit "$archive" \
+            --apple-id "$APPLE_NOTARY_APPLE_ID" \
+            --team-id "$APPLE_NOTARY_TEAM_ID" \
+            --password "$APPLE_NOTARY_PASSWORD" \
+            --wait
+          if ! xcrun stapler staple "$binary"; then
+            echo "Notarization accepted; the standalone executable ticket is checked online by Gatekeeper (no stapler slot for bare executables)."
+          fi
+
+      - name: Report macOS signing policy
+        if: startsWith(matrix.name, 'macos') && env.APPLE_CERTIFICATE_P12 == ''
+        shell: bash
+        run: |
+          echo "macOS Developer ID signing and notarization skipped: the owner has not configured APPLE_DEVELOPER_ID_CERTIFICATE_P12. This executable still carries Sigstore build provenance attestations and SHA-256 checksums."
+
+      - name: Report macOS notarization policy
+        if: startsWith(matrix.name, 'macos') && env.APPLE_CERTIFICATE_P12 != '' && (env.APPLE_NOTARY_APPLE_ID == '' || env.APPLE_NOTARY_TEAM_ID == '' || env.APPLE_NOTARY_PASSWORD == '')
+        shell: bash
+        run: |
+          echo "macOS notarization skipped: APPLE_NOTARY_APPLE_ID, APPLE_NOTARY_TEAM_ID and APPLE_NOTARY_PASSWORD must all be configured. The executable is Developer ID signed and carries Sigstore provenance."
 
       # Uploaded before the smoke test so a failing binary can be fetched
       # and inspected.
@@ -256,15 +331,17 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
     steps:
       - uses: actions/download-artifact@v4
         with:
           path: dist
           merge-multiple: true
 
-      - name: Name executables by version and upload
+      - name: Name executables by version
         env:
-          GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.resolve.outputs.tag }}
         run: |
           version="${TAG#v}"
@@ -272,7 +349,57 @@ jobs:
           for name in linux-x86_64 linux-arm64 macos-arm64 macos-x86_64; do
             mv "fontist-$name" "fontist-$version-$name"
           done
-          # Executables and .rpm files are fontist-*, .deb files fontist_*.
+
+      - name: Attest binary and package build provenance
+        id: attest
+        uses: actions/attest@v4
+        with:
+          subject-path: |
+            dist/fontist-*
+            dist/fontist_*
+
+      - name: Store SLSA provenance and build checksums
+        env:
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+          TAG: ${{ needs.resolve.outputs.tag }}
+        run: |
+          version="${TAG#v}"
+          cp "$BUNDLE" "dist/fontist-${version}-binaries.slsa-provenance.json"
+          cd dist
+          # Executables, provenance JSON and .rpm files are fontist-*, .deb
+          # files fontist_*.
           sha256sum fontist-* fontist_* > SHA256SUMS
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@v4.1.4
+
+      - name: Sign release checksums (keyless Sigstore)
+        working-directory: dist
+        run: cosign sign-blob --yes --bundle SHA256SUMS.sigstore.json SHA256SUMS
+
+      - name: Verify binary and package provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IDENTITY: "https://github.com/${{ github.repository }}/.github/workflows/tebako-pack.yml@${{ github.ref }}"
+        run: |
+          for file in dist/fontist-* dist/fontist_*; do
+            case "$file" in
+              *.json) continue ;;
+            esac
+            gh attestation verify "$file" --repo "$GITHUB_REPOSITORY"
+          done
+          cosign verify-blob --bundle dist/SHA256SUMS.sigstore.json \
+            --certificate-identity "$IDENTITY" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            dist/SHA256SUMS
+          cd dist
+          sha256sum --strict -c SHA256SUMS
+
+      - name: Attach binaries, checksums, signature and provenance to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.resolve.outputs.tag }}
+        run: |
           gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber \
-            fontist-* fontist_* SHA256SUMS
+            dist/fontist-* dist/fontist_* \
+            dist/SHA256SUMS dist/SHA256SUMS.sigstore.json

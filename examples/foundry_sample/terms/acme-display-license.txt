@@ -1,0 +1,8 @@
+ACME DISPLAY COMMERCIAL FONT LICENSE (SAMPLE)
+
+Copyright (c) 2026 Acme Type Foundry. All rights reserved.
+
+The Acme Display font software may be installed on up to the number of
+workstations agreed in the customer's license order. The fonts may not be
+redistributed, sublicensed or embedded in products without a separate
+written agreement.
