@@ -105,6 +105,7 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
           TAG: ${{ steps.version.outputs.tag }}
         run: |
+          VERSION="${VERSION:-${TAG#v}}"
           bundle exec ruby exe/fontist provenance generate pkg/*.gem \
             --output "pkg/fontist-${VERSION}.slsa-provenance.json" \
             --repository "$GITHUB_REPOSITORY" \
@@ -126,7 +127,9 @@ jobs:
         env:
           BUNDLE: ${{ steps.attest.outputs.bundle-path }}
           VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
         run: |
+          VERSION="${VERSION:-${TAG#v}}"
           cp "$BUNDLE" "pkg/fontist-${VERSION}.sigstore-attestation.json"
           cd pkg
           sha256sum *.gem fontist-*.json > SHA256SUMS
@@ -142,8 +145,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
           IDENTITY: "https://github.com/${{ github.repository }}/.github/workflows/release.yml@${{ github.ref }}"
         run: |
+          VERSION="${VERSION:-${TAG#v}}"
           bundle exec ruby exe/fontist provenance verify \
             "pkg/fontist-${VERSION}.slsa-provenance.json" --artifacts pkg
           bundle exec ruby exe/fontist provenance verify \
@@ -199,6 +204,7 @@ jobs:
           TAG: ${{ steps.version.outputs.tag }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
+          VERSION="${VERSION:-${TAG#v}}"
           gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber \
             pkg/SHA256SUMS pkg/SHA256SUMS.sigstore.json \
             "pkg/fontist-${VERSION}.slsa-provenance.json" \
@@ -268,6 +274,7 @@ jobs:
             git checkout -b "$BRANCH"
             gem bump --version $VERSION_ARG --no-commit
             VERSION=$(grep "VERSION =" lib/fontist/version.rb | sed 's/.*"\([^"]*\)".*/\1/')
+            echo "version=$VERSION" >> $GITHUB_OUTPUT
             git add lib/fontist/version.rb
             git commit -m "Bump fontist to ${VERSION}"
             git push origin "$BRANCH"
@@ -706,6 +713,7 @@ jobs:
           VERSION: ${{ needs.prepare-version.outputs.version }}
           TAG: ${{ needs.prepare-version.outputs.tag }}
         run: |
+          VERSION="${VERSION:-${TAG#v}}"
           bundle exec ruby exe/fontist provenance generate pkg/*.gem \
             --output "pkg/fontist-${VERSION}.slsa-provenance.json" \
             --repository "$GITHUB_REPOSITORY" \
@@ -727,7 +735,9 @@ jobs:
         env:
           BUNDLE: ${{ steps.attest.outputs.bundle-path }}
           VERSION: ${{ needs.prepare-version.outputs.version }}
+          TAG: ${{ needs.prepare-version.outputs.tag }}
         run: |
+          VERSION="${VERSION:-${TAG#v}}"
           cp "$BUNDLE" "pkg/fontist-${VERSION}.sigstore-attestation.json"
           cd pkg
           sha256sum *.gem fontist-*.json > SHA256SUMS
@@ -743,8 +753,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.prepare-version.outputs.version }}
+          TAG: ${{ needs.prepare-version.outputs.tag }}
           IDENTITY: "https://github.com/${{ github.repository }}/.github/workflows/release.yml@${{ github.ref }}"
         run: |
+          VERSION="${VERSION:-${TAG#v}}"
           bundle exec ruby exe/fontist provenance verify \
             "pkg/fontist-${VERSION}.slsa-provenance.json" --artifacts pkg
           bundle exec ruby exe/fontist provenance verify \
@@ -801,6 +813,7 @@ jobs:
           TAG: ${{ needs.prepare-version.outputs.tag }}
           VERSION: ${{ needs.prepare-version.outputs.version }}
         run: |
+          VERSION="${VERSION:-${TAG#v}}"
           gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber \
             pkg/SHA256SUMS pkg/SHA256SUMS.sigstore.json \
             "pkg/fontist-${VERSION}.slsa-provenance.json" \
