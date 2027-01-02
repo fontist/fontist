@@ -75,7 +75,7 @@ jobs:
 
       - uses: oxidize-rb/actions/setup-ruby-and-rust@v1
         with:
-          ruby-version: "3.4"
+          ruby-version: "4.1"
           bundler-cache: true
           cargo-cache: true
           cache-version: v2
@@ -226,7 +226,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.4"
+          ruby-version: "4.1"
 
       - name: Install gem-release
         run: gem install gem-release --no-document
@@ -390,7 +390,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.4"
+          ruby-version: "4.1"
 
       # The dock's `bundle install` resolves the runtime dependencies in
       # fontist.gemspec. parsanol and unibuf publish no Ruby 4.1 platform
@@ -530,7 +530,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.4"
+          ruby-version: "4.1"
 
       - uses: actions/download-artifact@v4
         with:
@@ -551,7 +551,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.4"
+          ruby-version: "4.1"
 
       - uses: actions/download-artifact@v4
         with:
@@ -572,7 +572,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.4"
+          ruby-version: "4.1"
 
       - uses: actions/download-artifact@v4
         with:
@@ -593,7 +593,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.4"
+          ruby-version: "4.1"
 
       - uses: actions/download-artifact@v4
         with:
@@ -614,7 +614,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.4"
+          ruby-version: "4.1"
 
       - uses: actions/download-artifact@v4
         with:
@@ -635,7 +635,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.4"
+          ruby-version: "4.1"
 
       - uses: actions/download-artifact@v4
         with:
@@ -662,7 +662,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.4"
+          ruby-version: "4.1"
 
       - name: Build lib-only platform stub
         run: |
@@ -691,7 +691,7 @@ jobs:
 
       - uses: oxidize-rb/actions/setup-ruby-and-rust@v1
         with:
-          ruby-version: "3.4"
+          ruby-version: "4.1"
           bundler-cache: true
           cargo-cache: true
           cache-version: v2

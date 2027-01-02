@@ -24,7 +24,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.3"
+          ruby-version: "4.1"
 
       - name: Resolve bundle without installing gems
         run: bundle lock
@@ -75,7 +75,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.3"
+          ruby-version: "4.1"
 
       - name: Exclude Rust toolchains from the job
         run: |
@@ -179,7 +179,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.3"
+          ruby-version: "4.1"
 
       - name: Exclude Rust toolchains from the job
         run: |
