@@ -11,7 +11,11 @@ crate-type = ["cdylib"]
 
 [dependencies]
 magnus = { version = "0.9", features = ["bytes"] }
-fontist_kernel = { path = "../fontist_kernel" }
+# The platform-listing features are target-gated in fontist-rs: enabling both
+# only compiles a binding (CoreText on macOS, DirectWrite/GDI/registry on
+# Windows) for the target being built. Folder discovery stays the default;
+# callers opt in through the kernel operations (fontist#711).
+fontist_kernel = { path = "../fontist_kernel", features = ["platform-macos", "platform-windows"] }
 # 0.9.127 is the version of the workspace-patched rb-sys git rev (abec4877),
 # which carries Ruby 4.1 support; crates.io's 0.9.130 predates it.
 # stable-api-compiled-fallback: the cross build's explicit --target keeps

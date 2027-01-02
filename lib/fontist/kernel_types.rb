@@ -46,4 +46,40 @@ module Fontist
 
   # One variable-font axis fact: tag, name and min/default/max values.
   FaceAxis = Struct.new(:tag, :name, :min, :default, :max, keyword_init: true)
+
+  # A discovered file's change stamp: its byte length and modification time
+  # (fontist/fontist#711; mirrors fontist-rs `catalog::FileStamp`).
+  FileStamp = Struct.new(:len, :modified, keyword_init: true)
+
+  # One file tracked by the incremental font catalog: its canonical
+  # deduplication key (where a file is first discovered from), discovered
+  # path, stamp and located faces (empty unless faces were requested).
+  CatalogFile = Struct.new(:key, :path, :stamp, :faces, keyword_init: true)
+
+  # The delta one catalog refresh produced (mirrors fontist-rs
+  # `catalog::FontReload`): `generation` increments only when the delta is
+  # non-empty; `added`, `changed` and `removed` hold {CatalogFile} entries.
+  FontReload = Struct.new(:generation, :added, :changed, :removed,
+                          keyword_init: true) do
+    def empty?
+      Array(added).empty? && Array(changed).empty? && Array(removed).empty?
+    end
+  end
+
+  # One catalog refresh's full result: the delta plus the complete tracked
+  # snapshot (`files` in deterministic source order) and whether the tier has
+  # a platform listing source.
+  CatalogSnapshot = Struct.new(:generation, :platform_available, :files,
+                               :added, :changed, :removed, keyword_init: true)
+
+  # The fonts a platform font service (CoreText on macOS, DirectWrite/GDI/
+  # registry on Windows) lists as available. `fonts` are located rows, `files`
+  # their sorted unique paths, and `available` reports whether the selected
+  # tier has a native listing source.
+  PlatformListing = Struct.new(:available, :fonts, :files,
+                               keyword_init: true) do
+    def available?
+      available == true
+    end
+  end
 end

@@ -649,7 +649,80 @@ installed:
 This means fonts installed by other applications or the operating system are
 automatically discovered and can be used by Fontist on font reindexing.
 
+===== Platform font enumeration (opt-in)
 
+Folder discovery stays the default and cross-platform. On macOS and Windows
+the platform font service can additionally be enumerated as an opt-in
+discovery source (fontist/fontist#711):
+
+* macOS: CoreText's available font collection and
+  `CTFontManagerCopyAvailableFontURLs` (`platform-macos` feature).
+* Windows: DirectWrite's system font collection, GDI-loaded fonts through
+  DirectWrite's GDI interop, and the machine/per-user font registry keys
+  (`platform-windows` feature).
+
+[source,ruby]
+----
+Fontist.platform_fonts = true          # opt in (default off)
+# or run with FONTIST_PLATFORM_FONTS=1
+
+Fontist::Discovery.platform_available? # => true when the tier has a source
+Fontist::Discovery.platform_fonts      # => located rows (family, style, ...)
+Fontist::Discovery.platform_files      # => sorted unique paths
+Fontist::SystemFont.load_system_font_paths # includes them, deduplicated
+----
+
+Platform rows and paths are deterministically sorted and deduplicated; a
+platform-listed file already found by the folder scan is not added twice.
+The platform source needs a Rust-backed product-kernel tier (`:native` or
+`:ffi`) built with the host feature; the released macOS and Windows platform
+gems include it, and non-host platforms pull in no platform binding. The
+Ruby reference tier (and worker Ractors, which always run it) reports
+`available: false` with empty lists.
+
+===== Incremental reload
+
+Long-lived processes (an MCP server, a library consumer) can observe newly
+installed or removed fonts without restarting or rebuilding every index from
+scratch. `Fontist::SystemFont.reload` compares each discovered file's stamp
+(length and modification time) with the previous reload and returns the
+added/changed/removed delta:
+
+[source,ruby]
+----
+reload = Fontist::SystemFont.reload   # first call is the baseline
+reload.generation
+reload.added.map(&:path)
+reload.changed.map(&:path)
+reload.removed.map(&:path)
+
+Fontist::Discovery.reload              # alias of SystemFont.reload
+Fontist::SystemFont.reload(platform: true) # include platform-listed files
+----
+
+A non-empty delta invalidates the system, fontist and user font index
+collections, the `find_styles` cache and the Fontconfig cache (regenerating
+it with `fc-cache -f` only when Fontist's fontconfig configuration exists).
+
+`Fontist::Discovery::Catalog` exposes the same file-stamp reload for custom
+sources (directories, explicit files and opt-in platform listing):
+
+[source,ruby]
+----
+catalog = Fontist::Discovery::Catalog.from_dirs(["/usr/share/fonts"])
+catalog.add_file("/opt/fonts/private-font")
+delta = catalog.refresh                # => FontReload(generation:, added:, ...)
+catalog.entries                        # located rows when read_faces is on
+----
+
+A document's own font folder is host policy: Fontist imposes no file-count or
+size cap on document fonts. A host that confines them applies its own caps
+(for example 200 files / 256 MB / 512 MB) and passes the admitted files or
+folder as explicit sources.
+
+See the API reference
+link:docs/api/discovery.md[Fontist::Discovery and Fontist::SystemFont] for the
+full API.
 
 === Uninstall fonts: `fontist uninstall`
 
@@ -1472,6 +1545,13 @@ Ruby tier. The `:native`/`:ffi` kernel is built with
 `bundle exec rake compile` and `bundle exec rake cdylib:build`;
 `FONTIST_NATIVE=1` turns the source-gem extension build into a hard
 failure, otherwise a missing toolchain leaves the gem on the Ruby tier.
+
+The kernel serves operations 1-31 (weights, formulas, manifests, format
+specs, discovery and the scoped policy) plus 32 `platform_listing` and 33
+`catalog_refresh` (platform font enumeration and incremental reload,
+fontist/fontist#711). The platform features (`platform-macos`,
+`platform-windows`) are target-gated in fontist-rs and enabled for the host
+target; the C ABI version and index format v5 are unchanged.
 
 The engine the font binaries go through (parse, audit, convert, subset,
 variable instancing) is `fontisan`, selected separately with

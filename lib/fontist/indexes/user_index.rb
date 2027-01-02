@@ -45,25 +45,12 @@ module Fontist
 
       # Returns all font file paths in the user location
       #
-      # Uses UserLocation to determine the correct base path,
-      # which varies by platform and user configuration
+      # Uses the same fresh scan as {Fontist::SystemFont.reload} (the user
+      # location of {Fontist::InstallLocations::UserLocation}).
       #
       # @return [Array<String>] Array of font file paths
       def font_paths
-        # Create a temporary UserLocation to get the base path
-        # We pass nil for formula since we're just getting the directory
-        location = Fontist::InstallLocations::UserLocation.new(nil)
-        base = location.base_path
-
-        # Scan for all font files under the user location
-        # Uses case-insensitive glob patterns that work on all platforms,
-        # including Linux where File::FNM_CASEFOLD is ignored
-        patterns = Fontist::Utils.font_file_patterns(base.join("**").to_s)
-        patterns.flat_map { |pattern| Dir.glob(pattern) }
-      rescue StandardError => e
-        # If we can't determine user path, return empty array
-        Fontist.ui.debug("Error scanning user font paths: #{e.message}")
-        []
+        SystemFont.load_user_font_paths
       end
     end
   end

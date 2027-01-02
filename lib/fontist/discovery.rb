@@ -26,6 +26,11 @@ module Fontist
 
     FALLBACK_FAMILY = "Source Sans 3"
 
+    # The font-file extensions a directory scan accepts, in any case: the
+    # same set as fontist-rs `catalog::FONT_FILE_EXTENSIONS` (explicit files
+    # and platform-listed files are taken whatever their extension).
+    CATALOG_FONT_EXTENSIONS = RactorSupport.deep_freeze(%w[ttf otf ttc otc])
+
     OSES = %w[macos windows unix haiku none].freeze
     GENERIC_OSES = %w[windows macos unix haiku].freeze
 
@@ -372,6 +377,182 @@ module Fontist
         pair ? pair[1].dup : []
       end
 
+      # ---- optional platform font listing (fontist/fontist#711) -----------
+
+      # The platform font service's available fonts: CoreText on macOS,
+      # DirectWrite/GDI/registry on Windows. Requires a Rust-backed tier
+      # (native or FFI) built with that platform's feature; the Ruby
+      # reference tier (and workers) report `available: false` with empty
+      # lists. Folder discovery stays the default and cross-platform.
+      def platform_listing
+        Fontist::Engine.platform_listing
+      end
+
+      # Whether this process's tier has a native platform font-listing source.
+      def platform_available?
+        platform_listing.available?
+      end
+
+      # The platform-listed faces as located rows (deterministically sorted).
+      def platform_fonts
+        platform_listing.fonts
+      end
+
+      # The sorted unique paths of the platform-listed faces.
+      def platform_files
+        platform_listing.files
+      end
+
+      # Convenience alias for {Fontist::SystemFont.reload}: incrementally
+      # rescan the installed font sources and return the added/changed/removed
+      # delta, invalidating the font index caches.
+      def reload(platform: nil)
+        Fontist::SystemFont.reload(platform: platform)
+      end
+
+      # `paths` deduplicated by canonical path at the first occurrence.
+      def dedup_paths(paths)
+        seen = {}
+        Array(paths).each_with_object([]) do |path, out|
+          path = path.to_s
+          key = catalog_file_key(path)
+          next if seen[key]
+
+          seen[key] = true
+          out << path
+        end
+      end
+
+      # `paths` followed by platform-listed files (`platform_files` by
+      # default), deduplicated by canonical path at the first occurrence and
+      # appended in sorted order. Used to opt the system index into platform
+      # listing without duplicating a folder-scanned file; a platform-listed
+      # path that is not a regular file is skipped.
+      def append_platform_files(paths, platform_files = nil)
+        base = Array(paths).map(&:to_s)
+        extra = Array(platform_files || self.platform_files).map(&:to_s)
+          .uniq.sort_by { |path| catalog_sort_key(path) }
+          .select { |path| File.file?(path) }
+        return base if extra.empty?
+
+        dedup_paths(base + extra)
+      end
+
+      # ---- catalog scanning helpers (Ruby reference; mirrors fontist-rs
+      # `catalog.rs` and the kernel `catalog_refresh` op) -------------------
+
+      # The comparison key mirroring Rust `Path` ordering: paths compare by
+      # components, not by raw separator bytes, so `a/b.ttf` sorts before
+      # `a.ttf` (as in `PathBuf::sort`).
+      def catalog_sort_key(path)
+        text = path.to_s
+        parts = text.split(%r{[/\\]+})
+        parts.shift if parts.first.nil? || parts.first.empty?
+        root = text.match?(%r{\A[/\\]}) ? ["/"] : []
+        root + parts
+      end
+
+      # Whether `path` has a font-file extension (`.ttf`, `.otf`, `.ttc`,
+      # `.otc` in any case).
+      def catalog_font_file?(path)
+        extension = File.extname(path.to_s)
+        return false if extension.empty?
+
+        CATALOG_FONT_EXTENSIONS.include?(extension[1..].to_s.downcase)
+      end
+
+      # The deduplication identity of `path`: its canonical path, case-folded
+      # on Windows (mirrors fontist-rs `FontCatalog::file_key`).
+      def catalog_file_key(path)
+        canonical = begin
+          File.realpath(path.to_s)
+        rescue SystemCallError, IOError
+          path.to_s
+        end
+        current_os == "windows" ? canonical.downcase : canonical
+      end
+
+      # The file's current stamp (`{ len:, modified_ns: }`), or nil when it is
+      # not a readable regular file.
+      def catalog_file_stamp(path)
+        stat = File.stat(path.to_s)
+        return nil unless stat.file?
+
+        {
+          len: stat.size,
+          modified_ns: (stat.mtime.to_r * 1_000_000_000).to_i,
+        }
+      rescue SystemCallError, IOError
+        nil
+      end
+
+      # Recursively collect font files under `dir`, skipping a top-level
+      # `.staging` folder and looping links (each folder listed once).
+      def catalog_collect_dir(dir, top, seen_dirs, out)
+        key = catalog_file_key(dir)
+        return if seen_dirs[key]
+
+        seen_dirs[key] = true
+        entries = begin
+          Dir.children(dir)
+        rescue SystemCallError, IOError
+          return
+        end
+        entries.sort.each do |name|
+          path = File.join(dir, name)
+          stat = begin
+            File.stat(path)
+          rescue SystemCallError, IOError
+            next
+          end
+          if stat.directory?
+            next if top && name == ".staging"
+
+            catalog_collect_dir(path, false, seen_dirs, out)
+          elsif stat.file? && catalog_font_file?(path)
+            out << path
+          end
+        end
+      end
+
+      # The files discoverable from `dirs`, explicit `files` and
+      # `platform_files`, in fontist-rs `FontCatalog` source order: each
+      # directory sorted in order, then explicit files in order, then
+      # platform files sorted; deduplicated by canonical path at the first
+      # occurrence. Rows are `{ key:, path:, len:, modified_ns: }`.
+      def catalog_discover(dirs: [], files: [], platform_files: [])
+        seen_files = {}
+        seen_dirs = {}
+        found = []
+        Array(dirs).each do |dir|
+          collected = []
+          catalog_collect_dir(dir.to_s, true, seen_dirs, collected)
+          collected.sort_by { |path| catalog_sort_key(path) }.each do |path|
+            catalog_push_file(path, seen_files, found)
+          end
+        end
+        Array(files).each do |file|
+          catalog_push_file(file.to_s, seen_files, found)
+        end
+        Array(platform_files).map(&:to_s).uniq
+          .sort_by { |path| catalog_sort_key(path) }
+          .each { |path| catalog_push_file(path, seen_files, found) }
+        found
+      end
+
+      def catalog_push_file(path, seen_files, found)
+        stamp = catalog_file_stamp(path)
+        return unless stamp
+
+        key = catalog_file_key(path)
+        return if seen_files[key]
+
+        seen_files[key] = true
+        found << { key: key, path: path, len: stamp[:len],
+                   modified_ns: stamp[:modified_ns] }
+      end
+      private :catalog_push_file
+
       # Substitute family candidates for a named family (DesignCraft
       # `ScopedFonts::substitute_family`).
       def substitute_candidates(family)
@@ -558,6 +739,198 @@ module Fontist
           end
           out
         end
+      end
+    end
+
+    # A font catalog over configured directories and explicit files with
+    # file-stamp based incremental reload (fontist/fontist#711). Mirrors
+    # fontist-rs's `FontCatalog` and is served by the product-kernel
+    # `catalog_refresh` operation (Ruby reference, native magnus extension
+    # and FFI cdylib answer alike).
+    #
+    # The first {#refresh} reports every discovered file as added; later
+    # refreshes report only the files that appeared, changed or disappeared.
+    # Sources are rescanned on every refresh, so a directory that was missing
+    # when configured is picked up when it appears. Ordering is deterministic:
+    # directories in the order added (each directory's font files sorted),
+    # then explicit files in the order added, then platform-listed files
+    # sorted. A file reachable through more than one source is tracked once,
+    # at its first occurrence (canonical-path identity). A top-level
+    # `.staging` folder is skipped; directory scans accept `.ttf`, `.otf`,
+    # `.ttc` and `.otc` in any case; explicit files and platform-listed files
+    # are taken whatever their extension.
+    #
+    # Platform listing is opt-in ({#with_platform_listing}): the platform's
+    # font service (CoreText on macOS, DirectWrite/GDI/registry on Windows)
+    # contributes its listed files after the configured sources. Folder
+    # discovery stays the default and cross-platform; the Ruby reference tier
+    # reports `platform_available?` false and contributes no platform files.
+    #
+    # Faces are not read unless the catalog was created with
+    # `read_faces: true`: the native and FFI tiers then read them through
+    # fontist-rs's face-facts bridge, while the Ruby reference tier yields one
+    # path-only row per file.
+    #
+    # A document's own font folder is **host policy**: Fontist imposes no
+    # file-count or size cap on document fonts. A host that confines them
+    # applies its own caps (for example 200 files / 256 MB / 512 MB) and
+    # passes the admitted files or folder as explicit sources.
+    class Catalog
+      # A catalog scanning `dirs` (only `.ttf`, `.otf`, `.ttc` and `.otc`
+      # files are picked up from directories).
+      def self.from_dirs(dirs, **options)
+        new(**options).tap do |catalog|
+          Array(dirs).each { |dir| catalog.add_dir(dir) }
+        end
+      end
+
+      # A catalog over explicit files (any extension).
+      def self.from_files(files, **options)
+        new(**options).tap do |catalog|
+          Array(files).each { |file| catalog.add_file(file) }
+        end
+      end
+
+      # A catalog scanning the platform font folders for an explicit env Hash
+      # (see {Fontist::Discovery}); no process environment is read.
+      def self.from_env(env = {}, **options)
+        dirs = Fontist::Engine.font_dirs(env)["font_dirs"]
+        from_dirs(dirs, **options)
+      end
+
+      attr_reader :generation
+
+      def initialize(dirs: [], files: [], platform: false, read_faces: false)
+        @source_dirs = []
+        @source_files = []
+        @platform = platform == true
+        @read_faces = read_faces == true
+        @tracked = []
+        @generation = 0
+        @platform_available = nil
+        self.source_dirs = dirs
+        self.source_files = files
+      end
+
+      def source_dirs
+        @source_dirs.dup
+      end
+
+      def source_dirs=(dirs)
+        @source_dirs = Array(dirs).map(&:to_s).uniq
+      end
+
+      def source_files
+        @source_files.dup
+      end
+
+      def source_files=(files)
+        @source_files = Array(files).map(&:to_s).uniq
+      end
+
+      def add_dir(dir)
+        dir = dir.to_s
+        @source_dirs << dir unless @source_dirs.include?(dir)
+        self
+      end
+
+      def add_file(file)
+        file = file.to_s
+        @source_files << file unless @source_files.include?(file)
+        self
+      end
+
+      def platform_listing?
+        @platform
+      end
+
+      def set_platform_listing(enabled)
+        @platform = enabled == true
+        self
+      end
+
+      def with_platform_listing
+        set_platform_listing(true)
+      end
+
+      def read_faces?
+        @read_faces
+      end
+
+      def read_faces=(enabled)
+        @read_faces = enabled == true
+      end
+
+      # Rescan every source and return the delta since the previous refresh
+      # (a {Fontist::FontReload}). Unchanged files keep their stamps and faces.
+      def refresh
+        state = Fontist::Engine.catalog_refresh(
+          dirs: @source_dirs,
+          files: @source_files,
+          platform: @platform,
+          previous: @tracked,
+          generation: @generation,
+          with_faces: @read_faces,
+        )
+        @tracked = state.files
+        @generation = state.generation
+        @platform_available = state.platform_available
+        Fontist::FontReload.new(
+          generation: state.generation,
+          added: state.added,
+          changed: state.changed,
+          removed: state.removed,
+        )
+      end
+
+      # The tracked files in deterministic source order ({CatalogFile}).
+      def files
+        @tracked.dup
+      end
+
+      # The located rows of every tracked file (empty until faces are read
+      # with `read_faces: true`).
+      def entries
+        @tracked.flat_map { |file| Array(file.faces) }
+      end
+
+      # The paths of the tracked files in deterministic source order.
+      def paths
+        @tracked.map(&:path)
+      end
+
+      # The stamp of the tracked file at `path`, if tracked (matched by the
+      # discovered path or by canonical identity).
+      def stamp(path)
+        path = path.to_s
+        file = @tracked.find { |entry| entry.path == path } ||
+          @tracked.find { |entry| entry.key == Discovery.catalog_file_key(path) }
+        file&.stamp
+      end
+
+      def len
+        @tracked.length
+      end
+      alias size len
+
+      def empty?
+        @tracked.empty?
+      end
+
+      # Whether the selected tier has a native platform listing source (from
+      # the last refresh, or probed when no refresh has run yet).
+      def platform_available?
+        return @platform_available unless @platform_available.nil?
+
+        Fontist::Discovery.platform_available?
+      end
+
+      # Forget the tracked snapshot and generation (a fresh baseline).
+      def reset!
+        @tracked = []
+        @generation = 0
+        @platform_available = nil
+        self
       end
     end
   end

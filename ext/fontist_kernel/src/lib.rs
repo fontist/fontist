@@ -52,12 +52,24 @@
 //!   29 scoped_styles             {family, own, faces} -> [String]
 //!   30 metric_family_candidates  {family} -> [String]
 //!   31 scoped_has_family         {family, own, faces} -> bool
+//!   32 platform_listing          {} -> {available, fonts: [LocatedFont],
+//!                                      files: [path]}
+//!   33 catalog_refresh           {dirs, files, platform, previous,
+//!                                  generation, with_faces}
+//!                                  -> {generation, platform_available,
+//!                                      files, added, changed, removed}
+//!                                  (each file: {key, path, len, modified_ns,
+//!                                  faces})
 //!
 //! Pairs (not JSON objects) carry every ordered map so the caller's insertion
 //! order survives JSON decoding: index keys and paths are first-seen ordered.
 
+use std::collections::{HashMap, HashSet};
 use std::panic::{catch_unwind, AssertUnwindSafe};
+use std::path::{Path, PathBuf};
+use std::time::UNIX_EPOCH;
 
+use fontist::catalog::{is_font_file, FileStamp};
 use fontist::format_spec::{FormatSpec, FormatSpecOptions, VariableAxesInput};
 use fontist::formulas::{DeclaredWeights, Formula};
 use fontist::located::LocatedFont;
@@ -100,6 +112,8 @@ pub const OP_SCOPED_FAMILY_INFOS: u32 = 28;
 pub const OP_SCOPED_STYLES: u32 = 29;
 pub const OP_METRIC_FAMILY_CANDIDATES: u32 = 30;
 pub const OP_SCOPED_HAS_FAMILY: u32 = 31;
+pub const OP_PLATFORM_LISTING: u32 = 32;
+pub const OP_CATALOG_REFRESH: u32 = 33;
 
 /// Why a kernel operation failed: a kernel error message, or a caught panic.
 #[derive(Debug)]
@@ -160,6 +174,8 @@ fn dispatch(op: u32, input: &[u8]) -> Result<Vec<u8>, String> {
         OP_SCOPED_STYLES => scoped_styles(input),
         OP_METRIC_FAMILY_CANDIDATES => metric_family_candidates(input),
         OP_SCOPED_HAS_FAMILY => scoped_has_family(input),
+        OP_PLATFORM_LISTING => platform_listing(input),
+        OP_CATALOG_REFRESH => catalog_refresh(input),
         other => Err(format!("unknown fontist kernel operation {other}")),
     }
 }
@@ -843,4 +859,296 @@ fn metric_family_candidates(input: &[u8]) -> Result<Vec<u8>, String> {
     let request: FamilyCandidatesRequest = serde_json::from_slice(input)
         .map_err(|e| format!("invalid metric_family_candidates request: {e}"))?;
     to_json(&fontist::metric::metric_family_candidates(&request.family))
+}
+
+// ---- optional platform font listing and incremental catalog reload --------
+// (fontist/fontist#711; mirrors fontist-rs 0.1.6 `platform.rs` and
+// `catalog.rs`)
+
+#[derive(Serialize)]
+struct PlatformListingOut {
+    available: bool,
+    fonts: Vec<LocatedFont>,
+    files: Vec<String>,
+}
+
+fn platform_listing(_input: &[u8]) -> Result<Vec<u8>, String> {
+    let fonts = fontist::platform::list_fonts();
+    // The same sorted, deduplicated PathBuf list as `platform::list_files`.
+    let mut paths: Vec<PathBuf> = fonts
+        .iter()
+        .filter(|face| !face.path.is_empty())
+        .map(|face| PathBuf::from(&face.path))
+        .collect();
+    paths.sort();
+    paths.dedup();
+    let files: Vec<String> = paths
+        .into_iter()
+        .map(|path| path.to_string_lossy().into_owned())
+        .collect();
+    to_json(&PlatformListingOut {
+        available: fontist::platform::is_available(),
+        fonts,
+        files,
+    })
+}
+
+#[derive(Debug, Default, Deserialize)]
+#[serde(default)]
+struct CatalogRefreshRequest {
+    dirs: Vec<String>,
+    files: Vec<String>,
+    platform: bool,
+    previous: Vec<CatalogFileIn>,
+    generation: u64,
+    with_faces: bool,
+}
+
+#[derive(Debug, Deserialize)]
+struct CatalogFileIn {
+    #[serde(default)]
+    key: String,
+    path: String,
+    #[serde(default)]
+    len: u64,
+    #[serde(default)]
+    modified_ns: Option<i64>,
+    #[serde(default)]
+    faces: Vec<LocatedFont>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+struct CatalogFileOut {
+    key: String,
+    path: String,
+    len: u64,
+    modified_ns: Option<i64>,
+    faces: Vec<LocatedFont>,
+}
+
+#[derive(Serialize)]
+struct CatalogRefreshOut {
+    generation: u64,
+    platform_available: bool,
+    files: Vec<CatalogFileOut>,
+    added: Vec<CatalogFileOut>,
+    changed: Vec<CatalogFileOut>,
+    removed: Vec<CatalogFileOut>,
+}
+
+struct DiscoveredCatalogFile {
+    key: String,
+    path: String,
+    stamp: FileStamp,
+}
+
+fn catalog_refresh(input: &[u8]) -> Result<Vec<u8>, String> {
+    let request: CatalogRefreshRequest = serde_json::from_slice(input)
+        .map_err(|e| format!("invalid catalog_refresh request: {e}"))?;
+
+    let (discovered, platform_available) =
+        discover_catalog(&request.dirs, &request.files, request.platform);
+
+    let mut previous: HashMap<String, CatalogFileIn> = HashMap::new();
+    let mut previous_order: Vec<String> = Vec::new();
+    for mut file in request.previous {
+        if file.key.is_empty() {
+            file.key = catalog_file_key(Path::new(&file.path));
+        }
+        if !previous.contains_key(&file.key) {
+            previous_order.push(file.key.clone());
+        }
+        previous.insert(file.key.clone(), file);
+    }
+
+    let mut next: Vec<CatalogFileOut> = Vec::with_capacity(discovered.len());
+    let mut added: Vec<CatalogFileOut> = Vec::new();
+    let mut changed: Vec<CatalogFileOut> = Vec::new();
+
+    for found in discovered {
+        let modified_ns = system_time_ns(found.stamp.modified);
+        let old = previous.remove(&found.key);
+        match old {
+            Some(old)
+                if old.len == found.stamp.len
+                    && old.modified_ns == modified_ns
+                    && old.path == found.path =>
+            {
+                // Unchanged: keep the faces read before (fontist-rs
+                // `FontCatalog::refresh`).
+                next.push(CatalogFileOut {
+                    key: found.key,
+                    path: found.path,
+                    len: found.stamp.len,
+                    modified_ns,
+                    faces: old.faces,
+                });
+            }
+            Some(_) => {
+                let faces = read_catalog_faces(&found.path, request.with_faces);
+                let out = CatalogFileOut {
+                    key: found.key,
+                    path: found.path,
+                    len: found.stamp.len,
+                    modified_ns,
+                    faces,
+                };
+                changed.push(out.clone());
+                next.push(out);
+            }
+            None => {
+                let faces = read_catalog_faces(&found.path, request.with_faces);
+                let out = CatalogFileOut {
+                    key: found.key,
+                    path: found.path,
+                    len: found.stamp.len,
+                    modified_ns,
+                    faces,
+                };
+                added.push(out.clone());
+                next.push(out);
+            }
+        }
+    }
+
+    let mut removed: Vec<CatalogFileOut> = Vec::new();
+    for key in previous_order {
+        if let Some(old) = previous.remove(&key) {
+            removed.push(CatalogFileOut {
+                key: old.key,
+                path: old.path,
+                len: old.len,
+                modified_ns: old.modified_ns,
+                faces: old.faces,
+            });
+        }
+    }
+
+    let changed_snapshot =
+        !added.is_empty() || !changed.is_empty() || !removed.is_empty();
+    let generation = if changed_snapshot {
+        request.generation.wrapping_add(1)
+    } else {
+        request.generation
+    };
+
+    to_json(&CatalogRefreshOut {
+        generation,
+        platform_available,
+        files: next,
+        added,
+        changed,
+        removed,
+    })
+}
+
+/// The files currently discoverable from `dirs`, explicit `files` and (when
+/// asked) the platform's font service, in the deterministic source order of
+/// fontist-rs's `FontCatalog`: directories in order (each sorted), explicit
+/// files in order, then platform files sorted; deduplicated by canonical
+/// path at the first occurrence.
+fn discover_catalog(
+    dirs: &[String],
+    files: &[String],
+    platform: bool,
+) -> (Vec<DiscoveredCatalogFile>, bool) {
+    let mut seen_files: HashSet<String> = HashSet::new();
+    let mut seen_dirs: HashSet<String> = HashSet::new();
+    let mut found: Vec<DiscoveredCatalogFile> = Vec::new();
+
+    for dir in dirs {
+        let mut collected = Vec::new();
+        collect_catalog_dir(Path::new(dir), true, &mut seen_dirs, &mut collected);
+        collected.sort();
+        for path in collected {
+            push_catalog_file(&path, &mut seen_files, &mut found);
+        }
+    }
+    for file in files {
+        push_catalog_file(Path::new(file), &mut seen_files, &mut found);
+    }
+    let platform_available = fontist::platform::is_available();
+    if platform {
+        for path in fontist::platform::list_files() {
+            push_catalog_file(&path, &mut seen_files, &mut found);
+        }
+    }
+    (found, platform_available)
+}
+
+fn push_catalog_file(
+    path: &Path,
+    seen: &mut HashSet<String>,
+    out: &mut Vec<DiscoveredCatalogFile>,
+) {
+    let Some(stamp) = FileStamp::of(path) else {
+        return;
+    };
+    let key = catalog_file_key(path);
+    if !seen.insert(key.clone()) {
+        return;
+    }
+    out.push(DiscoveredCatalogFile {
+        key,
+        path: path.to_string_lossy().into_owned(),
+        stamp,
+    });
+}
+
+/// Recursively collect font files under `dir`, skipping a top-level
+/// `.staging` folder and looping links, like fontist-rs's private
+/// `FontCatalog::collect_dir`.
+fn collect_catalog_dir(
+    dir: &Path,
+    top: bool,
+    seen_dirs: &mut HashSet<String>,
+    out: &mut Vec<PathBuf>,
+) {
+    if !seen_dirs.insert(catalog_file_key(dir)) {
+        return;
+    }
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    let mut children: Vec<PathBuf> = entries.flatten().map(|entry| entry.path()).collect();
+    children.sort();
+    for path in children {
+        let Ok(meta) = std::fs::metadata(&path) else {
+            continue;
+        };
+        if meta.is_dir() {
+            if top && path.file_name().is_some_and(|name| name == ".staging") {
+                continue;
+            }
+            collect_catalog_dir(&path, false, seen_dirs, out);
+        } else if meta.is_file() && is_font_file(&path) {
+            out.push(path);
+        }
+    }
+}
+
+/// A file's identity for deduplication: its canonical path (case-folded on
+/// Windows), matching fontist-rs's `FontCatalog::file_key`.
+fn catalog_file_key(path: &Path) -> String {
+    let canonical = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+    #[cfg(windows)]
+    let canonical = PathBuf::from(canonical.to_string_lossy().to_lowercase());
+    canonical.to_string_lossy().into_owned()
+}
+
+fn system_time_ns(time: Option<std::time::SystemTime>) -> Option<i64> {
+    let time = time?;
+    match time.duration_since(UNIX_EPOCH) {
+        Ok(duration) => i64::try_from(duration.as_nanos()).ok(),
+        Err(error) => i64::try_from(error.duration().as_nanos())
+            .ok()
+            .map(|nanos| -nanos),
+    }
+}
+
+fn read_catalog_faces(path: &str, with_faces: bool) -> Vec<LocatedFont> {
+    if !with_faces {
+        return Vec::new();
+    }
+    fontist::face_facts::read_located_file(Path::new(path))
 }

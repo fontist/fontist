@@ -83,6 +83,10 @@ The kernel tier modules (`Fontist::Engine.tier_module`, `Fontist::RubyTier`,
 arguments (`own:`, `faces:`, `coverage:`, ...) so callers can select a tier
 directly.
 
+Platform font enumeration (CoreText on macOS, DirectWrite/GDI/registry on
+Windows) and file-stamp based incremental reload are covered in
+[Fontist::Discovery and Fontist::SystemFont](/api/discovery).
+
 ## Index format v5 traits
 
 The persisted font index (`SystemIndexFontCollection`) moved from format

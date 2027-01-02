@@ -242,6 +242,7 @@ export default defineConfig({
             { text: "Fontist::Formula", link: "/api/formula" },
             { text: "Fontist::Manifest", link: "/api/manifest" },
             { text: "Fontist::ScopedFonts", link: "/api/scoped-fonts" },
+            { text: "Fontist::Discovery", link: "/api/discovery" },
             { text: "Fontist::Fontconfig", link: "/api/fontconfig" },
             { text: "Compliance", link: "/api/compliance" },
           ],

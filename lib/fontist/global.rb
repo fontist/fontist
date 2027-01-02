@@ -12,8 +12,8 @@ module Fontist
   # context information instead ({Fontist::Context}), never global.
   class Global
     # @return [Hash] the module settings a worker reads (formulas_path,
-    #   import_cache_path, preferred_family, use_cache, interactive,
-    #   auto_overwrite, ui_level, user_os)
+    #   import_cache_path, preferred_family, use_cache, platform_fonts,
+    #   interactive, auto_overwrite, ui_level, user_os)
     attr_reader :settings
 
     # @return [Array<String>] the system font paths of the boot phase

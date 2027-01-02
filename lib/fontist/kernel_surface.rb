@@ -44,6 +44,8 @@ module Fontist
         scoped_styles: 29,
         metric_family_candidates: 30,
         scoped_has_family: 31,
+        platform_listing: 32,
+        catalog_refresh: 33,
       },
     )
 
@@ -78,6 +80,11 @@ module Fontist
           variable_axes: Array(entry.variable_axes).map(&:to_s),
           format: entry.format,
         }
+        # Worker Ractor snapshots (Fontist::Indexes::SnapshotCollection::Entry)
+        # carry the base fields only; the optional index-format-v5 face traits
+        # are present on SystemIndexFont.
+        return row unless entry.respond_to?(:wws_family_name)
+
         row[:wws_family_name] = entry.wws_family_name unless entry.wws_family_name.nil?
         row[:wws_subfamily_name] = entry.wws_subfamily_name unless entry.wws_subfamily_name.nil?
         row[:family_aliases] = Array(entry.family_aliases).map(&:to_s) if entry.family_aliases&.any?
@@ -311,6 +318,58 @@ module Fontist
           full_name: row.fetch("full_name"),
           weight: row["weight"],
           paths: Array(row.fetch("paths")),
+        )
+      end
+
+      # Nanoseconds since the Unix epoch for a Time stamp, or nil. Matches
+      # fontist-rs `FileStamp.modified` over the wire.
+      def time_to_ns(time)
+        return nil if time.nil?
+
+        (time.to_r * 1_000_000_000).to_i
+      end
+
+      # A Time from nanoseconds since the Unix epoch, or nil.
+      def ns_to_time(nanoseconds)
+        return nil if nanoseconds.nil?
+
+        Time.at(Rational(nanoseconds.to_i, 1_000_000_000)).utc
+      end
+
+      # The wire shape of a {Fontist::CatalogFile} for `catalog_refresh`.
+      def catalog_file_payload(file)
+        stamp = file.stamp || Fontist::FileStamp.new(len: 0, modified: nil)
+        {
+          "key" => file.key.to_s,
+          "path" => file.path.to_s,
+          "len" => stamp.len.to_i,
+          "modified_ns" => time_to_ns(stamp.modified),
+          "faces" => Array(file.faces).map { |row| wire_located(row) },
+        }
+      end
+
+      # A {Fontist::CatalogFile} from the wire shape.
+      def catalog_file(row)
+        Fontist::CatalogFile.new(
+          key: row.fetch("key", "").to_s,
+          path: row.fetch("path").to_s,
+          stamp: Fontist::FileStamp.new(
+            len: row.fetch("len", 0).to_i,
+            modified: ns_to_time(row["modified_ns"]),
+          ),
+          faces: Array(row["faces"]).map { |face| unwire_located(face) },
+        )
+      end
+
+      # A {Fontist::CatalogSnapshot} from the `catalog_refresh` wire shape.
+      def catalog_snapshot(result)
+        Fontist::CatalogSnapshot.new(
+          generation: result.fetch("generation", 0).to_i,
+          platform_available: result["platform_available"] == true,
+          files: Array(result["files"]).map { |row| catalog_file(row) },
+          added: Array(result["added"]).map { |row| catalog_file(row) },
+          changed: Array(result["changed"]).map { |row| catalog_file(row) },
+          removed: Array(result["removed"]).map { |row| catalog_file(row) },
         )
       end
     end
@@ -579,6 +638,37 @@ module Fontist
 
     def metric_family_candidates(family)
       kernel_call(:metric_family_candidates, "family" => family.to_s)
+    end
+
+    # The platform font service's available fonts (CoreText on macOS,
+    # DirectWrite/GDI/registry on Windows). A tier without a native platform
+    # listing source answers `available: false` with empty lists.
+    def platform_listing
+      result = kernel_call(:platform_listing, {})
+      Fontist::PlatformListing.new(
+        available: result["available"] == true,
+        fonts: Array(result["fonts"]).map { |row| KernelSurface.unwire_located(row) },
+        files: Array(result["files"]).map(&:to_s),
+      )
+    end
+
+    # One incremental catalog scan/reload: discover `dirs`, explicit `files`
+    # and (when `platform`) the platform-listed files, then return the delta
+    # against `previous` (the tracked files of the last refresh) and the new
+    # snapshot. Mirrors fontist-rs `FontCatalog::refresh`.
+    def catalog_refresh(dirs: [], files: [], platform: false, previous: [],
+                        generation: 0, with_faces: false)
+      payload = {
+        "dirs" => Array(dirs).map(&:to_s),
+        "files" => Array(files).map(&:to_s),
+        "platform" => platform == true,
+        "previous" => Array(previous).map do |file|
+          KernelSurface.catalog_file_payload(file)
+        end,
+        "generation" => generation.to_i,
+        "with_faces" => with_faces == true,
+      }
+      KernelSurface.catalog_snapshot(kernel_call(:catalog_refresh, payload))
     end
 
     private
