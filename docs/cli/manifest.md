@@ -79,6 +79,12 @@ Resolved styles include the matching formula's v5 font metadata
 `embedding`) when the formula declares it; formulas without metadata keep the
 plain `full_name`/`weight`/`paths` shape.
 
+When duplicate installed faces share a family, style and weight, the face
+declared by the selected formula (its `font` or `source_font` filename, or
+its `post_script_name`) is preferred and the skipped duplicate paths are
+reported as a warning. Without a matching formula the first located entry
+keeps its place.
+
 ### Examples
 
 ```sh

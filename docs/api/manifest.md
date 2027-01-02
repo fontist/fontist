@@ -210,6 +210,12 @@ the formula v6 metadata fields `unicode`, `opentype_features`,
 [Fontist::Formula](/api/formula#formula-v6-metadata)). `fontist manifest
 locations --json` prints this structure as JSON.
 
+When several installed faces claim the same family, style and weight, the
+face declared by the selected formula (its `font` or `source_font` filename,
+or its `post_script_name`) is preferred over path order. A warning names the
+selected face and the skipped duplicate paths. Without a matching formula the
+first located entry keeps its place.
+
 ## See Also
 
 - [Fontist::Font](/api/font) — Individual font installation
