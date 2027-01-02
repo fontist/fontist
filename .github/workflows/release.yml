@@ -614,7 +614,10 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "4.1"
+          # Windows platform gems top out at Ruby 4.0: the cross build
+          # withholds 4.1 until magnus handles the 64-bit rb_len_t ABI, so
+          # the built gem declares < 4.1.dev.
+          ruby-version: "4.0"
 
       - uses: actions/download-artifact@v4
         with:
@@ -635,7 +638,8 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "4.1"
+          # Windows platform gems top out at Ruby 4.0; see smoke-windows.
+          ruby-version: "4.0"
 
       - uses: actions/download-artifact@v4
         with:
