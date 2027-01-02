@@ -90,6 +90,7 @@ module Fontist
       return if located.empty?
 
       rows = located.map { |entry| Fontist::KernelSurface.located_row(entry) }
+      rows = prefer_formula_faces(font, style, rows)
       by_key = located.to_h do |entry|
         [[entry.path, entry.collection_index], entry]
       end
@@ -217,6 +218,254 @@ module Fontist
     end
 
     private
+
+    # Deterministic tie-break when several installed faces compete for the
+    # same [style label, weight] cut (fontist/fontist#714). The selected
+    # formula's face (filename or PostScript name) is placed first in each
+    # duplicate cut, and the skipped duplicates are reported once.
+    def prefer_formula_faces(font, style, rows)
+      return rows if rows.size < 2 || format_spec.all_variants
+
+      duplicates = duplicate_face_cuts(rows)
+      return rows if duplicates.empty?
+
+      apply_formula_preferences(font, style, rows, duplicates)
+    end
+
+    def apply_formula_preferences(font, style, rows, duplicates)
+      formulas = selected_formulas_for(font)
+      reordered = rows.dup
+      duplicates.each do |cut|
+        prefer_formula_cut(font, style, formulas, reordered, cut)
+      end
+      reordered
+    end
+
+    def prefer_formula_cut(font, style, formulas, rows, cut)
+      label, weight, candidates = cut
+      preference = formula_face_preference(formulas, font, label, style,
+                                           candidates)
+      ordered = preferred_face_order(candidates, preference)
+      assign_ordered_faces(rows, candidates, ordered) if ordered != candidates
+      warn_duplicate_faces(font, label, weight, ordered.first, ordered.drop(1))
+    end
+
+    # The candidates that actually compete for a cut under the static-default
+    # or variable-request selection contract (all_variants keeps every file).
+    def duplicate_face_cuts(rows)
+      by_label = rows.group_by { |row| formula_style_label(row) }
+      by_label.flat_map do |label, entries|
+        next [] if entries.size < 2
+
+        duplicate_cuts_for_label(label, entries)
+      end
+    end
+
+    def duplicate_cuts_for_label(label, entries)
+      if format_spec.variable_requested?
+        duplicate_variable_cuts(label, entries)
+      else
+        duplicate_static_cuts(label, entries)
+      end
+    end
+
+    def duplicate_static_cuts(label, entries)
+      static = entries.reject { |row| row[:variable_font] == true }
+      candidates = static.empty? ? entries : static
+      group_by_weight(candidates).filter_map do |weight, group|
+        [label, weight, group] if group.size > 1
+      end
+    end
+
+    def duplicate_variable_cuts(label, entries)
+      group_by_weight(entries).filter_map do |weight, group|
+        variable = group.select { |row| row[:variable_font] == true }
+        candidates = variable.empty? ? group : variable
+        [label, weight, candidates] if candidates.size > 1
+      end
+    end
+
+    def group_by_weight(entries)
+      entries.group_by { |row| cut_weight_for_row(row) }
+    end
+
+    # Mirrors the kernel tiers' style label: the typographic subfamily when
+    # the RIBBI scheme folded the weight into the family name, else the type.
+    def formula_style_label(row)
+      preferred = row[:preferred_family_name]
+      folded = !preferred.nil? &&
+        !preferred.to_s.casecmp?(row[:family_name].to_s)
+      return row[:preferred_subfamily_name] if
+        folded && row[:preferred_subfamily_name]
+
+      row[:type].to_s
+    end
+
+    # Mirrors the kernel tiers' cut weight: the face's OS/2 weight, else the
+    # canonical CSS mapping of the style label.
+    def cut_weight_for_row(row)
+      Fontist::Engine.file_weight(
+        row[:path], font_index: row[:collection_index]
+      ) || Fontist::Engine.canonical_for(formula_style_label(row))
+    end
+
+    # The formula(s) existing selection logic picks for this font, honoring
+    # the manifest entry's format spec. Any selection failure leaves the
+    # original path order untouched.
+    def selected_formulas_for(font)
+      candidates = selectable_formulas(Array(Fontist::Formula.find_many(font)))
+      return [] if candidates.empty?
+
+      Fontist::FormulaPicker.new(font, format_spec: format_spec)
+        .call(candidates)
+    rescue StandardError => e
+      formula_preference_debug(font, e)
+      []
+    end
+
+    def selectable_formulas(formulas)
+      supported = formulas.select do |formula|
+        formula_supported_on_platform?(formula)
+      end
+      downloadable = supported.select(&:downloadable?)
+      downloadable.empty? ? supported : downloadable
+    end
+
+    def formula_preference_debug(font, error)
+      Fontist.ui.debug(
+        "Formula face preference skipped for #{font}: #{error.message}",
+      )
+    end
+
+    def formula_supported_on_platform?(formula)
+      return true if formula.platforms.nil?
+
+      formula.platforms.any? do |platform|
+        Fontist::Utils::System.match?(platform)
+      end
+    end
+
+    def formula_face_preference(formulas, font, label, style, candidates)
+      families = accepted_formula_families(font, candidates)
+      labels = [label, style].compact.map { |name| name.to_s.downcase }
+      faces = collect_cut_faces(formulas, families, labels)
+      { filenames: faces[:filenames].uniq,
+        postscript_names: faces[:postscript_names].uniq }
+    rescue StandardError => e
+      formula_preference_debug(font, e)
+      { filenames: [], postscript_names: [] }
+    end
+
+    def collect_cut_faces(formulas, families, labels)
+      faces = { filenames: [], postscript_names: [] }
+      match_formula_styles(formulas, families, labels).each do |style|
+        collect_formula_face(style, faces)
+      end
+      faces
+    end
+
+    def match_formula_styles(formulas, families, labels)
+      formulas.flat_map do |formula|
+        formula.all_fonts.flat_map do |font_model|
+          font_model.styles.select do |style|
+            formula_style_matches_cut?(font_model, style, families, labels)
+          end
+        end
+      end
+    end
+
+    def accepted_formula_families(font, candidates)
+      names = [font] + candidates.flat_map do |row|
+        [row[:family_name], row[:preferred_family_name]]
+      end
+      names.compact.map { |name| name.to_s.downcase }.uniq
+    end
+
+    def formula_style_matches_cut?(font_model, style, families, labels)
+      return false unless formula_family_matches?(font_model, style, families)
+
+      labels.empty? || formula_label_matches?(style, labels)
+    end
+
+    def formula_family_matches?(font_model, style, families)
+      names = [
+        font_model.name, style.family_name, style.preferred_family_name,
+        style.default_family_name
+      ]
+      names.compact.any? { |name| families.include?(name.to_s.downcase) }
+    end
+
+    def formula_label_matches?(style, labels)
+      names = [style.type, style.preferred_type, style.default_type]
+      names.compact.any? { |name| labels.include?(name.to_s.downcase) }
+    end
+
+    def collect_formula_face(style, faces)
+      [style.font, style.source_font].each do |filename|
+        add_formula_filename(faces, filename)
+      end
+      add_formula_postscript(faces, style.post_script_name)
+    end
+
+    def add_formula_filename(faces, filename)
+      return if filename.nil? || filename.to_s.empty?
+
+      faces[:filenames] << File.basename(filename.to_s)
+    end
+
+    def add_formula_postscript(faces, postscript)
+      postscript = postscript.to_s
+      faces[:postscript_names] << postscript unless postscript.empty?
+    end
+
+    # Matches come first in their original order; ties and unknown faces
+    # keep the original order.
+    def preferred_face_order(candidates, preference)
+      filenames = preference.fetch(:filenames)
+      postscripts = preference.fetch(:postscript_names)
+      return candidates if filenames.empty? && postscripts.empty?
+
+      matching, others = candidates.partition do |row|
+        formula_face_match?(row, filenames, postscripts)
+      end
+      matching + others
+    end
+
+    def formula_face_match?(row, filenames, postscripts)
+      basename = File.basename(row[:path].to_s)
+      return true if filenames.any? { |name| name.casecmp?(basename) }
+
+      postscript = row[:postscript_name].to_s
+      return false if postscript.empty?
+
+      postscripts.any? { |name| name.casecmp?(postscript) }
+    end
+
+    def assign_ordered_faces(rows, candidates, ordered)
+      positions = rows.each_index.select do |index|
+        candidates.any? { |candidate| candidate.equal?(rows[index]) }
+      end
+      positions.each_with_index do |position, offset|
+        rows[position] = ordered[offset]
+      end
+    end
+
+    def warn_duplicate_faces(font, label, weight, selected, skipped)
+      return if skipped.empty?
+
+      weight_note = weight.nil? ? "" : " (weight #{weight})"
+      skipped_paths = skipped.map { |row| face_path_description(row) }
+      Fontist.ui.warn(
+        "Duplicate font faces for '#{font}' #{label}#{weight_note}: " \
+        "using #{face_path_description(selected)}; " \
+        "skipping #{skipped_paths.join(', ')}",
+      )
+    end
+
+    def face_path_description(row)
+      index = row[:collection_index]
+      index.nil? ? row[:path].to_s : "#{row[:path]}##{index}"
+    end
 
     def validate_location_parameter!(location)
       return unless location
