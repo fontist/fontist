@@ -1101,6 +1101,26 @@ spinner_index = nil)
       Fontist.context.local_delete(:system_index_fontist)
     end
 
+    # Rebuild the memoized collections this process has already loaded
+    # (fontist/fontist#711). The legacy collections share their index files
+    # with the OOP indexes; refreshing a loaded collection keeps it in step
+    # with a {Fontist::SystemFont.reload} delta. Collections not loaded yet
+    # are left to build lazily.
+    def self.refresh_cached!(keys: %i[system fontist])
+      mapping = { system: :system_index_system,
+                  fontist: :system_index_fontist }
+      Array(keys).each do |name|
+        memo = Fontist.context.local_get(mapping[name])
+        next unless memo
+
+        collection = memo[:collection]
+        next unless collection.respond_to?(:build)
+
+        collection.reset_verification!
+        collection.build(forced: true)
+      end
+    end
+
     def self.snapshot_collection(name)
       Indexes::SnapshotCollection.new(Fontist.context.index_entries(name))
     end

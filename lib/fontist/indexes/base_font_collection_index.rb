@@ -151,6 +151,22 @@ module Fontist
         collection.rebuild(verbose: verbose)
       end
 
+      # Re-scan after an external font change (e.g. {Fontist::SystemFont.reload},
+      # fontist/fontist#711): drop the memoized scan and rebuild a collection
+      # that has already been loaded, so unchanged files keep their parsed
+      # entries and only added/changed files are parsed. A collection not yet
+      # loaded builds lazily from fresh paths on next access.
+      def refresh!
+        Fontist::RactorSupport.assert_main_ractor!("Font index refresh")
+        reset_scan_cache
+        current = @collection
+        return self unless current
+
+        current.reset_verification!
+        current.build(forced: true, verbose: false)
+        self
+      end
+
       # Resets the singleton instance cache
       #
       # Sets @collection to nil so that it will be re-initialized with fresh

@@ -186,6 +186,17 @@ module Fontist
         tier_module.metric_family_candidates(family)
       end
 
+      def platform_listing
+        tier_module.platform_listing
+      end
+
+      def catalog_refresh(dirs: [], files: [], platform: false, previous: [],
+                          generation: 0, with_faces: false)
+        tier_module.catalog_refresh(dirs: dirs, files: files, platform: platform,
+                                     previous: previous, generation: generation,
+                                     with_faces: with_faces)
+      end
+
       # Forget the resolved tier and both tier probes (tests, or after
       # installing a binary).
       def reset!

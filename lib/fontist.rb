@@ -103,6 +103,11 @@ module Fontist
   autoload :SubstituteFamily, "#{__dir__}/fontist/kernel_types"
   autoload :FamilyInfo, "#{__dir__}/fontist/kernel_types"
   autoload :FaceAxis, "#{__dir__}/fontist/kernel_types"
+  autoload :FileStamp, "#{__dir__}/fontist/kernel_types"
+  autoload :CatalogFile, "#{__dir__}/fontist/kernel_types"
+  autoload :FontReload, "#{__dir__}/fontist/kernel_types"
+  autoload :CatalogSnapshot, "#{__dir__}/fontist/kernel_types"
+  autoload :PlatformListing, "#{__dir__}/fontist/kernel_types"
   autoload :Engine, "#{__dir__}/fontist/engine"
   autoload :Ffi, "#{__dir__}/fontist/ffi"
   autoload :RubyTier, "#{__dir__}/fontist/ruby_tier"
@@ -345,6 +350,25 @@ module Fontist
     Context.current.set_setting(:use_cache, bool)
   end
 
+  # Whether the platform's font service (CoreText on macOS, DirectWrite/GDI/
+  # registry on Windows) is an opt-in discovery source (fontist#711). Off by
+  # default: folder discovery is unchanged. `FONTIST_PLATFORM_FONTS=1` opts
+  # in for a process; an explicit `Fontist.platform_fonts = true` (or false)
+  # wins. The platform source needs a Rust-backed tier built with that
+  # platform's feature (released macOS and Windows gems include it).
+  def self.platform_fonts?
+    Context.current.setting(:platform_fonts) do
+      ENV.fetch("FONTIST_PLATFORM_FONTS", "").match?(/\A(?:1|true|yes|on)\z/i)
+    end
+  end
+
+  def self.platform_fonts=(bool)
+    value = bool == true
+    Context.current.set_setting(:platform_fonts, value)
+    Fontist::SystemFont.reset_font_paths_cache unless Context.current.read_only?
+    value
+  end
+
   def self.log_level=(level)
     Fontist.ui.level = level
   end
@@ -476,6 +500,7 @@ module Fontist
         import_cache_path: import_cache_path.to_s,
         preferred_family: preferred_family?,
         use_cache: use_cache?,
+        platform_fonts: platform_fonts?,
         interactive: interactive?,
         auto_overwrite: auto_overwrite,
         ui_level: ui.level,

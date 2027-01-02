@@ -382,7 +382,91 @@ module Fontist
         Discovery.metric_family_candidates(family)
       end
 
+      # ---- platform listing and incremental catalog reload (#711) ----------
+      # (mirrors fontist-rs `platform.rs` and `catalog.rs`; the Ruby
+      # reference tier has no native platform binding, so listing is
+      # unavailable and contributed by the Rust-backed tiers on macOS and
+      # Windows)
+
+      def platform_listing
+        Fontist::PlatformListing.new(available: false, fonts: [], files: [])
+      end
+
+      def catalog_refresh(dirs: [], files: [], platform: false, previous: [],
+                          generation: 0, with_faces: false)
+        listing = platform ? platform_listing : nil
+        platform_files = listing ? Array(listing.files) : []
+        discovered = Discovery.catalog_discover(
+          dirs: dirs, files: files, platform_files: platform_files,
+        )
+
+        previous_map = {}
+        previous_order = []
+        Array(previous).each do |file|
+          path = file.path.to_s
+          key = file.key.to_s
+          key = Discovery.catalog_file_key(path) if key.empty?
+          stamp = file.stamp
+          unless previous_map.key?(key)
+            previous_order << key
+          end
+          previous_map[key] = {
+            key: key,
+            path: path,
+            len: stamp ? stamp.len.to_i : 0,
+            modified_ns: stamp ? KernelSurface.time_to_ns(stamp.modified) : nil,
+            faces: Array(file.faces),
+          }
+        end
+
+        next_files = []
+        added = []
+        changed = []
+        discovered.each do |found|
+          old = previous_map.delete(found[:key])
+          if old && old[:len] == found[:len] &&
+             old[:modified_ns] == found[:modified_ns] &&
+             old[:path] == found[:path]
+            next_files << found.merge(faces: old[:faces])
+          else
+            faces = with_faces ? [{ path: found[:path] }] : []
+            entry = found.merge(faces: faces)
+            (old ? changed : added) << entry
+            next_files << entry
+          end
+        end
+        removed = previous_order.filter_map { |key| previous_map.delete(key) }
+
+        delta = !added.empty? || !changed.empty? || !removed.empty?
+        generation = delta ? generation.to_i + 1 : generation.to_i
+
+        KernelSurface.catalog_snapshot(
+          "generation" => generation,
+          "platform_available" => listing ? listing.available? : false,
+          "files" => next_files.map { |row| catalog_file_wire(row) },
+          "added" => added.map { |row| catalog_file_wire(row) },
+          "changed" => changed.map { |row| catalog_file_wire(row) },
+          "removed" => removed.map { |row| catalog_file_wire(row) },
+        )
+      end
+
       private
+
+      def catalog_file_wire(row)
+        {
+          "key" => row[:key].to_s,
+          "path" => row[:path].to_s,
+          "len" => row[:len].to_i,
+          "modified_ns" => row[:modified_ns],
+          "faces" => Array(row[:faces]).map do |face|
+            if face.is_a?(Hash) && face.key?("path")
+              face
+            else
+              KernelSurface.wire_located(face)
+            end
+          end,
+        }
+      end
 
       def view(own, faces)
         ScopedPolicy::View.new(own, faces)

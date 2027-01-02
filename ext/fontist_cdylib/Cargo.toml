@@ -16,4 +16,4 @@ crate-type = ["cdylib"]
 [workspace]
 
 [dependencies]
-fontist_kernel = { path = "../fontist_kernel" }
+fontist_kernel = { path = "../fontist_kernel", features = ["platform-macos", "platform-windows"] }

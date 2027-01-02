@@ -48,6 +48,16 @@ module Fontist
       new(options).remove
     end
 
+    # Regenerate the fontconfig cache when Fontist's fontconfig configuration
+    # is installed, so newly installed or removed fonts become visible to
+    # fontconfig clients (fontist/fontist#711). A machine without fontconfig
+    # or without Fontist's configuration is left untouched. Returns true when
+    # `fc-cache -f` ran.
+    def self.invalidate_cache!
+      Fontist::RactorSupport.assert_main_ractor!("Fontconfig cache invalidation")
+      new.invalidate_cache!
+    end
+
     def initialize(options = {})
       @options = options
     end
@@ -56,6 +66,13 @@ module Fontist
       ensure_fontconfig_installed
       create_config
       regenerate_fontconfig_cache
+    end
+
+    def invalidate_cache!
+      return false unless config_exists? && fontconfig_installed?
+
+      regenerate_fontconfig_cache
+      true
     end
 
     def remove

@@ -6,10 +6,21 @@ module Fontist
     # that derived them, never in a class instance variable.
     FIND_STYLES_CACHE = :"system_font.find_styles_cache"
     FIND_STYLES_ENABLED = :"system_font.find_styles_cache_enabled"
+    # Per-context state of the incremental installed-font reload
+    # (fontist/fontist#711): the catalog holding the tracked stamps.
+    RELOAD_CATALOG = :"system_font.reload_catalog"
 
     def self.font_paths(context: nil)
       Fontist.with_context(context) do
-        system_font_paths + fontist_font_paths
+        paths = system_font_paths + fontist_font_paths
+        # Platform-listed files are folded into system_font_paths; when the
+        # opt-in is on, also drop a platform file that folder scanning found
+        # through the fontist folder. Off by default: unchanged behavior.
+        if Fontist.platform_fonts?
+          Fontist::Discovery.dedup_paths(paths)
+        else
+          paths
+        end
       end
     end
 
@@ -25,8 +36,22 @@ module Fontist
       end
     end
 
-    # This detects all fonts on the system from the configuration file.
+    # This detects the system font files on the system from the configuration
+    # file. When platform font listing is enabled
+    # (`Fontist.platform_fonts = true` / `FONTIST_PLATFORM_FONTS=1`), the
+    # platform service's files (CoreText on macOS, DirectWrite/GDI/registry on
+    # Windows) are appended, deduplicated against the folder-scanned paths
+    # and sorted; off by default, so existing callers are unchanged.
     def self.load_system_font_paths
+      paths = system_font_folder_paths
+      return paths unless Fontist.platform_fonts?
+
+      Fontist::Discovery.append_platform_files(paths)
+    end
+
+    # The system font folders' files from the configuration file only (no
+    # platform listing): the folder-scanned system source.
+    def self.system_font_folder_paths
       os = Fontist::Utils::System.user_os.to_s
       templates = system_config["system"][os]["paths"]
       patterns = expand_paths(templates)
@@ -57,12 +82,29 @@ module Fontist
     def self.fontist_font_paths(context: nil)
       Fontist.with_context(context) do
         Fontist.context.read_only(:fontist_font_paths) do
-          patterns = Fontist::Utils.font_file_patterns(
-            Fontist.fonts_path.join("**").to_s,
-          )
-          patterns.flat_map { |pattern| Dir.glob(pattern) }
+          load_fontist_font_paths
         end
       end
+    end
+
+    # A fresh scan of the Fontist-managed font files (no memo).
+    def self.load_fontist_font_paths
+      patterns = Fontist::Utils.font_file_patterns(
+        Fontist.fonts_path.join("**").to_s,
+      )
+      patterns.flat_map { |pattern| Dir.glob(pattern) }
+    end
+
+    # A fresh scan of the user-location font files (same source as
+    # Fontist::Indexes::UserIndex).
+    def self.load_user_font_paths
+      location = Fontist::InstallLocations::UserLocation.new(nil)
+      base = location.base_path
+      patterns = Fontist::Utils.font_file_patterns(base.join("**").to_s)
+      patterns.flat_map { |pattern| Dir.glob(pattern) }
+    rescue StandardError => e
+      Fontist.ui.debug("Error scanning user font paths: #{e.message}")
+      []
     end
 
     def self.reset_fontist_font_paths_cache
@@ -135,6 +177,75 @@ module Fontist
     rescue StandardError
       []
     end
+
+    # Incrementally reload installed-font discovery (fontist/fontist#711):
+    # rescan the system, Fontist-managed and user-location font sources,
+    # compare each file's stamp (length and modification time) with the last
+    # reload, and return the added/changed/removed delta as a
+    # {Fontist::FontReload} (mirrors fontist-rs `FontCatalog::refresh`). The
+    # first call is the baseline: every discovered file is reported as added.
+    # Any non-empty delta invalidates the loaded system, fontist and user font
+    # index collections, the `find_styles` cache and the Fontconfig cache
+    # (when configured), so long-lived processes observe newly installed or
+    # removed fonts without restarting or rebuilding every index from scratch.
+    #
+    # `platform: true` additionally tracks the platform font service's files
+    # (CoreText on macOS, DirectWrite/GDI/registry on Windows); when nil
+    # (the default) {Fontist.platform_fonts?} decides. Requires the live
+    # main-Ractor context (workers read a published snapshot).
+    def self.reload(platform: nil)
+      Fontist::RactorSupport.assert_main_ractor!("Font reload")
+      if Fontist.context.read_only?
+        raise Fontist::Errors::GeneralError,
+              "SystemFont.reload requires the live main-Ractor context"
+      end
+
+      enabled = platform.nil? ? Fontist.platform_fonts? : platform == true
+      sort_paths = lambda do |paths|
+        paths.map(&:to_s).sort_by do |path|
+          Fontist::Discovery.catalog_sort_key(path)
+        end
+      end
+      folder_paths = sort_paths.call(system_font_folder_paths) +
+        sort_paths.call(load_fontist_font_paths) +
+        sort_paths.call(load_user_font_paths)
+
+      context = Fontist.context
+      catalog = context.local_fetch(RELOAD_CATALOG) do
+        Fontist::Discovery::Catalog.new
+      end
+      catalog.source_dirs = []
+      catalog.source_files = folder_paths
+      catalog.set_platform_listing(enabled)
+      reload = catalog.refresh
+
+      invalidate_reload_caches! unless reload.empty?
+      reload
+    end
+
+    # Forget the incremental reload baseline (the next {.reload} reports every
+    # discovered file as added again).
+    def self.reset_reload_state!
+      Fontist.context.local_delete(RELOAD_CATALOG)
+    end
+
+    # The generation of the last {.reload} in this context (0 before any
+    # reload).
+    def self.reload_generation
+      catalog = Fontist.context.local_get(RELOAD_CATALOG)
+      catalog ? catalog.generation : 0
+    end
+
+    def self.invalidate_reload_caches!
+      reset_font_paths_cache
+      Fontist::Indexes::FontistIndex.instance.refresh!
+      Fontist::Indexes::UserIndex.instance.refresh!
+      Fontist::Indexes::SystemIndex.instance.refresh!
+      Fontist::SystemIndex.refresh_cached!
+      Fontist::SystemIndex.reset_cache
+      Fontist::Fontconfig.invalidate_cache!
+    end
+    private_class_method :invalidate_reload_caches!
 
     def self.find(font, context: nil)
       Fontist.with_context(context) do

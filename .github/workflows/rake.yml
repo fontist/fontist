@@ -395,4 +395,8 @@ jobs:
             spec/fontist/conformance_goldens_spec.rb \
             spec/fontist/engine_spec.rb \
             spec/fontist/css_styles_spec.rb \
+            spec/fontist/discovery_spec.rb \
+            spec/fontist/discovery_catalog_spec.rb \
+            spec/fontist/platform_listing_spec.rb \
+            spec/fontist/system_font_reload_spec.rb \
             spec/fontist/system_index_batch_scan_spec.rb

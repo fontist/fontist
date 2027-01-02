@@ -92,6 +92,52 @@ else
   fail "Fontist::Ffi is not available — the FFI cdylib did not ship or load"
 end
 
+puts "Test 6: Platform font listing and incremental reload..."
+platform_enabled = RbConfig::CONFIG["host_os"]
+  .match?(/darwin|mswin|mingw|msys|cygwin/)
+if platform_enabled
+  native = Fontist::Native.platform_listing
+  fail "the native tier's platform listing is unavailable" unless native.available?
+  fail "the native tier listed no platform fonts" if native.fonts.empty?
+  pass "native platform listing answered (#{native.fonts.size} faces, " \
+       "#{native.files.size} files)"
+
+  ffi_platform = Fontist::Ffi.platform_listing
+  unless ffi_platform.available? && !ffi_platform.files.empty?
+    fail "the ffi tier's platform listing is unavailable or empty"
+  end
+  pass "ffi platform listing answered (#{ffi_platform.files.size} files)"
+
+  catalog = Fontist::Discovery::Catalog.new
+  catalog.set_platform_listing(true)
+  delta = catalog.refresh
+  unless delta.generation == 1 && !delta.added.empty?
+    fail "platform catalog refresh returned #{delta.inspect}"
+  end
+  pass "catalog refresh integrated #{delta.added.size} platform files"
+else
+  pass "no native platform listing source on this platform (folder discovery)"
+end
+
+reload = Fontist::SystemFont.reload(platform: platform_enabled)
+unless reload.respond_to?(:added) && reload.respond_to?(:removed)
+  fail "SystemFont.reload returned #{reload.inspect}"
+end
+if platform_enabled
+  added_keys = reload.added.map do |file|
+    Fontist::Discovery.catalog_file_key(file.path)
+  end
+  platform_files = Fontist::Discovery.platform_files
+  included = platform_files.any? do |path|
+    added_keys.include?(Fontist::Discovery.catalog_file_key(path))
+  end
+  unless included
+    fail "SystemFont.reload(platform: true) did not include a platform file"
+  end
+  pass "SystemFont.reload included platform-listed files"
+end
+pass "SystemFont.reload returned a delta (generation #{reload.generation})"
+
 puts ""
 puts "All tests passed!"
 exit 0
