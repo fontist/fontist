@@ -42,7 +42,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.4"
+          ruby-version: "4.1"
 
       # From rubygems, no --platform pin: resolution must land on the
       # precompiled gem for this runner all by itself.
@@ -79,7 +79,7 @@ jobs:
       - name: Install the published musl gem and run the smoke (Alpine)
         shell: bash
         run: |
-          docker run --rm -v "$PWD:/w:ro" ruby:3.4-alpine sh -ec '
+          docker run --rm -v "$PWD:/w:ro" ruby:4.1-alpine sh -ec '
             apk add --no-cache build-base git
             gem fetch fontist --platform=x86_64-linux-musl
             gem install --no-document fontist-*x86_64-linux-musl.gem
